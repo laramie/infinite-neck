@@ -139,7 +139,7 @@ At this point we have enough to go on to make some decisions.
 
 5) Source Image format.  In general, we will want the border image source to have all four sides contained, because most of the source art has fancy, curved, line-drawing connections from the sides around the corners, and the sides themselves will be line art that makes sense as a unit.  So stretching the side slices will scale well, but changing the repeats of a side or disrupting the corners will go badly.  We will know the pixels of border width for each image that must be preserved.  We will eventually want control over this, either by storing it or associating it with the spec of each image, or by having a control in the editor/picker popup.  If we must standardize on a border width of the source image, that is also feasible.  `sketch-border.png` was designed in excalidraw with a transparent center, and its line art is cohesive running around the entire border.  This is our test exemplar for this sprint.
 
-6) "Use the overlay, as a noteBorder* class on .singleNote and .namedNote". Recommendation accepted.
+6) "Use the overlay, as a noteBorder* class on .singleNote and .namedNote". Recommendation accepted.  We think this means we want the 9-way slice.
 
 ### Design Team Discussion
 
