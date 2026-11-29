@@ -309,6 +309,24 @@ export const gThemes = {
         "noteBlackKeyFontColor": "black",
         "borderImageWhiteKey": "none"
     },
+    "WiteOut" : {
+        "id": "WiteOut",
+        "caption":"Wite-Out",
+        "noteRadius": "0",
+        "namedNoteRadius": "10%",
+        "notePadding": "12pt",
+        "cellSpacing": "0.5pt",
+        "instrumentBackground": "white",
+        "nutColor": "white",
+        "noteWhiteShadowColor": "white",
+        "noteBlackShadowColor": "white",
+        "noteWhiteKeyShadowColor": "0 0 2pt 1pt white",
+        "noteBlackKeyShadowColor": "0 0 2pt 1pt white",
+        "noteWhiteKeyColor": "white",
+        "noteBlackKeyColor": "white",
+        "noteWhiteKeyFontColor": "black",
+        "noteBlackKeyFontColor": "black"
+    },
     "Print" : {
         "id": "Print",
         "caption":"Print",
@@ -329,24 +347,6 @@ export const gThemes = {
         "noteBlackKeyFontColor": "black",
         "borderImageWhiteKey": "none",
         "borderImageBlackKey": "none"
-    },
-    "WiteOut" : {
-        "id": "WiteOut",
-        "caption":"Wite-Out",
-        "noteRadius": "0",
-        "namedNoteRadius": "10%",
-        "notePadding": "12pt",
-        "cellSpacing": "0.5pt",
-        "instrumentBackground": "white",
-        "nutColor": "white",
-        "noteWhiteShadowColor": "white",
-        "noteBlackShadowColor": "white",
-        "noteWhiteKeyShadowColor": "0 0 2pt 1pt white",
-        "noteBlackKeyShadowColor": "0 0 2pt 1pt white",
-        "noteWhiteKeyColor": "white",
-        "noteBlackKeyColor": "white",
-        "noteWhiteKeyFontColor": "black",
-        "noteBlackKeyFontColor": "black"
     },
     "Matrix" : {
         "id": "Matrix",

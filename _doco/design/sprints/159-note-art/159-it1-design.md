@@ -147,3 +147,46 @@ Some things we have to check about the design.
 - We will not use either `dropDownBorderImageWhiteKey` or `dropDownBorderImageBlackKey` simultaneously with the current feature.  The current feature replaces or obviates these.
 - We need to ensure that the border created by the current feature can go right up to the lines between the TD cells. In fact, we'd like to be able to oversize the borders so they can "spill" over the adjacent cells for a predominant note like the note1 where we want to visually show that it is the anchor or most important note, even covering adjacent notes by adjusting z-order.
 - We will continue to use hatch, so the choice must allow hatch as background to continue.
+
+# Iteration 1 Round 4
+
+Round 3 being complete with Copilot's response [159-it1-analysis-3.md](159-it1-analysis-3.md), this is Round 4.
+
+Please write `159-it1-round-4-implementation-report.md` when you are done.
+
+Correct filenames are 159 to match the sprint.  158 was a typo.
+
+We have added to the set of border images: 
+```
+<option value="url('img/sketchy-border.png')">sketchy-border</option>
+<option value="url('img/p-173-single-note.png')">p-173-single-note</option>
+<option value="url('img/p-173-note-border-g.png')">p-173-note-border-g</option>
+<option value="url('img/p-173-note-border-v.png')">p-173-note-border-v</option>
+```
+
+p-173-single-note.png is an interesting border in that it has more line art in its upper left corner, so matches a SingleNote that does have a radius on that corner.  It would thus have an uneven set of slices, and does not need to be supported in this Round.  It is for information.  It tests OK with use in `dropDownBorderImageWhiteKey`.
+
+p-173-note-border-g.png is a two-color border that matches the analysis request for a rectangular border that has complicated corners. It may have gold bleed into the transparent background.
+
+p-173-note-border-v.png is the same line art as p-173-note-border-g.png but in one color, and no bleed into the transparent background that we can see.  This would be the best case for the requested image in D10.
+
+Note that we continue to use IvoryEbony spacing in our testing, because without that, we can't tell black keys from white keys visually.  For background images, we generally use two images, e.g. `celtic-background-white.png` *and* `celtic-background-black.png`.  We aren't sure with the current feature of line art borders whether we will want both a space for IvoryEbony coloring and dual border images matched for black and white notes.  Without looking at the results yet, we predict we will want both features eventually. 
+
+## Decisions approved
+
+Recommended answers first in each row are ACCEPTED. D10 images are provided above.
+
+| # | Question | Recommendation | Alternative |
+|---|---|---|---|
+| D1 | File number | `159-it1-analysis-3.md` | Keep `158-…` |
+| D2 | Theme | New `NoteArt` theme | Edit Wite-Out |
+| D3 | Gate | Unitless `--note-border-scale`, thickness = slice × scale | An absolute px width variable |
+| D4 | Where per-image slice is stored | In the CSS class (`--nb-src`, `--nb-slice`); adding an image is 2 CSS lines and one picker row | A JS registry that generates picker rows and CSS |
+| D5 | Radius | Gated by the same variable (section 4.2) | Always square for `noteBorder*` notes |
+| D6 | `.singleNotePlayed` shadow | Set `singleNoteShadowColor` to `transparent`, keep the 1pt ring, judge visually | Add a gated override or a new ring variable |
+| D7 | SingleNote plus NamedNote on one cell | Both draw, accept the overlap | Border SingleNote only |
+| D8 | Scale dropdown in the Themes UI | Include | Theme data only |
+| D9 | `dropDownBorderImage*Key` | Leave untouched | Remove now (breaks the "no-legacy" rule only in spirit, but widens the sprint) |
+| D10 | Second test image | Supply one with ornate corners when available | Proceed with `sketchy-border` only |
+
+Please proceed to approved coding.
