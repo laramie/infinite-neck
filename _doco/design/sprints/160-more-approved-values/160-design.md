@@ -47,3 +47,17 @@ Next, we need a new feature to allow "Global Caption" values in the chart for ea
 - This feature respects the "Show captions" checkbox, i.e. 
 `<input type="checkbox" class="songChartOptionsCheckbox" data-chart-option="showCaptions" checked="">`.  Thus if "Show captions" is unchecked, the "Global Caption" is skipped.
 - This "Global Caption" should be persisted in the Song, presumably in `chartOptions`.
+
+
+# Iteration 3 
+
+Well done!  UA testing all PASS.
+
+We need a few more tweaks.
+
+Reordering Tunings does not update the `.lblSectionCaption` Caption. Now that we have a "first tuning" rule, it should.
+
+In addition to `<input type="checkbox" class="songChartOptionsCheckbox" data-chart-option="modes">` we now want a matching checkbox (before) for "chord" with caption "Show chord line".   This would seem to defeat the purpose of a chart, but now that we have always-displayable features such as "Global Caption", this allows the chart to serve as a report.  Also, in our current test song, we are using chords that Tonal.js doesn't agree are real chords, as often happens in guitar-only parts playing shell chords.  So the display of note names *is* the chart, and we have entered or accepted zero chords, so the chord line is taking up wasted space.
+
+Next, we have one control for two display lines, that we need to split into two similar controls with the same SELECT values. "BAR caption/detail font size" should now be "BAR detail font size" and "BAR caption font size" in that order, and applying separately to chartBARBeatCount and chartBARCaption .
+
