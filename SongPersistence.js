@@ -273,6 +273,7 @@ const songDefaults = {
     allowThemeAutomation: false,
     pluginFiringOrder: [...DEFAULT_PLUGIN_FIRING_ORDER],
     chartOptions: {
+        chords: true,
         modes: true,
         detailLine: true,
         showCaptions: true,
@@ -285,6 +286,7 @@ const songDefaults = {
         chartSpacing: 'relaxed',
         chordFontsize: '100%',
         lineCaptionFontsize: '100%',
+        barCaptionFontsize: '100%',
         boxCaptionFontsize: '100%'
     },
     rootID: "3",

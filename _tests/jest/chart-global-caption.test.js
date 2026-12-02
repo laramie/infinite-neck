@@ -1,7 +1,7 @@
 import * as Constants from '../../Constants.js';
 import { Section } from '../../Section.js';
 import { Song } from '../../Song.js';
-import { printChart, printChartOptions } from '../../section-printer.js';
+import { printChart, printChartOptions, printLeadSheetLine } from '../../section-printer.js';
 import { setApprovedValueProviders } from '../../approved-values.js';
 
 const CAPTION_WIDTH = Constants.SECTION_CHART_CAPTION_WIDTH;
@@ -105,5 +105,34 @@ describe('parameterized tokens in widgets', () => {
     test('the widget template check allows them', () => {
         expect(templateSets.checkChartWidgetTemplate('<b>${notesPlayed(P46_1)}</b> ${notesRecByBeat(P46_1)}')).toBe('');
         expect(templateSets.checkChartWidgetTemplate('${getSongName(P46_1)}')).not.toBe('');
+    });
+});
+
+describe('Show chord line and split BAR font sizes', () => {
+    test('chords: false drops the chord line from chart bars and the line chart, and the default keeps it', () => {
+        const sections = [makeSection('', CAPTION_WIDTH.NONE)];
+        expect(printChart(createSongMock(sections, {}), sections)).toContain('chartBARChord');
+        expect(printChart(createSongMock(sections, { chords: false }), sections)).not.toContain('chartBARChord');
+        expect(printLeadSheetLine(createSongMock(sections, {}), sections)).toContain('leadSheetLineBARChord');
+        expect(printLeadSheetLine(createSongMock(sections, { chords: false }), sections)).not.toContain('leadSheetLineBARChord');
+    });
+
+    test('Global Caption still shows with the chord line off', () => {
+        const sections = [makeSection('', CAPTION_WIDTH.NONE, 5)];
+        const html = printChart(createSongMock(sections, { chords: false, globalCaption: '${beats}' }), sections);
+        expect(html).toContain("<span class='chartGlobalCaption'>5</span>");
+    });
+
+    test('detail and caption font sizes are separate CSS variables', () => {
+        const sections = [makeSection('', CAPTION_WIDTH.NONE)];
+        const html = printChart(createSongMock(sections, { lineCaptionFontsize: '70%', barCaptionFontsize: '160%' }), sections);
+        expect(html).toContain('--chart-bar-secondary-font-size:70%');
+        expect(html).toContain('--chart-bar-caption-font-size:160%');
+    });
+
+    test('new chartOptions persist with defaults', () => {
+        const options = new Song({ sections: [{}] }).chartOptions;
+        expect(options.chords).toBe(true);
+        expect(options.barCaptionFontsize).toBe('100%');
     });
 });

@@ -48,6 +48,7 @@ describe('chart layout rendering', () => {
         expect(song.pluginFiringOrder).toEqual(['t', 'f', 'a', 'o', 'c', 'm']);
 
         expect(song.chartOptions).toEqual({
+            chords: true,
             modes: true,
             detailLine: true,
             showCaptions: true,
@@ -60,12 +61,14 @@ describe('chart layout rendering', () => {
             chartSpacing: 'relaxed',
             chordFontsize: '100%',
             lineCaptionFontsize: '100%',
+            barCaptionFontsize: '100%',
             boxCaptionFontsize: '100%'
         });
     });
 
     test('Chart Options renders checkboxes and bar style select with defaults', () => {
         const song = createSongMock([new Section()], {
+            chords: true,
             modes: true,
             detailLine: true,
             showCaptions: true,
@@ -77,11 +80,15 @@ describe('chart layout rendering', () => {
             chartSpacing: 'comfy',
             chordFontsize: '180%',
             lineCaptionFontsize: '120%',
+            barCaptionFontsize: '70%',
             boxCaptionFontsize: '80%'
         });
 
         const html = printChartOptions(song);
 
+        expect(html).toContain("data-chart-option='chords' checked");
+        expect(html.indexOf("data-chart-option='chords'")).toBeLessThan(html.indexOf("data-chart-option='modes'"));
+        expect(html).toContain('> Show chord line</label>');
         expect(html).toContain("data-chart-option='modes' checked");
         expect(html).toContain("data-chart-option='detailLine' checked");
         expect(html).toContain("data-chart-option='showCaptions' checked");
@@ -101,11 +108,15 @@ describe('chart layout rendering', () => {
         expect(html).toContain('<tr><td>Bar Style</td><td><select');
         expect(html).toContain('<tr><td>Chart Spacing</td><td><select');
         expect(html).toContain('<tr><td>Chord size</td><td><select');
-        expect(html).toContain('<tr><td>BAR caption/detail font size</td><td><select');
+        expect(html).toContain('<tr><td>BAR detail font size</td><td><select');
+        expect(html).toContain('<tr><td>BAR caption font size</td><td><select');
+        expect(html.indexOf('BAR detail font size')).toBeLessThan(html.indexOf('BAR caption font size'));
+        expect(html).toContain("data-chart-option='barCaptionFontsize'");
+        expect(html).toContain("<option value='70%' selected>");
         expect(html).toContain('<tr><td>Line caption font size</td><td><select');
         expect(html).not.toContain('>Bar Style <select');
         expect(html).not.toContain('>Chord size <select');
-        expect(html).not.toContain('>BAR caption/detail font size <select');
+        expect(html).not.toContain('BAR caption/detail font size');
         expect(html).not.toContain('>Line caption font size <select');
         expect(html).toContain("class='songChartBarClassSelect'");
         expect(html).toContain("class='songChartSpacingSelect' data-chart-option='chartSpacing'");

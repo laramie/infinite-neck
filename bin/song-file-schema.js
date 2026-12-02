@@ -286,6 +286,7 @@ const chartWidgetTemplateListSchema = {
 const chartOptionsSchema = {
     type: 'object',
     properties: {
+        chords: { type: 'boolean' },
         modes: { type: 'boolean' },
         detailLine: { type: 'boolean' },
         showCaptions: { type: 'boolean' },
@@ -303,6 +304,10 @@ const chartOptionsSchema = {
             enum: ['50%', '60%', '70%', '80%', '90%', '100%', '110%', '120%', '140%', '160%', '180%', '200%']
         },
         lineCaptionFontsize: {
+            type: 'string',
+            enum: ['50%', '60%', '70%', '80%', '90%', '100%', '110%', '120%', '140%', '160%', '180%', '200%']
+        },
+        barCaptionFontsize: {
             type: 'string',
             enum: ['50%', '60%', '70%', '80%', '90%', '100%', '110%', '120%', '140%', '160%', '180%', '200%']
         },

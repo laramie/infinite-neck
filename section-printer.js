@@ -145,6 +145,7 @@ function getEffectiveSongChartOptions(theSong) {
     const chartOptions = theSong?.chartOptions && typeof theSong.chartOptions === 'object' ? theSong.chartOptions : {};
     const chartHeadNames = normalizeChartHeadNames(chartOptions.HEADNames);
     return {
+        chords: chartOptions.chords !== false,
         modes: chartOptions.modes !== false,
         detailLine: chartOptions.detailLine !== false,
         showCaptions: chartOptions.showCaptions !== false,
@@ -161,6 +162,9 @@ function getEffectiveSongChartOptions(theSong) {
             : '100%',
         lineCaptionFontsize: CHART_FONT_SIZE_VALUES.includes(chartOptions.lineCaptionFontsize)
             ? chartOptions.lineCaptionFontsize
+            : '100%',
+        barCaptionFontsize: CHART_FONT_SIZE_VALUES.includes(chartOptions.barCaptionFontsize)
+            ? chartOptions.barCaptionFontsize
             : '100%',
         boxCaptionFontsize: CHART_FONT_SIZE_VALUES.includes(chartOptions.boxCaptionFontsize)
             ? chartOptions.boxCaptionFontsize
@@ -448,6 +452,7 @@ function formatChartStyleVariables(songChartOptions, includeChartSpacing = true)
     const declarations = [
         `--chart-bar-chord-scale:${percentStringToMultiplier(songChartOptions.chordFontsize)}`,
         `--chart-bar-secondary-font-size:${songChartOptions.lineCaptionFontsize}`,
+        `--chart-bar-caption-font-size:${songChartOptions.barCaptionFontsize}`,
         `--chart-line-caption-font-size:${songChartOptions.boxCaptionFontsize}`,
         `--lead-sheet-beat-count-margin-right:${songChartOptions.chartSpacing === 'tight' ? '0' : 'calc(-0.8em + 4px)'}`
     ];
@@ -532,9 +537,11 @@ function formatChartBar(theSong, barEntry, songChartOptions, chartBarWidthClass,
     }
     const barActionAttrs = ` data-action='linkToSection' data-action-args='[${idx}]'`;
     const parts = [
-        `<span class='${barClasses.join(' ')}'${barActionAttrs}>`,
-        `<div class='chartBARChord'>${formatChartLineValue(chordText, 'chord', songChartOptions, { section })}</div>`,
+        `<span class='${barClasses.join(' ')}'${barActionAttrs}>`
     ];
+    if (songChartOptions.chords) {
+        parts.push(`<div class='chartBARChord'>${formatChartLineValue(chordText, 'chord', songChartOptions, { section })}</div>`);
+    }
 
     if (isLeadSheetBar) {
         if (songChartOptions.modes) {
@@ -702,9 +709,11 @@ function formatLeadSheetLineBar(barEntry, leadSheetLineOptions, isFirstInLine, i
     }
 
     const parts = [
-        `<span class='${barClasses.join(' ')}' data-action='linkToSection' data-action-args='[${idx}]'>`,
-        `<div class='leadSheetLineBARChord'>${formatChartLineValue(chordText, 'chord', leadSheetLineOptions, { section })}</div>`
+        `<span class='${barClasses.join(' ')}' data-action='linkToSection' data-action-args='[${idx}]'>`
     ];
+    if (leadSheetLineOptions.chords) {
+        parts.push(`<div class='leadSheetLineBARChord'>${formatChartLineValue(chordText, 'chord', leadSheetLineOptions, { section })}</div>`);
+    }
 
     if (leadSheetLineOptions.modes) {
         parts.push(`<div class='leadSheetLineBARMode'>${formatChartLineValue(section.chartMode, 'mode', leadSheetLineOptions, { section })}</div>`);
@@ -736,10 +745,12 @@ function createLeadSheetLinePanel(className, content) {
 function renderLeadSheetLinePlaceholder(leadSheetLineOptions) {
     const parts = [
         "<div class='leadSheetLineRow leadSheetLineRow--placeholder'>",
-        "<span class='leadSheetLineBAR leadSheetLineBAR--firstInLine leadSheetLineBAR--placeholder' aria-hidden='true'>",
-        "<div class='leadSheetLineBARChord'>&nbsp;</div>"
+        "<span class='leadSheetLineBAR leadSheetLineBAR--firstInLine leadSheetLineBAR--placeholder' aria-hidden='true'>"
     ];
 
+    if (leadSheetLineOptions.chords) {
+        parts.push("<div class='leadSheetLineBARChord'>&nbsp;</div>");
+    }
     if (leadSheetLineOptions.modes) {
         parts.push("<div class='leadSheetLineBARMode'>&nbsp;</div>");
     }
@@ -760,7 +771,8 @@ export function printChartOptions(theSong) {
         + "<tr><th>Option</th><th>Value</th></tr>"
         + `<tr><td>Bar Style</td><td>${formatSongChartBarClassSelectControl(chartOptions.barClass)}</td></tr>`
         + `<tr><td>Chord size</td><td>${formatSongChartFontsizeSelectControl('chordFontsize', chartOptions.chordFontsize, 'Chord size')}</td></tr>`
-        + `<tr><td>BAR caption/detail font size</td><td>${formatSongChartFontsizeSelectControl('lineCaptionFontsize', chartOptions.lineCaptionFontsize, 'BAR caption/detail font size')}</td></tr>`
+        + `<tr><td>BAR detail font size</td><td>${formatSongChartFontsizeSelectControl('lineCaptionFontsize', chartOptions.lineCaptionFontsize, 'BAR detail font size')}</td></tr>`
+        + `<tr><td>BAR caption font size</td><td>${formatSongChartFontsizeSelectControl('barCaptionFontsize', chartOptions.barCaptionFontsize, 'BAR caption font size')}</td></tr>`
         + `<tr><td>Line caption font size</td><td>${formatSongChartFontsizeSelectControl('boxCaptionFontsize', chartOptions.boxCaptionFontsize, 'Line caption font size')}</td></tr>`
         + `<tr><td>Chart Spacing</td><td>${formatSongChartSpacingSelectControl(chartOptions.chartSpacing)}</td></tr>`
         + "</table>"
@@ -775,6 +787,7 @@ export function printChartOptions(theSong) {
         + "</div>";
     return "<div id='sectionPrinterChartOptions'>"
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--left'>"
+        + formatSongChartOptionCheckbox('chords', chartOptions.chords, 'Show chord line')
         + formatSongChartOptionCheckbox('modes', chartOptions.modes, 'Show mode line')
         + formatSongChartOptionCheckbox('detailLine', chartOptions.detailLine, 'Show section detail line')
         + formatSongChartOptionCheckbox('showCaptions', chartOptions.showCaptions, 'Show captions')

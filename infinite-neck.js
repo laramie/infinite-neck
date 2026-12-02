@@ -1159,13 +1159,19 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		}
 	}
 
+	export function refreshSectionCaption(){
+		const section = getSong().isHeadless ? null : getSong().getCurrentSection();
+		if (!section){
+			return;
+		}
+		$(".lblSectionCaption").html(expandApprovedTemplate(section.caption));
+	}
+
 	export function updateSectionsStatus(){
 		if (getSong().isHeadless){
             return;
         }
-	    var rawCaption = getSong().getCurrentSection().caption;
-		var caption = expandApprovedTemplate(rawCaption);
-	    $(".lblSectionCaption").html(caption);
+		refreshSectionCaption();
 
 		// Song Widgets row: filled BEFORE the .lblSectionChartChord/.lblSectionMode updates below so that
 		// those placeholder spans inside the Song Widgets are filled too.  Hidden entirely when empty.
@@ -5629,9 +5635,11 @@ EventBus.on('Wiring:removed', function() {
 });
 EventBus.on('TableVisibility:changed', function() {
 	refreshFileMenuSongInstrumentBadges();
+	refreshSectionCaption(); // ${notesNamed} etc. follow the first visible Instrument
 });
 EventBus.on('TableLayout:changed', function() {
 	refreshFileMenuSongInstrumentBadges();
+	refreshSectionCaption();
 });
 EventBus.on('Looper:OnLoopBeatsStart', function() {
 	applyLoopBeatsUi(true);

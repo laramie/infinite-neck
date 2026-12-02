@@ -61,3 +61,55 @@ In addition to `<input type="checkbox" class="songChartOptionsCheckbox" data-cha
 
 Next, we have one control for two display lines, that we need to split into two similar controls with the same SELECT values. "BAR caption/detail font size" should now be "BAR detail font size" and "BAR caption font size" in that order, and applying separately to chartBARBeatCount and chartBARCaption .
 
+# Iteration 4
+
+## Chart Spacing
+
+For "Chart Spacing" : `<select class="songChartSpacingSelect" data-chart-option="chartSpacing" aria-label="Chart spacing"><option value="tight">tight</option><option value="comfy" selected="">comfy</option><option value="relaxed">relaxed</option></select>` please add "wide" after "tight".  It is the same height and padding and margins of "tight" but is twice as wide.
+
+## rec and played notes
+
+For rec and played notes in `notes*` resolveApprovedValues, the position in the reported string should optionally be able to match the pitch order:  `midinum` low to hi. 
+
+We also optionally want the list to match the key spelling of names by sharp and flats of the key sharps/flats for the Section.
+
+Our preferred choice would be that the parameterized versions take two more parameters, with optional whitespace. Here are some examples with whitespace variation, and three parameters.
+
+- `${notesPlayed(P46_1,spell,pitch)}`
+- `${notesNamed(P46_1,spell,pitch)}`
+- `${notesRec(P46_1, spell, pitch)}`
+- `${notesRecByBeat(P46_1,  spell,pitch)}`
+
+Here are more examples with parameter variations:
+
+- `${notesPlayed(P46_1,spell,pitch)}`
+- `${notesPlayed(P46_1,flats,sort)}`
+- `${notesPlayed(P46_1,sharps,none)}`
+- `${notesPlayed(P46_1,spell,played)}`
+
+So, we want to support:
+- no parameters: default as it is now: first visible instrument, flats, sort.
+- one parameter: default as it is now, plus instrument id.
+- two parameters: not accepted: blank and error in User Log.
+- three parameters: 1) instrument id, 2) one of `[spell,flats,sharps]`, 3) one of `[none,sort,pitch,played,dupes]`.
+
+- `spell` is the correct flats or sharps based on the Section property.
+- `flats` forces flats even in Section says the other.
+- `sharps` forces sharps even if Section says the other.
+
+- `none` is in persistence order and de-duped.
+- `sort` is what we do now, sorted and de-duped.
+- `pitch` is in pitch order (midinum low to high), de-duped.
+- `played` is the order the notes are played 
+  - for recorded notes, beats in order containing notes in persistence order. 
+  - for played notes, persistence order (which is probably an artifact of order they were added by the User, although plugins may actually be the ones writing notes, both of which are fine). de-duped.  
+- `dupes` is `played` but not de-duped. 
+
+For de-duping options the persistence order is preserved, but de-duping must not change persistence order. For example, a simple "add to set, remove duplicates" would not work.
+
+
+For `notesNamed` since pitch order doesn't matter, simply ignore the parameter when it is `pitch` and do `sort` instead.  When it is `played` use persistence order.  When it is `none` do persistence order. `notesNamed` should already de-dupe, so when it is `dupes` ignore de-duping and do persistence order.  When it is `sort` do `sort`.
+
+
+Please add a section to the help.html file at the end of section `#variableNames` detailing the parameter options and which expansions take them.  Probably a summary table is a clean way to present it, plus prose paragraphs or lists for rules which don't fit in a tabular format.
+

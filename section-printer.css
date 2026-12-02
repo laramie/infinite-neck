@@ -367,6 +367,10 @@
   font-size: var(--chart-bar-secondary-font-size, 100%);
 }
 
+.chartBARCaption {
+  font-size: var(--chart-bar-caption-font-size, 100%);
+}
+
 .chartBARChord {
   font-size: calc(300% * var(--chart-bar-chord-scale, 1));
   font-family: "Shadows Into Light", cursive;
