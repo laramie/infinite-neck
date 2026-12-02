@@ -147,7 +147,8 @@ However, these two locations, which also have values of `${notesPlayed(P46_1,spe
 
 These results held for notesNamed as well.
 
-# Iteration 6
+# Iteration 7
+(Erroneously called Iteration 6 again in the chat, but Copilot figured it out.)
 
 ## UA results: 
 - second parameter of `none` goes to User Log correctly, since `none` is not a valid choice of `spell,flats,sharps`.

@@ -243,15 +243,15 @@ function resolveNotes(baseName, context, parameterText) {
 
 function notesEntries() {
 	const meanings = {
-		notesPlayed: 'played notes',
-		notesNamed: 'named notes',
-		notesRec: 'recorded notes',
-		notesRecByBeat: 'recorded notes by beat'
+		notesPlayed: 'played',
+		notesNamed: 'named',
+		notesRec: 'rec',
+		notesRecByBeat: 'rec (by beat)'
 	};
 	return Object.keys(NOTES_FORMATTERS).flatMap((base) => [
 		{
 			name: base,
-			description: `Chart > Notes ${meanings[base]} of the first visible Instrument, flats form, in note order`,
+			description: `Chart > Notes > ${meanings[base]} == ${base}(first-instrumentID,flats,sort)`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
 			resolve: (context) => resolveNotes(base, context),
 			sampleFormat: 'html'
@@ -260,7 +260,7 @@ function notesEntries() {
 			name: `${base}(instrumentID)`,
 			baseName: base,
 			parameterized: true,
-			description: `Same as ${base} for the Instrument with that ID, e.g. P46_1 (blank, with a User Log warning, if there is none)`,
+			description: ` same as ${base} for instrumentID, blank if not found`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
 			resolve: (context, parameterText) => resolveNotes(base, context, parameterText),
 			sampleFormat: 'html'
@@ -270,7 +270,7 @@ function notesEntries() {
 			baseName: base,
 			parameterized: true,
 			listingOnly: true,
-			description: `Same, with spelling (${NOTES_SPELLINGS.join('|')}) and order (${NOTES_ORDERS.join('|')}), e.g. ${base}(P46_1,spell,pitch)`,
+			description: ` spelling:(${NOTES_SPELLINGS.join('|')}) order:(${NOTES_ORDERS.join('|')})`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
 			resolve: (context, parameterText) => resolveNotes(base, context, parameterText),
 			sampleFormat: 'html'
@@ -286,7 +286,7 @@ function opacityPercent(rawValue) {
 	return '' + (opacity * 100);
 }
 
-function formatSampleValue(value, format = 'text') {
+function formatSampleValue(value, grayValue, format = 'text') {
 	if (value === '') {
 		return '<em>(empty string)</em>';
 	}
@@ -294,6 +294,9 @@ function formatSampleValue(value, format = 'text') {
 		return '<em>n/a</em>';
 	}
 	if (format === 'html' && typeof value === 'string') {
+		if (grayValue){
+			return `<em>${value}</em>`;
+		}
 		return value;
 	}
 	if (typeof value === 'object') {
@@ -428,7 +431,7 @@ const approvedValueEntries = [
 	},
 	{
 		name: 'rootKeys',
-		description: 'Current section Key, followed by the Lead Key only when it differs (as in the Chart)',
+		description: 'Current section Key (+ Lead Key)',
 		scope: APPROVED_VALUE_SCOPES.SECTION,
 		resolve: (context) => {
 			const { key, lead } = keysFor(context);
@@ -438,19 +441,19 @@ const approvedValueEntries = [
 	},
 	{
 		name: 'chartChord',
-		description: 'Chart chord of the current section, as written (not transposed)',
+		description: 'Chart chord, as written (not transposed)',
 		scope: APPROVED_VALUE_SCOPES.SECTION,
 		resolve: (context) => escapeHtml(sectionFor(context).chartChord ?? '')
 	},
 	{
 		name: 'chartMode',
-		description: 'Chart mode of the current section, as written (not transposed)',
+		description: 'Chart mode, as written (not transposed)',
 		scope: APPROVED_VALUE_SCOPES.SECTION,
 		resolve: (context) => escapeHtml(sectionFor(context).chartMode ?? '')
 	},
 	{
 		name: 'chartChordCaption',
-		description: 'Chart chord of the current section, optionally transposed per Chart options (a placeholder span filled live, outside Instrument widgets)',
+		description: 'Chart chord, transposed per Chart>Options (placeholder span)',
 		scope: APPROVED_VALUE_SCOPES.SECTION,
 		resolve: (context) => context
 			? getChartDisplayForSection('chord', sectionFor(context))
@@ -459,7 +462,7 @@ const approvedValueEntries = [
 	},
 	{
 		name: 'chartModeCaption',
-		description: 'Chart mode of the current section, optionally transposed per Chart options (a placeholder span filled live, outside Instrument widgets)',
+		description: 'Chart mode, transposed per Chart>Options (placeholder span)',
 		scope: APPROVED_VALUE_SCOPES.SECTION,
 		resolve: (context) => context
 			? getChartDisplayForSection('mode', sectionFor(context))
@@ -649,9 +652,11 @@ export function listApprovedValues(options = {}) {
 	return approvedValueEntries.map(entry => {
 		let sampleValue;
 		let sampleError;
+		let grayValue = false;
 		if (includeSamples && entry.parameterized) {
 			// No argument to try, and trying one must not log a warning.
 			sampleValue = NO_INSTRUMENT_SAMPLE;
+			grayValue = true;
 		} else if (includeSamples) {
 			try {
 				sampleValue = entry.resolve();
@@ -667,7 +672,8 @@ export function listApprovedValues(options = {}) {
 			sampleFormat: entry.sampleFormat || 'text',
 			scope: entry.scope || APPROVED_VALUE_SCOPES.LIVE,
 			sampleValue,
-			sampleError
+			sampleError,
+			grayValue
 		};
 	});
 }
@@ -683,6 +689,7 @@ export function renderApprovedValuesReferenceHtml(options = {}) {
 	const title = options.title || 'Variables for Captions';
 	const rows = listApprovedValues({ includeSamples });
 	const sampleHeader = includeSamples ? '<th style="border: 1px solid black; padding: 0.4em; text-align: left;">Current sample</th>' : '';
+	// The sample can be a long unbroken list; let it wrap so the table stays in the page width.
 	const sampleCells = row => {
 		if (!includeSamples) {
 			return '';
@@ -690,16 +697,16 @@ export function renderApprovedValuesReferenceHtml(options = {}) {
 		if (row.sampleError) {
 			return '<td style="border: 1px solid black; padding: 0.4em;"><em>n/a</em></td>';
 		}
-		return `<td style="border: 1px solid black; padding: 0.4em;">${formatSampleValue(row.sampleValue, row.sampleFormat)}</td>`;
+		return `<td style="border: 1px solid black; padding: 0.4em; overflow-wrap: anywhere;">${formatSampleValue(row.sampleValue, row.grayValue, row.sampleFormat)}</td>`;
 	};
 	const tableRows = rows.map(row => {
 		return [
 			'<tr>',
 			//`<td style="border: 1px solid black; padding: 0.4em;"><code>${escapeHtml(row.name)}</code></td>`,
 			`<td style="border: 1px solid black; padding: 0.4em; white-space: nowrap;">${renderPatternCellHtml(row.name)}</td>`,
-			`<td style="border: 1px solid black; padding: 0.4em;">${escapeHtml(row.description)}</td>`,
-			`<td style="border: 1px solid black; padding: 0.4em;">${escapeHtml(SCOPE_TABLE_LABELS[row.scope] || '')}</td>`,
 			sampleCells(row),
+			`<td style="border: 1px solid black; padding: 0.4em; overflow-wrap: anywhere;">${escapeHtml(row.description)}</td>`,
+			`<td style="border: 1px solid black; padding: 0.4em;">${escapeHtml(SCOPE_TABLE_LABELS[row.scope] || '')}</td>`,
 			'</tr>'
 		].join('');
 	}).join('\n');
@@ -710,10 +717,10 @@ export function renderApprovedValuesReferenceHtml(options = {}) {
 		`<h4>${escapeHtml(title)}</h4>`,
 		'<p>Use <code>${name}</code> patterns listed in command-menu captions and section-caption templates. Input defaults still use bare token names such as <code>getBPM</code>. Run <code>/vdv</code> to open this reference in Messages.</p>',
 		sampleNote,
-		'<table style="border-collapse: collapse; margin-left: 4em;">',
+		'<table id="ApprovedValuesReferenceHtml" style="border-collapse: collapse; margin-left: 4em; width: calc(100% - 4em);">',
 		'<thead><tr>'
 		//+'<th style="border: 1px solid black; padding: 0.4em; text-align: left;">Name</th>'
-		+'<th style="border: 1px solid black; padding: 0.4em; text-align: left;">Patterns</th><th style="border: 1px solid black; padding: 0.4em; text-align: left;">Meaning</th><th style="border: 1px solid black; padding: 0.4em; text-align: left;">In Instrument widgets</th>' + sampleHeader + '</tr></thead>',
+		+'<th style="border: 1px solid black; padding: 0.4em; text-align: left;">Patterns</th>' + sampleHeader + '<th style="border: 1px solid black; padding: 0.4em; text-align: left;">Meaning</th><th style="border: 1px solid black; padding: 0.4em; text-align: left;">In Instrument widgets</th></tr></thead>',
 		`<tbody>${tableRows}</tbody>`,
 		'</table>'
 	].join('\n');

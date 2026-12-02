@@ -76,6 +76,17 @@ describe('approved values', () => {
     expect(html).not.toContain('&lt;span class=&quot;arpeggioPositionsStatus&quot;&gt;');
   });
 
+  test('reference table column order is Patterns, Current sample, Meaning, In Instrument widgets, and it fits the page width', () => {
+    const html = approvedValues.renderApprovedValuesReferenceHtml({ includeSamples: true });
+    const order = ['>Patterns<', '>Current sample<', '>Meaning<', '>In Instrument widgets<'].map((header) => html.indexOf(header));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).toContain('width: calc(100% - 4em)');
+    const noSamples = approvedValues.renderApprovedValuesReferenceHtml();
+    expect(noSamples).not.toContain('Current sample');
+    expect(noSamples.indexOf('>Patterns<')).toBeLessThan(noSamples.indexOf('>Meaning<'));
+  });
+
   test('renders copy buttons for each approved pattern row', () => {
     const html = approvedValues.renderApprovedValuesReferenceHtml({ includeSamples: true });
 

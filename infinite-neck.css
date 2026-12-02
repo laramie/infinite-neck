@@ -1736,6 +1736,10 @@ body.HideFaceDiamonds .faceTinyDiamonds::before {
   text-align: center; /* Center the symbol inside its new narrow container */
   margin-right: -0.15em; 
 }
+
+#ApprovedValuesReferenceHtml em {
+    color: gray;
+}
 /*****************************  Now all the display note cells *****************************/
 
 
