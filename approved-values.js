@@ -97,28 +97,77 @@ function noteNameOf(note) {
 	return Number.isNaN(midinum) ? '' : Constants.midinumToNoteName(midinum);
 }
 
-function orderedUniqueNoteNames(names) {
-	const rank = (name) => {
-		const index = Constants.NOTE_NAMES_ARRAY.indexOf(name);
-		return index < 0 ? Constants.NOTE_NAMES_ARRAY.length : index;
-	};
-	return [...new Set(names.filter(Boolean))].sort((left, right) => rank(left) - rank(right));
+/* Spelling and order parameters (sprint 160 it4):  ${notesPlayed(P46_1, spell, pitch)}
+ *   spelling: spell (the Section's sharps/flats), flats, sharps
+ *   order:    none (persistence order), sort (note order), pitch (midinum low to high), played (the order played), dupes (played, not de-duped)
+ * Every order but dupes de-dupes, keeping the FIRST occurrence so the persistence order is not disturbed. */
+const NOTES_SPELLINGS = Object.freeze(['spell', 'flats', 'sharps']);
+const NOTES_ORDERS = Object.freeze(['none', 'sort', 'pitch', 'played', 'dupes']);
+const NOTES_DEFAULT_OPTIONS = Object.freeze({ spelling: 'flats', order: 'sort' });
+
+function pitchClassOf(name) {
+	const flatIndex = Constants.NOTE_NAMES_ARRAY.indexOf(name);
+	return flatIndex >= 0 ? flatIndex : Constants.NOTE_NAMES_ARRAY_SHARPS.indexOf(name);
+}
+
+function spellNoteName(name, { spelling, section }) {
+	const pitchClass = pitchClassOf(name);
+	if (pitchClass < 0) {
+		return name;
+	}
+	const sharps = spelling === 'sharps' || (spelling === 'spell' && !!section?.sharps);
+	return (sharps ? Constants.NOTE_NAMES_ARRAY_SHARPS : Constants.NOTE_NAMES_ARRAY)[pitchClass];
+}
+
+/** { name, pitch }: the spelled name, and the midinum (Infinity when the Note has none, so it sorts last by pitch). */
+function noteItem(note, options, name = noteNameOf(note)) {
+	const midinum = parseInt(note?.midinum, 10);
+	return { name: name ? spellNoteName(name, options) : '', pitch: Number.isNaN(midinum) ? Infinity : midinum };
+}
+
+function arrangeNoteNames(items, order) {
+	const list = items.filter((item) => item.name);
+	if (order === 'sort') {
+		const rank = (item) => { const pc = pitchClassOf(item.name); return pc < 0 ? Constants.NOTE_NAMES_ARRAY.length : pc; };
+		list.sort((left, right) => rank(left) - rank(right));
+	} else if (order === 'pitch') {
+		list.sort((left, right) => (left.pitch === right.pitch ? 0 : (left.pitch < right.pitch ? -1 : 1)));
+	}
+	const seen = new Set();
+	return list.map((item) => item.name).filter((name) => {
+		if (order === 'dupes') {
+			return true;
+		}
+		const isNew = !seen.has(name);
+		seen.add(name);
+		return isNew;
+	});
+}
+
+/** [[beat, notes], ...] with the beats in numeric order and only those that have notes. */
+function recordedBeats(sectionNotes) {
+	return Object.entries(sectionNotes?.recordedNotes || {})
+		.filter(([, notes]) => Array.isArray(notes) && notes.length > 0)
+		.sort(([left], [right]) => (parseInt(left, 10) || 0) - (parseInt(right, 10) || 0));
 }
 
 const NOTES_FORMATTERS = {
-	notesPlayed: (sectionNotes) => orderedUniqueNoteNames((sectionNotes?.playedNotes || []).map(noteNameOf)).join(','),
-	notesNamed: (sectionNotes) => orderedUniqueNoteNames(
+	notesPlayed: (sectionNotes, options) => arrangeNoteNames(
+		(sectionNotes?.playedNotes || []).map((note) => noteItem(note, options)), options.order
+	).join(','),
+	// Pitch order means nothing for named notes (there is no midinum), so it is note order.
+	notesNamed: (sectionNotes, options) => arrangeNoteNames(
 		Object.entries(sectionNotes?.namedNotes || {})
 			.filter(([, note]) => note && Object.keys(note).length > 0)
-			.map(([noteName, note]) => noteName || noteNameOf(note))
+			.map(([noteName, note]) => noteItem(note, options, noteName || noteNameOf(note))),
+		options.order === 'pitch' ? 'sort' : options.order
 	).join(','),
-	notesRec: (sectionNotes) => orderedUniqueNoteNames(
-		Object.values(sectionNotes?.recordedNotes || {}).flat().map(noteNameOf)
+	notesRec: (sectionNotes, options) => arrangeNoteNames(
+		recordedBeats(sectionNotes).flatMap(([, notes]) => notes.map((note) => noteItem(note, options))), options.order
 	).join(','),
-	notesRecByBeat: (sectionNotes) => Object.entries(sectionNotes?.recordedNotes || {})
-		.map(([beat, notes]) => [beat, orderedUniqueNoteNames((notes || []).map(noteNameOf))])
+	notesRecByBeat: (sectionNotes, options) => recordedBeats(sectionNotes)
+		.map(([beat, notes]) => [beat, arrangeNoteNames(notes.map((note) => noteItem(note, options)), options.order)])
 		.filter(([, names]) => names.length > 0)
-		.sort(([left], [right]) => (parseInt(left, 10) || 0) - (parseInt(right, 10) || 0))
 		.map(([beat, names]) => `<span class="noteRecBeatNumber">${escapeHtml(beat)}:</span>${names.join(',')}`)
 		.join('; ')
 };
@@ -137,6 +186,51 @@ function instrumentSectionNotes(instrumentID, context) {
 	return sectionFor(context).sectionNotesByTable?.[tableID];
 }
 
+/** The text between the parentheses -> { instrumentID, spelling, order }, or { error }.
+ *  Whitespace around each parameter is optional.  No parameters, one (the Instrument ID) or three are accepted. */
+function parseNotesParameters(baseName, parameterText) {
+	const text = parameterText.trim();
+	const parameters = text === '' ? [] : text.split(',').map((one) => one.trim());
+	const shown = escapeHtml(`${baseName}(${text})`);
+	if (parameters.length === 0) {
+		return { ...NOTES_DEFAULT_OPTIONS };
+	}
+	if (parameters.length !== 1 && parameters.length !== 3) {
+		return { error: `${shown}: expected an Instrument ID, or an Instrument ID with a spelling (${NOTES_SPELLINGS.join(', ')}) and an order (${NOTES_ORDERS.join(', ')}); got ${parameters.length} parameters.` };
+	}
+	const [instrumentID, spelling = NOTES_DEFAULT_OPTIONS.spelling, order = NOTES_DEFAULT_OPTIONS.order] = parameters;
+	if (!instrumentID) {
+		return { error: `${shown}: the Instrument ID is empty.` };
+	}
+	const spellingName = spelling.toLowerCase();
+	const orderName = order.toLowerCase();
+	if (!NOTES_SPELLINGS.includes(spellingName)) {
+		return { error: `${shown}: spelling "${escapeHtml(spelling)}" is not one of ${NOTES_SPELLINGS.join(', ')}.` };
+	}
+	if (!NOTES_ORDERS.includes(orderName)) {
+		return { error: `${shown}: order "${escapeHtml(order)}" is not one of ${NOTES_ORDERS.join(', ')}.` };
+	}
+	return { instrumentID, spelling: spellingName, order: orderName };
+}
+
+/** parameterText undefined: the first visible Instrument.  Otherwise the text between the parentheses. */
+function resolveNotes(baseName, context, parameterText) {
+	const format = NOTES_FORMATTERS[baseName];
+	const section = sectionFor(context);
+	if (parameterText === undefined) {
+		return format(firstVisibleSectionNotes(context), { ...NOTES_DEFAULT_OPTIONS, section });
+	}
+	const parsed = parseNotesParameters(baseName, parameterText);
+	if (parsed.error) {
+		warnUser(parsed.error);
+		return '';
+	}
+	const sectionNotes = parsed.instrumentID === undefined
+		? firstVisibleSectionNotes(context)
+		: instrumentSectionNotes(parsed.instrumentID, context);
+	return format(sectionNotes, { spelling: parsed.spelling, order: parsed.order, section });
+}
+
 function notesEntries() {
 	const meanings = {
 		notesPlayed: 'played notes',
@@ -144,12 +238,12 @@ function notesEntries() {
 		notesRec: 'recorded notes',
 		notesRecByBeat: 'recorded notes by beat'
 	};
-	return Object.entries(NOTES_FORMATTERS).flatMap(([base, format]) => [
+	return Object.keys(NOTES_FORMATTERS).flatMap((base) => [
 		{
 			name: base,
 			description: `Chart > Notes ${meanings[base]} of the first visible Instrument, flats form, in note order`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
-			resolve: (context) => format(firstVisibleSectionNotes(context)),
+			resolve: (context) => resolveNotes(base, context),
 			sampleFormat: 'html'
 		},
 		{
@@ -158,7 +252,17 @@ function notesEntries() {
 			parameterized: true,
 			description: `Same as ${base} for the Instrument with that ID, e.g. P46_1 (blank, with a User Log warning, if there is none)`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
-			resolve: (context, instrumentID) => format(instrumentSectionNotes(instrumentID, context)),
+			resolve: (context, parameterText) => resolveNotes(base, context, parameterText),
+			sampleFormat: 'html'
+		},
+		{
+			name: `${base}(instrumentID,spelling,order)`,
+			baseName: base,
+			parameterized: true,
+			listingOnly: true,
+			description: `Same, with spelling (${NOTES_SPELLINGS.join('|')}) and order (${NOTES_ORDERS.join('|')}), e.g. ${base}(P46_1,spell,pitch)`,
+			scope: APPROVED_VALUE_SCOPES.SECTION,
+			resolve: (context, parameterText) => resolveNotes(base, context, parameterText),
 			sampleFormat: 'html'
 		}
 	]);
@@ -524,10 +628,10 @@ const approvedValueEntries = [
 
 const approvedValueEntryByName = new Map(approvedValueEntries.map(entry => [entry.name, entry]));
 const parameterizedEntryByBaseName = new Map(approvedValueEntries
-	.filter(entry => entry.parameterized)
+	.filter(entry => entry.parameterized && !entry.listingOnly)
 	.map(entry => [entry.baseName, entry]));
 
-/** `name(argument)` -- the argument may not contain parentheses. */
+/** `name(parameters)` -- the parameters may not contain parentheses. */
 const PARAMETERIZED_CALL = /^([A-Za-z0-9:_-]+)\(([^()]*)\)$/;
 
 export function listApprovedValues(options = {}) {
@@ -637,7 +741,7 @@ export function expandApprovedTemplate(templateText, options = {}) {
 	const text = templateText == null ? '' : '' + templateText;
 	return text.replace(/\$\{([^}]+)\}/g, (match, rawKey) => {
 		const key = `${rawKey}`.trim();
-		if (!/^[A-Za-z0-9:_-]+(\([A-Za-z0-9:_.-]*\))?$/.test(key)) {
+		if (!/^[A-Za-z0-9:_-]+(\([A-Za-z0-9_.,\s-]*\))?$/.test(key)) {
 			return preserveUnknown ? match : '';
 		}
 		const resolved = resolveApprovedValue(key, { logUnknown: false, context });

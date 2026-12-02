@@ -317,7 +317,7 @@ const chartOptionsSchema = {
         },
         chartSpacing: {
             type: 'string',
-            enum: ['tight', 'comfy', 'relaxed']
+            enum: ['tight', 'wide', 'comfy', 'relaxed']
         }
     },
     additionalProperties: false

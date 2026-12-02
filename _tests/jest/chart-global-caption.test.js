@@ -102,6 +102,38 @@ describe('parameterized tokens in widgets', () => {
         expect(core.isSafeWidgetToken('notesRec(a(b))')).toBe(false);
     });
 
+    test('isSafeWidgetToken accepts the three-parameter list with optional whitespace', () => {
+        expect(core.isSafeWidgetToken('notesPlayed(P46_1,spell,pitch)')).toBe(true);
+        expect(core.isSafeWidgetToken('notesRec(P46_1, spell, pitch)')).toBe(true);
+        expect(core.isSafeWidgetToken('notesRecByBeat(P46_1,  spell,pitch)')).toBe(true);
+        expect(core.isSafeWidgetToken('notesNamed( P46_1 , sharps , none )')).toBe(true);
+        expect(core.isSafeWidgetToken('rootKey(P46_1, spell, pitch)')).toBe(false);
+        expect(core.isSafeWidgetToken('notesRec(P46_1, <b>, pitch)')).toBe(false);
+        expect(templateSets.checkChartWidgetTemplate('${notesRec(P46_1, spell, pitch)} ${notesPlayed(P46_1,flats,sort)}')).toBe('');
+    });
+
+    test('wide chart spacing is tight\'s height and padding at twice the width', () => {
+        const sections = [makeSection('', CAPTION_WIDTH.NONE)];
+        const tight = printChart(createSongMock(sections, { chartSpacing: 'tight' }), sections);
+        const wide = printChart(createSongMock(sections, { chartSpacing: 'wide' }), sections);
+        for (const same of ['--chart-panel-padding:0.4em', '--chart-bar-padding:0.2em', '--lead-sheet-beat-count-margin-right:0']) {
+            expect(tight).toContain(same);
+            expect(wide).toContain(same);
+        }
+        expect(wide).toContain('--chart-bar-width:16em');
+        expect(wide).toContain('--chart-bar-leadsheet-width:20em');
+        expect(wide).toContain('--chart-bar-short-width:20em');
+        const options = printChartOptions(createSongMock(sections, { chartSpacing: 'wide' }));
+        expect(options).toContain("<option value='wide' selected>wide</option>");
+        expect(options.indexOf("value='tight'")).toBeLessThan(options.indexOf("value='wide'"));
+        expect(options.indexOf("value='wide'")).toBeLessThan(options.indexOf("value='comfy'"));
+    });
+
+    test('the song file schema accepts wide chart spacing', async () => {
+        const { songFileV2Schema } = await import('../../bin/song-file-schema.js');
+        expect(songFileV2Schema.properties.chartOptions.properties.chartSpacing.enum).toEqual(['tight', 'wide', 'comfy', 'relaxed']);
+    });
+
     test('the widget template check allows them', () => {
         expect(templateSets.checkChartWidgetTemplate('<b>${notesPlayed(P46_1)}</b> ${notesRecByBeat(P46_1)}')).toBe('');
         expect(templateSets.checkChartWidgetTemplate('${getSongName(P46_1)}')).not.toBe('');

@@ -63,6 +63,7 @@ const CHART_FONT_SIZE_VALUES = [
 
 const CHART_SPACING_VALUES = [
     'tight',
+    'wide',
     'comfy',
     'relaxed'
 ];
@@ -74,6 +75,14 @@ const CHART_SPACING_PRESETS = Object.freeze({
         barWidth: '8em',
         leadSheetWidth: '10em',
         shortWidth: '10em'
+    },
+    // Sprint 160 it4: tight's height, padding and margins, twice the width.
+    wide: {
+        chartPadding: '0.4em',
+        barPadding: '0.2em',
+        barWidth: '16em',
+        leadSheetWidth: '20em',
+        shortWidth: '20em'
     },
     comfy: {
         chartPadding: '1em',
@@ -454,7 +463,7 @@ function formatChartStyleVariables(songChartOptions, includeChartSpacing = true)
         `--chart-bar-secondary-font-size:${songChartOptions.lineCaptionFontsize}`,
         `--chart-bar-caption-font-size:${songChartOptions.barCaptionFontsize}`,
         `--chart-line-caption-font-size:${songChartOptions.boxCaptionFontsize}`,
-        `--lead-sheet-beat-count-margin-right:${songChartOptions.chartSpacing === 'tight' ? '0' : 'calc(-0.8em + 4px)'}`
+        `--lead-sheet-beat-count-margin-right:${songChartOptions.chartSpacing === 'tight' || songChartOptions.chartSpacing === 'wide' ? '0' : 'calc(-0.8em + 4px)'}`
     ];
 
     if (includeChartSpacing) {
