@@ -150,13 +150,6 @@
                     </div>
                     <br>
                     <div class="sectionPageControlsGroup">
-                        <div id="divSongList"></div>
-                        <div id="divWorkbook"></div>
-                        <div id="divWorkbookMountsStatus"></div>
-                        <div id="divWorkbookMounts"></div>
-                    </div>
-                    <br>
-                    <div class="sectionPageControlsGroup">
                         <label for="txtFilename">Song Name:&nbsp;
                             <input type="text" name="txtFilename" id="txtFilename" value="Round-midnight" size="50"><button
                                 type="button">&check;</button>
@@ -166,6 +159,7 @@
                         <button id="btnDownload" type="button">Download Song</button>&nbsp;<span
                             class="lblSongName"></span><span style="color: green;">.json</span>
                         <br />
+                        <br>
                         <button id="btnSaveToWorkbook" type="button">Save to Workbook...</button>
                         <span id="spanWorkbookSaveMessage" class="workbookMessageInfo"></span>
                         <div id="divSaveToWorkbook" class="workbookSaveForm" style="display: none;">
@@ -179,32 +173,12 @@
                     </div>
                     <br>
                     <div class="sectionPageControlsGroup">
-                        <label for="txtBPM">BPM:&nbsp;</label>
-                        <input type="text" name="txtBPM" id="txtBPM" size="4" value="80"><button
-                            type="button">&check;</button>
-
-                        <span id="loopTimingModeGroup" class="transportTimingModeGroup">
-                            <label for="rbLoopTimingVisual">
-                                <input type="radio" id="rbLoopTimingVisual" name="rbLoopTimingMode" value="visual"
-                                    checked>
-                                Visual Timing
-                            </label>
-                            <br>
-                            <label for="rbLoopTimingTransport">
-                                <input type="radio" id="rbLoopTimingTransport" name="rbLoopTimingMode"
-                                    value="transport">
-                                Transport Timing
-                            </label>
-                        </span>
-
-                        &nbsp;&nbsp;&nbsp;<button id="btnGraveyard" type="button" data-action="showGraveyard">View
-                            Graveyard</button>
-                        &nbsp;&nbsp;&nbsp;<label for="cbTransposeNotes"><input id="cbTransposeNotes" type="checkbox"
-                                name="cbnTransposeNotes" value="1">Allow transposition by keyboard
-                            shortcuts <b><u>d</u></b>, <b><u>U</u></b>, <b><u>u</u></b>,
-                            <b><u>D</u></b>, <b><u>&nbsp;j&nbsp;</u></b>, &amp; <b><u>J</u></b>
-                        </label>
+                        <div id="divSongList"></div>
+                        <div id="divWorkbook"></div>
+                        <div id="divWorkbookMountsStatus"></div>
+                        <div id="divWorkbookMounts"></div>
                     </div>
+                    <!--BPM was here-->
                 </div>
                 <!--end menuDiv-->
             </div>
@@ -1254,6 +1228,37 @@
                         <b>Instrument Prefs:</b>
                         <span id="divInstrumentPrefs"></span></span>
                     </div>
+
+
+                    <br>
+                    <div class="sectionPageControlsGroup">
+                        <label for="txtBPM">BPM:&nbsp;</label>
+                        <input type="text" name="txtBPM" id="txtBPM" size="4" value="80"><button
+                            type="button">&check;</button>
+
+                        <span id="loopTimingModeGroup" class="transportTimingModeGroup">
+                            <label for="rbLoopTimingVisual">
+                                <input type="radio" id="rbLoopTimingVisual" name="rbLoopTimingMode" value="visual"
+                                    checked>
+                                Visual Timing
+                            </label>
+                            <br>
+                            <label for="rbLoopTimingTransport">
+                                <input type="radio" id="rbLoopTimingTransport" name="rbLoopTimingMode"
+                                    value="transport">
+                                Transport Timing
+                            </label>
+                        </span>
+
+                        &nbsp;&nbsp;&nbsp;<button id="btnGraveyard" type="button" data-action="showGraveyard">View
+                            Graveyard</button>
+                        &nbsp;&nbsp;&nbsp;<label for="cbTransposeNotes"><input id="cbTransposeNotes" type="checkbox"
+                                name="cbnTransposeNotes" value="1">Allow transposition by keyboard
+                            shortcuts <b><u>d</u></b>, <b><u>U</u></b>, <b><u>u</u></b>,
+                            <b><u>D</u></b>, <b><u>&nbsp;j&nbsp;</u></b>, &amp; <b><u>J</u></b>
+                        </label>
+                    </div>
+
                 </div>
                 <!--end menuDiv-->
             </form>
