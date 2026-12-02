@@ -182,6 +182,12 @@ function countDoneTutorialSongs(songs) {
     return { tutorials, done };
 }
 
+/** Sprint 160 it5: the small "controls" open/close button (the arrow points right when closed, down when open). */
+function renderControlsToggle(open, attrs) {
+    return `<button type='button' class='workbookControlsToggle' ${attrs} aria-expanded='${open}' title='Show or hide the controls'>`
+        + `<small>controls&nbsp;&nbsp;<span class='workbookControlsArrow'>${open ? '&#x25BC;' : '&#x25B6;'}</span></small></button>`;
+}
+
 function renderFolder(folder, ui, groupName, sanitizeHtml) {
     const name = attr(folder.name);
     const isOpen = ui.openFolders instanceof Set && ui.openFolders.has(folder.name);
@@ -195,7 +201,10 @@ function renderFolder(folder, ui, groupName, sanitizeHtml) {
     let html = `<details class='songLibraryDirectoryDetails workbookFolderDetails' name='${attr(groupName)}' data-wb-folder='${name}'${isOpen ? ' open' : ''}>`;
     html += `<summary class='songLibrarySummary songLibraryDirectorySummary'>${heading} <span class='workbookCounts'>(${countText})</span></summary>`;
     html += "<div class='songLibraryDirectoryBody'><div class='songLibraryRows'>";
-    html += "<div class='workbookFolderToolRow'><div class='workbookFolderTools workbookFolderControls'>";
+    const folderControlsOpen = ui.openFolderTools instanceof Set && ui.openFolderTools.has(folder.name);
+    html += "<div class='workbookFolderToolRow'>";
+    html += renderControlsToggle(folderControlsOpen, `data-wb-action='toggleFolderControls' data-wb-folder='${name}'`);
+    html += `<div class='workbookFolderTools workbookFolderControls${folderControlsOpen ? '' : ' workbookControlsClosed'}'>`;
     html += `<input type='text' class='workbookRenameInput' size='18' maxlength='${MAX_NAME_LENGTH}' value='${name}' aria-label='New name for folder ${name}'> `;
     html += `<button type='button' data-wb-action='renameFolder' data-wb-folder='${name}'>Rename folder</button> `;
     html += `<button type='button' data-wb-action='editFolderInfo' data-wb-folder='${name}' title='Edit the caption and description of this folder'>Edit info</button> `;
@@ -236,7 +245,10 @@ export function renderWorkbookHtml(view, ui = {}) {
             ? "<div class='workbookNotice'>The Workbook is not saved in this browser (storage is unavailable).  Use Download Workbook to keep your work.</div>"
             : "<div class='workbookNotice'>This Tutorial is not saved in this browser (storage is unavailable).  It is gone when the page is closed.</div>";
     }
+    const toolboxOpen = ui.toolboxOpen === true;
     html += "<div class='workbookToolbox'>";
+    html += renderControlsToggle(toolboxOpen, "data-wb-action='toggleControls'");
+    html += `<div class='workbookToolboxContents${toolboxOpen ? '' : ' workbookControlsClosed'}'>`;
     html += "<div class='workbookToolbar'>";
     if (builtIn) {
         html += "<button type='button' data-wb-action='download'>Download Workbook</button> ";
@@ -248,14 +260,16 @@ export function renderWorkbookHtml(view, ui = {}) {
     if (!builtIn) {
         html += renderMountControls(view.meta);
     }
-    if (ui.message && ui.message.text) {
-        html += `<div class='workbookMessage ${ui.message.kind === 'error' ? 'workbookMessageError' : 'workbookMessageInfo'}'>${escapeHtml(ui.message.text)}</div>`;
-    }
     html += "<div class='workbookToolbar'>";
     html += `<input type='text' class='workbookNewFolderInput'${builtIn ? " id='workbookNewFolderName'" : ''} size='20' maxlength='${MAX_NAME_LENGTH}' placeholder='new-folder-name' aria-label='New folder name'> `;
     html += "<button type='button' data-wb-action='addFolder'>+ New Folder</button>";
     html += '</div>';
     html += renderSortBar(ui.sort);
+    html += '</div>';
+    // A message stays visible while the controls are closed, so an error is not hidden.
+    if (ui.message && ui.message.text) {
+        html += `<div class='workbookMessage ${ui.message.kind === 'error' ? 'workbookMessageError' : 'workbookMessageInfo'}'>${escapeHtml(ui.message.text)}</div>`;
+    }
     html += '</div>';
 
     html += editingWorkbook
@@ -307,6 +321,8 @@ function createController({ mountId, builtIn = false }) {
         ui: {
             rootOpen: false,
             openFolders: new Set(),
+            toolboxOpen: false,
+            openFolderTools: new Set(),
             message: null,
             persistent: true,
             lastFolder: '',
@@ -890,6 +906,16 @@ async function saveInfo(ctl, $editor) {
     render(ctl);
 }
 
+/** Opens or closes the controls after a "controls" button, without a re-render; returns whether they are now open. */
+function toggleControls($button, $controls) {
+    const opening = $controls.hasClass('workbookControlsClosed');
+    $controls.toggleClass('workbookControlsClosed', !opening);
+    $button.attr('aria-expanded', String(opening));
+    $button.find('.workbookControlsArrow').html(opening ? '&#x25BC;' : '&#x25B6;');
+    $button.blur();
+    return opening;
+}
+
 function handleAction(ctl, action, $el) {
     const path = $el.attr('data-wb-path') || '';
     const folder = $el.attr('data-wb-folder') || '';
@@ -904,6 +930,15 @@ function handleAction(ctl, action, $el) {
         case 'moveFolderUp': return moveEntry(ctl, folder, -1);
         case 'moveFolderDown': return moveEntry(ctl, folder, 1);
         case 'sort': setSort(ctl, $el.attr('data-wb-sort')); return undefined;
+        case 'toggleControls':
+            ctl.ui.toolboxOpen = toggleControls($el, $el.next('.workbookToolboxContents'));
+            return undefined;
+        case 'toggleFolderControls': {
+            const open = toggleControls($el, $el.next('.workbookFolderTools'));
+            ctl.ui.openFolderTools = ctl.ui.openFolderTools || new Set();
+            ctl.ui.openFolderTools[open ? 'add' : 'delete'](folder);
+            return undefined;
+        }
         case 'download': return downloadWorkbook(ctl);
         case 'unmount': return unmountAction(ctl);
         case 'discard': return discardAction(ctl);

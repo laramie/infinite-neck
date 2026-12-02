@@ -130,3 +130,19 @@ Using the open/close button styling of `#btnToggleDisplayOptionsTips` which is a
 
 
 Then we need to do the same for `.workbookFolderToolRow`.  Caption also says "controls".
+
+# Iteration 6
+
+We adjusted the CSS on `.workbookFolderToolRow` in song-library.css to make the brown border and backgrounds wrap the "controls" button consistent with workbookToolbox.  It is working how we like it now, so no further change is needed.
+
+However, we would like the Workbook message line inside the hidable area, please.
+
+The new expansions are working perfectly.
+
+Testing reveals that when adding a SingleNote to an instrument by clicking on a note cell, the chart "Global Caption" value correctly changes immediately, and the Caption in the chart if set to "Caption Width" "medium" gets Section Caption expansions correctly updated immediately.  When "Global Caption" and Caption (because "Caption Width"::"medium") are both set, both correctly update immediately in the chart.  For this test, Section Caption was set to `${notesPlayed(P46_1,spell,dupes)}` as was "Global Caption".
+
+However, these two locations, which also have values of `${notesPlayed(P46_1,spell,dupes)}` set via `textareaSongWidgets` and `#txtCaption` do not get the news of added/removed NamedNotes or SingleNotes until Section navigation:
+- `#lblSongWidgets`
+- `.lblSectionCaption`
+
+These results held for notesNamed as well.

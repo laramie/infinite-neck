@@ -177,3 +177,47 @@ describe('sprint 160 iteration 4: spelling and order parameters', () => {
     expect(logged).toEqual([]);
   });
 });
+
+describe('sprint 160 iteration 5: pitchdupes and strings orders', () => {
+  const onString = (noteName, midinum, row) => ({ noteName, midinum, row });
+  // P4 rows 5..0, the lowest string is the highest cellrow.  The A on row 5 is higher in pitch than the notes of the strings above it.
+  const stringNotes = {
+    namedNotes: { G: note('G'), Db: note('Db') },
+    playedNotes: [onString('Gb', 66, 1), onString('C', 72, 4), onString('E', 52, 5), onString('C', 60, 4), onString('E', 52, 5), onString('A', 81, 5)],
+    recordedNotes: { 2: [onString('Gb', 66, 1), onString('E', 52, 5)], 1: [onString('C', 72, 4), onString('C', 60, 4), onString('A', 81, 5)] }
+  };
+  const section = { sharps: false, sectionNotesByTable: { tblP4_1: stringNotes } };
+  const resolve = (what) => approvedValues.resolveApprovedValue(what, { context: { section, sectionIndex: 0 } });
+
+  test('pitchdupes: midinum low to high, repeats kept', () => {
+    expect(resolve('notesPlayed(P4_1,flats,pitchdupes)')).toBe('E,E,C,Gb,C,A');
+    expect(resolve('notesPlayed(P4_1,flats,pitch)')).toBe('E,C,Gb,A');
+  });
+
+  test('strings: the lowest string on the page first, each string low to high, repeats kept', () => {
+    expect(resolve('notesPlayed(P4_1,flats,strings)')).toBe('E,E,A,C,C,Gb');
+  });
+
+  test('strings: a high fret stays with its string, and the string order wins over pitch order', () => {
+    const highFirst = { playedNotes: [onString('C', 72, 4), onString('A', 81, 5), onString('D', 50, 3)] };
+    const high = { sharps: false, sectionNotesByTable: { tblP4_1: highFirst } };
+    expect(approvedValues.resolveApprovedValue('notesPlayed(P4_1,flats,strings)', { context: { section: high, sectionIndex: 0 } })).toBe('A,C,D');
+    expect(approvedValues.resolveApprovedValue('notesPlayed(P4_1,flats,pitchdupes)', { context: { section: high, sectionIndex: 0 } })).toBe('D,C,A');
+  });
+
+  test('recorded notes: the beats in order, then the order', () => {
+    expect(resolve('notesRec(P4_1,flats,strings)')).toBe('E,A,C,C,Gb');
+    expect(resolve('notesRec(P4_1,flats,pitchdupes)')).toBe('E,C,Gb,C,A');
+    expect(resolve('notesRecByBeat(P4_1,flats,strings)')).toBe(`${beatBox(1)}A,C,C; ${beatBox(2)}E,Gb`);
+  });
+
+  test('named notes have no pitch or string, so both are note order', () => {
+    expect(resolve('notesNamed(P4_1,flats,strings)')).toBe('Db,G');
+    expect(resolve('notesNamed(P4_1,flats,pitchdupes)')).toBe('Db,G');
+  });
+
+  test('the new orders are accepted and listed in the error for a bad order', () => {
+    expect(resolve('notesPlayed(P4_1,flats,backwards)')).toBe('');
+    expect(logged[logged.length - 1][1]).toContain('pitchdupes, strings');
+  });
+});

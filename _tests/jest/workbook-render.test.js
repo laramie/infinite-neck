@@ -96,8 +96,35 @@ describe('control boxes (Iteration 2 Round 2)', () => {
             folders: [{ name: 'F', seq: 1, songs: [song('F/a.json')] }],
             songCount: 1, folderCount: 1, totalBytes: 1, meta: META
         }, { openFolders: new Set(['F']) });
-        expect(html).toContain("<div class='workbookFolderToolRow'><div class='workbookFolderTools workbookFolderControls'>");
+        expect(html).toContain("<div class='workbookFolderToolRow'><button type='button' class='workbookControlsToggle' data-wb-action='toggleFolderControls' data-wb-folder='F'");
+        expect(html).toContain("<div class='workbookFolderTools workbookFolderControls workbookControlsClosed'>");
         expect(html).not.toContain('songLibraryRow workbookFolderToolRow');
+    });
+
+    test('Sprint 160 it5: the controls start closed behind a "controls" button; the open state is rendered open', () => {
+        const view = { rootSongs: [], folders: [{ name: 'F', seq: 1, songs: [song('F/a.json')] }], songCount: 1, folderCount: 1, totalBytes: 1, meta: META };
+        const closed = renderWorkbookHtml(view, { openFolders: new Set(['F']) });
+        const box = closed.indexOf("class='workbookToolbox'");
+        const toggle = closed.indexOf("data-wb-action='toggleControls'");
+        const contents = closed.indexOf("class='workbookToolboxContents workbookControlsClosed'");
+        expect(box).toBeGreaterThan(-1);
+        expect(toggle).toBeGreaterThan(box);
+        expect(contents).toBeGreaterThan(toggle);
+        expect(closed.indexOf("data-wb-action='download'")).toBeGreaterThan(contents);
+        expect(closed).toContain('controls&nbsp;&nbsp;<span class=\'workbookControlsArrow\'>&#x25B6;</span>');
+        expect(closed).toContain("aria-expanded='false'");
+
+        const open = renderWorkbookHtml(view, { openFolders: new Set(['F']), toolboxOpen: true, openFolderTools: new Set(['F']) });
+        expect(open).toContain("class='workbookToolboxContents'>");
+        expect(open).toContain("<div class='workbookFolderTools workbookFolderControls'>");
+        expect(open).not.toContain('workbookControlsClosed');
+        expect(open).toContain('&#x25BC;');
+    });
+
+    test('Sprint 160 it5: a message stays outside the closed controls', () => {
+        const html = renderWorkbookHtml({ rootSongs: [], folders: [], songCount: 0, folderCount: 0, totalBytes: 0, meta: META }, { message: { text: 'oops', kind: 'error' } });
+        expect(html.indexOf('workbookMessageError')).toBeGreaterThan(html.indexOf("data-wb-action='sort'"));
+        expect(html.indexOf("class='workbookToolboxContents workbookControlsClosed'")).toBeLessThan(html.indexOf("data-wb-action='download'"));
     });
 });
 

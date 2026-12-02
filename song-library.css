@@ -222,6 +222,27 @@
     margin: 0 0 0.3em 2.4em;    
 }
 
+/* Sprint 160 it5: the small "controls" button, like #btnToggleDisplayOptionsTips */
+.workbookControlsToggle {
+    display: block;
+    background-color: #b9f74d;
+    margin-block: 0.2em;
+    font-size: 80%;
+    box-shadow: 5px 2px 4px black;
+    border-radius: 2px;
+    border: 1px solid gray;
+    transition: all 0.1s ease;
+}
+
+.workbookControlsToggle:active {
+    box-shadow: 5px 1px 3px rgb(31, 62, 0);
+    transform: translateY(3px);
+}
+
+.workbookControlsClosed {
+    display: none !important;
+}
+
 .workbookToolbox .workbookToolbar,
 .workbookToolbox .workbookStatus,
 .workbookToolbox .workbookMessage {
@@ -271,6 +292,9 @@
 /* Folder control row: a plain block (not a .songLibraryRow), so it does not look like a Song */
 .workbookFolderToolRow {
     margin: 0 0 0.8em 2.4em;
+    border: 1px solid #663300;
+    background-color: #f4a460;
+    padding: 0.4em 1em 0.4em 2em;
 }
 
 .workbookFolderTools {
@@ -278,9 +302,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3em;
-    border: 1px solid #663300;
-    padding: 0.4em 1em 0.4em 2em;
-    background-color: #f4a460;
+    
+    
+    
 }
 
 .workbookSortLabel {

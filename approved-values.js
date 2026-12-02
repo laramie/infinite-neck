@@ -99,10 +99,12 @@ function noteNameOf(note) {
 
 /* Spelling and order parameters (sprint 160 it4):  ${notesPlayed(P46_1, spell, pitch)}
  *   spelling: spell (the Section's sharps/flats), flats, sharps
- *   order:    none (persistence order), sort (note order), pitch (midinum low to high), played (the order played), dupes (played, not de-duped)
- * Every order but dupes de-dupes, keeping the FIRST occurrence so the persistence order is not disturbed. */
+ *   order:    none (persistence order), sort (note order), pitch (midinum low to high), played (the order played), dupes (played, not de-duped),
+ *             pitchdupes (pitch order, not de-duped), strings (lowest string on the page first, each string's notes low to high, not de-duped)
+ * Every order but dupes, pitchdupes and strings de-dupes, keeping the FIRST occurrence so the persistence order is not disturbed. */
 const NOTES_SPELLINGS = Object.freeze(['spell', 'flats', 'sharps']);
-const NOTES_ORDERS = Object.freeze(['none', 'sort', 'pitch', 'played', 'dupes']);
+const NOTES_ORDERS = Object.freeze(['none', 'sort', 'pitch', 'played', 'dupes', 'pitchdupes', 'strings']);
+const NOTES_KEEP_DUPLICATES = Object.freeze(['dupes', 'pitchdupes', 'strings']);
 const NOTES_DEFAULT_OPTIONS = Object.freeze({ spelling: 'flats', order: 'sort' });
 
 function pitchClassOf(name) {
@@ -119,10 +121,15 @@ function spellNoteName(name, { spelling, section }) {
 	return (sharps ? Constants.NOTE_NAMES_ARRAY_SHARPS : Constants.NOTE_NAMES_ARRAY)[pitchClass];
 }
 
-/** { name, pitch }: the spelled name, and the midinum (Infinity when the Note has none, so it sorts last by pitch). */
+/** { name, pitch, row }: the spelled name, the midinum (Infinity when the Note has none, so it sorts last by pitch) and the cellrow (-1 when none). */
 function noteItem(note, options, name = noteNameOf(note)) {
 	const midinum = parseInt(note?.midinum, 10);
-	return { name: name ? spellNoteName(name, options) : '', pitch: Number.isNaN(midinum) ? Infinity : midinum };
+	const row = parseInt(note?.row, 10);
+	return { name: name ? spellNoteName(name, options) : '', pitch: Number.isNaN(midinum) ? Infinity : midinum, row: Number.isNaN(row) ? -1 : row };
+}
+
+function compareNumbers(left, right) {
+	return left === right ? 0 : (left < right ? -1 : 1);
 }
 
 function arrangeNoteNames(items, order) {
@@ -130,12 +137,15 @@ function arrangeNoteNames(items, order) {
 	if (order === 'sort') {
 		const rank = (item) => { const pc = pitchClassOf(item.name); return pc < 0 ? Constants.NOTE_NAMES_ARRAY.length : pc; };
 		list.sort((left, right) => rank(left) - rank(right));
-	} else if (order === 'pitch') {
-		list.sort((left, right) => (left.pitch === right.pitch ? 0 : (left.pitch < right.pitch ? -1 : 1)));
+	} else if (order === 'pitch' || order === 'pitchdupes') {
+		list.sort((left, right) => compareNumbers(left.pitch, right.pitch));
+	} else if (order === 'strings') {
+		// A higher cellrow is lower on the page, so it is the first string; the string order wins over the pitch order.
+		list.sort((left, right) => compareNumbers(right.row, left.row) || compareNumbers(left.pitch, right.pitch));
 	}
 	const seen = new Set();
 	return list.map((item) => item.name).filter((name) => {
-		if (order === 'dupes') {
+		if (NOTES_KEEP_DUPLICATES.includes(order)) {
 			return true;
 		}
 		const isNew = !seen.has(name);
@@ -155,12 +165,12 @@ const NOTES_FORMATTERS = {
 	notesPlayed: (sectionNotes, options) => arrangeNoteNames(
 		(sectionNotes?.playedNotes || []).map((note) => noteItem(note, options)), options.order
 	).join(','),
-	// Pitch order means nothing for named notes (there is no midinum), so it is note order.
+	// Pitch and string orders mean nothing for named notes (there is no midinum or row), so they are note order.
 	notesNamed: (sectionNotes, options) => arrangeNoteNames(
 		Object.entries(sectionNotes?.namedNotes || {})
 			.filter(([, note]) => note && Object.keys(note).length > 0)
 			.map(([noteName, note]) => noteItem(note, options, noteName || noteNameOf(note))),
-		options.order === 'pitch' ? 'sort' : options.order
+		['pitch', 'pitchdupes', 'strings'].includes(options.order) ? 'sort' : options.order
 	).join(','),
 	notesRec: (sectionNotes, options) => arrangeNoteNames(
 		recordedBeats(sectionNotes).flatMap(([, notes]) => notes.map((note) => noteItem(note, options))), options.order
