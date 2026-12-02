@@ -5,20 +5,20 @@
 
 In this iteration we want to add some values to resolveApprovedValues:
 
-`${notesPlayed}`
-`${notesNamed}`
-`${notesRec}`
-`${notesRecByBeat}`
+- `${notesPlayed}`
+- `${notesNamed}`
+- `${notesRec}`
+- `${notesRecByBeat}`
 
 These all correspond to the notes listed in Chart > Notes (command-line `/cn` ).
 These would report for the first Instrument visible in the current Section.  They would effectively take the `[named,played,rec]` columns from Chart > Notes page and make them available as resolved expansions for the Caption, so we can use them in charts in the caption slot, and in the Print layout.
 
 We'd then like another flavor that would specify which Instrument.  This will be the first approvedValue that takes an argument.  We'd imagine a simple startsWith() string test then chopping out the parameter, but whatever is simple and elegant is fine.  We'd like these of the form: 
 
-`${notesPlayed(P46_1)}`
-`${notesNamed(P46_1)}`
-`${notesRec(P46_1)}`
-`${notesRecByBeat(P46_1)}`
+- `${notesPlayed(P46_1)}`
+- `${notesNamed(P46_1)}`
+- `${notesRec(P46_1)}`
+- `${notesRecByBeat(P46_1)}`
 
 which would resolve if any instrument had ID `P46_1`. If not, the empty string and a warning in the User Log.
 
@@ -31,3 +31,19 @@ These should be added to `/vdv` but the parameterized versions should not throw 
 ## Request
 
 Please proceed to approved coding for Iteration 1.
+
+# Iteration 2
+
+The expansions work in Caption e.g. `lblSectionCaption`.  And they work in the Print Layout.
+
+Howevever they don't work in the places where captions are expanded in Chart, e.g. `.chartBARCaption` after setting `Caption Width` to `medium` in `Chart > Details`.   Other existing approvedValues expansions don't work in the Chart or Line chart either.
+
+Also, we will need an adjustment so that the parameterized versions will be "safe" according to `templates/InstrumentChart/instrument-chart-core.js :: SAFE_WIDGET_TOKENS`.  We have added the non-parameterized versions to that array and can now use them in Print Layout.  But the parameterized ones don't pass.
+
+Next, we need a new feature to allow "Global Caption" values in the chart for each Section. This means we don't have to type the same approvedValue every time in every Section.  To keep this feature small, we'll limit this to the following: 
+- in `#sectionPrinterChartOptions` in the right column, i.e. in `<div class="sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--right">` add a new sibling after/below `<div class="sectionPrinterChartOptionsHeadNames">` with the same label and textarea layout, but the label is "Global Caption" and the textarea accepts any approvedValues.
+- When the chart is rendered, add the resolved approvedValue at the end of the caption.  If the caption is not showing because its `Caption Width` is `none` then just show the "Global Caption".
+- If the "Global Caption" is whitespace or blank, this feature is skipped.
+- This feature respects the "Show captions" checkbox, i.e. 
+`<input type="checkbox" class="songChartOptionsCheckbox" data-chart-option="showCaptions" checked="">`.  Thus if "Show captions" is unchecked, the "Global Caption" is skipped.
+- This "Global Caption" should be persisted in the Song, presumably in `chartOptions`.

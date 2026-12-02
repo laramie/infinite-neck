@@ -15,7 +15,8 @@ export const SAFE_WIDGET_TOKENS = Object.freeze([
 	'enharmonicTransposedModeNotes', 'transposedModeNotesFunctions',
 	'enharmonicTransposedChordNotes', 'transposedChordNotes',
 	'transposedChordNotesFunctions', 'transposedChordNotesLeadKeyFunctions',
-	'enharmonicChartModeNotes', 'keySignatureCount', 'keySignatureCountHand', 'keySignatureSimplified'
+	'enharmonicChartModeNotes', 'keySignatureCount', 'keySignatureCountHand', 'keySignatureSimplified',
+	'notesPlayed','notesRec','notesRecByBeat'
 ]);
 
 /** The first system template of each placement: what the Print options use until the User chooses another. */

@@ -335,6 +335,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			getSong,
 			getRootKey: () => getCurrentSection().getRootKey(),
 			getRootKeyLead: () => getCurrentSection().getRootKeyLead(),
+			addToUserLog: (subSystem, message) => UserLog.addToUserLog(subSystem, message),
 			getChartDisplayForSection: (kind, section) => SectionPrinter.getChartDisplayValue(
 				kind === 'chord' ? section.chartChord : section.chartMode,
 				kind,

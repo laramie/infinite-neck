@@ -1,5 +1,6 @@
 let approvedValueProviders = {};
 
+import * as Constants from './Constants.js';
 import {
 	renderSongInstrumentBadges,
 	renderSongInstrumentTable
@@ -68,6 +69,99 @@ function keysFor(context) {
 		return { key: context.section.getRootKey(), lead: context.section.getRootKeyLead() };
 	}
 	return { key: getRootKey(), lead: getRootKeyLead() };
+}
+
+/* Sprint 160: ${notesPlayed}, ${notesNamed}, ${notesRec}, ${notesRecByBeat} -- the named/played/rec columns of Chart > Notes
+ * for the first visible Instrument of the Section, and the same four with an argument, ${notesPlayed(P46_1)}, for the
+ * Instrument with that ID.  Notes are flats-form names, in Constants.NOTE_NAMES_ARRAY order, duplicates removed. */
+const NO_INSTRUMENT_SAMPLE = 'no-instrument';
+
+let lastLoggedWarning = '';
+
+/** Optional `addToUserLog` provider.  Identical consecutive warnings are logged once (captions are re-expanded often). */
+function warnUser(message) {
+	if (message === lastLoggedWarning) {
+		return;
+	}
+	lastLoggedWarning = message;
+	if (typeof approvedValueProviders.addToUserLog === 'function') {
+		approvedValueProviders.addToUserLog('ApprovedValues', message);
+	}
+}
+
+function noteNameOf(note) {
+	if (note?.noteName) {
+		return note.noteName;
+	}
+	const midinum = parseInt(note?.midinum, 10);
+	return Number.isNaN(midinum) ? '' : Constants.midinumToNoteName(midinum);
+}
+
+function orderedUniqueNoteNames(names) {
+	const rank = (name) => {
+		const index = Constants.NOTE_NAMES_ARRAY.indexOf(name);
+		return index < 0 ? Constants.NOTE_NAMES_ARRAY.length : index;
+	};
+	return [...new Set(names.filter(Boolean))].sort((left, right) => rank(left) - rank(right));
+}
+
+const NOTES_FORMATTERS = {
+	notesPlayed: (sectionNotes) => orderedUniqueNoteNames((sectionNotes?.playedNotes || []).map(noteNameOf)).join(','),
+	notesNamed: (sectionNotes) => orderedUniqueNoteNames(
+		Object.entries(sectionNotes?.namedNotes || {})
+			.filter(([, note]) => note && Object.keys(note).length > 0)
+			.map(([noteName, note]) => noteName || noteNameOf(note))
+	).join(','),
+	notesRec: (sectionNotes) => orderedUniqueNoteNames(
+		Object.values(sectionNotes?.recordedNotes || {}).flat().map(noteNameOf)
+	).join(','),
+	notesRecByBeat: (sectionNotes) => Object.entries(sectionNotes?.recordedNotes || {})
+		.map(([beat, notes]) => [beat, orderedUniqueNoteNames((notes || []).map(noteNameOf))])
+		.filter(([, names]) => names.length > 0)
+		.sort(([left], [right]) => (parseInt(left, 10) || 0) - (parseInt(right, 10) || 0))
+		.map(([beat, names]) => `<span class="noteRecBeatNumber">${escapeHtml(beat)}:</span>${names.join(',')}`)
+		.join('; ')
+};
+
+function firstVisibleSectionNotes(context) {
+	const tableID = getSong().getVisibleTunings()[0];
+	return tableID ? sectionFor(context).sectionNotesByTable?.[tableID] : undefined;
+}
+
+function instrumentSectionNotes(instrumentID, context) {
+	const tableID = Constants.TABLE_ID_PREFIX + instrumentID;
+	if (!instrumentID || !getSong().getAllModelTableIDs().includes(tableID)) {
+		warnUser(`No Instrument with ID "${escapeHtml(instrumentID)}" for a notes variable.`);
+		return undefined;
+	}
+	return sectionFor(context).sectionNotesByTable?.[tableID];
+}
+
+function notesEntries() {
+	const meanings = {
+		notesPlayed: 'played notes',
+		notesNamed: 'named notes',
+		notesRec: 'recorded notes',
+		notesRecByBeat: 'recorded notes by beat'
+	};
+	return Object.entries(NOTES_FORMATTERS).flatMap(([base, format]) => [
+		{
+			name: base,
+			description: `Chart > Notes ${meanings[base]} of the first visible Instrument, flats form, in note order`,
+			scope: APPROVED_VALUE_SCOPES.SECTION,
+			resolve: (context) => format(firstVisibleSectionNotes(context)),
+			sampleFormat: 'html'
+		},
+		{
+			name: `${base}(instrumentID)`,
+			baseName: base,
+			parameterized: true,
+			description: `Same as ${base} for the Instrument with that ID, e.g. P46_1 (blank, with a User Log warning, if there is none)`,
+			scope: APPROVED_VALUE_SCOPES.SECTION,
+			resolve: (context, instrumentID) => format(instrumentSectionNotes(instrumentID, context)),
+			sampleFormat: 'html'
+		}
+	]);
 }
 
 function opacityPercent(rawValue) {
@@ -413,6 +507,7 @@ const approvedValueEntries = [
 		resolve: (context) => getTonalCaptionValue('keySignatureSimplified', context?.section),
 		sampleFormat: 'html'
 	},
+	...notesEntries(),
 	{
 		name: 'songInstrumentBadges',
 		description: 'whole-song instrument role badges',
@@ -428,13 +523,22 @@ const approvedValueEntries = [
 ];
 
 const approvedValueEntryByName = new Map(approvedValueEntries.map(entry => [entry.name, entry]));
+const parameterizedEntryByBaseName = new Map(approvedValueEntries
+	.filter(entry => entry.parameterized)
+	.map(entry => [entry.baseName, entry]));
+
+/** `name(argument)` -- the argument may not contain parentheses. */
+const PARAMETERIZED_CALL = /^([A-Za-z0-9:_-]+)\(([^()]*)\)$/;
 
 export function listApprovedValues(options = {}) {
 	const includeSamples = options.includeSamples === true;
 	return approvedValueEntries.map(entry => {
 		let sampleValue;
 		let sampleError;
-		if (includeSamples) {
+		if (includeSamples && entry.parameterized) {
+			// No argument to try, and trying one must not log a warning.
+			sampleValue = NO_INSTRUMENT_SAMPLE;
+		} else if (includeSamples) {
 			try {
 				sampleValue = entry.resolve();
 			} catch (error) {
@@ -505,7 +609,13 @@ export function renderApprovedValuesReferenceHtml(options = {}) {
 export function resolveApprovedValue(what, options = {}) {
 	const logUnknown = options.logUnknown === true;
 	const context = options.context || null;
-	const entry = approvedValueEntryByName.get(what);
+	let entry = approvedValueEntryByName.get(what);
+	let argument;
+	if (!entry) {
+		const call = PARAMETERIZED_CALL.exec(what);
+		entry = call ? parameterizedEntryByBaseName.get(call[1]) : undefined;
+		argument = call ? call[2].trim() : undefined;
+	}
 	if (!entry) {
 		if (logUnknown) {
 			console.log('approved-values::resolveApprovedValue::unknown:' + what);
@@ -513,12 +623,12 @@ export function resolveApprovedValue(what, options = {}) {
 		return undefined;
 	}
 	if (!context) {
-		return entry.resolve();
+		return entry.resolve(undefined, argument);
 	}
 	if ((entry.scope || APPROVED_VALUE_SCOPES.LIVE) === APPROVED_VALUE_SCOPES.LIVE) {
 		return '';
 	}
-	return entry.resolve(context);
+	return entry.resolve(context, argument);
 }
 
 export function expandApprovedTemplate(templateText, options = {}) {
@@ -527,7 +637,7 @@ export function expandApprovedTemplate(templateText, options = {}) {
 	const text = templateText == null ? '' : '' + templateText;
 	return text.replace(/\$\{([^}]+)\}/g, (match, rawKey) => {
 		const key = `${rawKey}`.trim();
-		if (!/^[A-Za-z0-9:_-]+$/.test(key)) {
+		if (!/^[A-Za-z0-9:_-]+(\([A-Za-z0-9:_.-]*\))?$/.test(key)) {
 			return preserveUnknown ? match : '';
 		}
 		const resolved = resolveApprovedValue(key, { logUnknown: false, context });

@@ -1197,6 +1197,12 @@ table.viewControls th {
 .transposeKey {
     font-size: 60%;
 }
+/* ${notesRecByBeat}: the beat number ("1:") in front of that beat's notes */
+.noteRecBeatNumber {
+    border: 1px solid #b05917;
+    padding: 0 0.15em;
+    margin-right: 0.15em;
+}
 .transposeProgressionFunctionDistances {
     color: gold;
     font-family: 'Volkkorn', serif;
