@@ -25,5 +25,6 @@ Purpose of this sprint is to: add approvedValues looked up by resolveApprovedVal
   - "Iteration 5": parameters "pitchdupes", "strings". Workbook, Course, and file controls hiding. 
   - "Iteration 6": Updates not happening for values to Caption and SongWidgets. 
   - "Iteration 7": UA Results. /vdv table tighten-up.
+  - "Iteration 8": notesNamedFunctions, notesPlayedFunctions
 
 
