@@ -324,7 +324,7 @@ label.chooseHighlight#idMidiPitchesSingleLbl {
 /*****************************  More Palette and Color Picker Colors *****************************/
 
 
-#colorPicker, #hatchPicker {
+#colorPicker, #hatchPicker, #borderPicker {
     background-color: lightgray;
     
 }
@@ -335,6 +335,16 @@ label.chooseHighlight#idMidiPitchesSingleLbl {
 .hatchPickerCell {
     width: 4em;
     background-color: gray;
+}
+/* Sprint 159: the image itself comes from infinite-neck.css (.borderPickerCell), which knows the urls. */
+.borderPickerCell {
+    width: 8em;
+    height: 3.5em;
+    background-color: #ddd;
+    text-align: center;
+    vertical-align: bottom;
+    font-size: 0.7em;
+    cursor: pointer;
 }
 .pickerButton {
     box-shadow: 2pt 2pt 2pt 0.01pt gray;

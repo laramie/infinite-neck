@@ -808,6 +808,7 @@ function resolveLookupContext(lookupContext = {}) {
 			row.append($('<td>').attr('id', 'colorDestRole' + slug).text('\u00A0'));
 			row.append($('<td>').append($('<span class="pickerButton choose-color-picker">').attr({ id: 'ssPickColor-' + slug, 'data-target': target }).text('color')));
 			row.append($('<td>').append($('<span class="pickerButton choose-hatch-picker">').attr({ id: 'ssPickHatch-' + slug, 'data-target': target }).text('hatch')));
+			row.append($('<td>').append($('<span class="pickerButton choose-border-picker">').attr({ id: 'ssPickBorder-' + slug, 'data-target': target, title: 'Frame image for SingleNote and NamedNote (shown in the Note Art theme)' }).text('border')));
 			row.append($('<td>').append($('<span class="pickerButton clear-role-picker">').attr({ id: 'ssClear-' + slug, 'data-role': slug, title: 'Remove this role from the stylesheet' }).text('clear')));
 			table.append(row);
 		});
@@ -826,16 +827,22 @@ function resolveLookupContext(lookupContext = {}) {
 
 	 const COLOR_PICKER_DEST = "colorClassDestSel";
 	 const HATCH_PICKER_DEST = "hatchClassDestSel";
+	 const BORDER_PICKER_DEST = "borderClassDestSel";
 
 	 export function showColorPicker(btnElement, selector){
-		 $('#hatchPicker').hide();
+		 $('#hatchPicker, #borderPicker').hide();
 		 var colorPicker  = $('#colorPicker');
 		 showPicker(btnElement, selector, colorPicker, COLOR_PICKER_DEST);
 	 }
 	 export function showHatchPicker(btnElement, selector){
-		 $('#colorPicker').hide();
+		 $('#colorPicker, #borderPicker').hide();
 		 var hatchPicker = $('#hatchPicker');
 		 showPicker(btnElement, selector, hatchPicker, HATCH_PICKER_DEST);
+	 }
+	 export function showBorderPicker(btnElement, selector){
+		 $('#colorPicker, #hatchPicker').hide();
+		 var borderPicker = $('#borderPicker');
+		 showPicker(btnElement, selector, borderPicker, BORDER_PICKER_DEST);
 	 }
 
 	 export function showPicker(t, selector, picker, pickerDestSel){
@@ -884,11 +891,19 @@ function resolveLookupContext(lookupContext = {}) {
 		 dest: HATCH_PICKER_DEST,
 		 part: 'hatch'
 	 }
+	 var optionsBorderPicker = {
+		 pickerSelector: '#borderPicker',
+		 dest: BORDER_PICKER_DEST,
+		 part: 'border'
+	 }
 	 export function colorPickerClicked(t){
 		 genericPickerClicked(t, optionsColorPicker);
 	 }
 	 export function hatchPickerClicked(t){
 		 genericPickerClicked(t, optionsHatchPicker);
+	 }
+	 export function borderPickerClicked(t){
+		 genericPickerClicked(t, optionsBorderPicker);
 	 }
 	 /** A pick updates the editor state (never the DOM class list directly); "none" empties that part. */
 	 export function genericPickerClicked(t, options){

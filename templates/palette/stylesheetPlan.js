@@ -88,16 +88,24 @@ function findKeyCI(keys, name) {
 
 //=============================== class parts ==================================
 
+// Sprint 159: a cell is three parts, told apart by class-name prefix: noteHatched* (hatch), noteBorder* (border; a
+// frame image drawn over SingleNote and NamedNote only, see infinite-neck.css), and everything else (color).
+const HATCH_PREFIX = 'noteHatched';
+const BORDER_PREFIX = 'noteBorder';
+
 export function splitClass(colorClass) {
     const tokens = String(colorClass ?? '').split(/\s+/).filter(Boolean);
+    const isHatch = (t) => t.startsWith(HATCH_PREFIX);
+    const isBorder = (t) => t.startsWith(BORDER_PREFIX);
     return {
-        color: tokens.filter((t) => !t.startsWith('noteHatched')).join(' '),
-        hatch: tokens.filter((t) => t.startsWith('noteHatched')).join(' ')
+        color: tokens.filter((t) => !isHatch(t) && !isBorder(t)).join(' '),
+        hatch: tokens.filter(isHatch).join(' '),
+        border: tokens.filter(isBorder).join(' ')
     };
 }
 
 export function joinClass(cell) {
-    return [cell?.color, cell?.hatch].filter(Boolean).join(' ');
+    return [cell?.color, cell?.hatch, cell?.border].filter(Boolean).join(' ');
 }
 
 function sameCell(a, b) {
@@ -423,14 +431,14 @@ export function editorSelect(editor, colorDicts, key) {
 
 export function editorSetPart(editor, noteKey, part, value) {
     const base = visibleCell(editor, noteKey);
-    const next = { color: base.color, hatch: base.hatch, [part]: String(value ?? '') };
+    const next = { color: base.color, hatch: base.hatch, border: base.border, [part]: String(value ?? '') };
     const orig = editor.original[noteKey];
     const origEmpty = !orig || !joinClass(orig);
     const nextEmpty = !joinClass(next);
     if ((orig && sameCell(orig, next)) || (origEmpty && nextEmpty) || (editor.sourceKind === 'builtin' && nextEmpty)) {
         delete editor.edits[noteKey];
     } else {
-        editor.edits[noteKey] = { color: next.color, hatch: next.hatch };
+        editor.edits[noteKey] = { color: next.color, hatch: next.hatch, border: next.border };
     }
     return editor;
 }
@@ -440,7 +448,7 @@ export function editorClearRole(editor, noteKey) {
     if (editor.sourceKind === 'builtin' || !orig || !joinClass(orig)) {
         delete editor.edits[noteKey];
     } else {
-        editor.edits[noteKey] = { color: '', hatch: '' };
+        editor.edits[noteKey] = { color: '', hatch: '', border: '' };
     }
     return editor;
 }
@@ -452,7 +460,7 @@ export function editorLoadEdits(editor, cells) {
         const orig = editor.original[k];
         if (!joinClass(cell)) continue;
         if (orig && sameCell(orig, cell)) continue;
-        editor.edits[k] = { color: cell.color || '', hatch: cell.hatch || '' };
+        editor.edits[k] = { color: cell.color || '', hatch: cell.hatch || '', border: cell.border || '' };
     }
     return editor;
 }
@@ -461,13 +469,13 @@ export function editorLoadEdits(editor, cells) {
 export function visibleCell(editor, noteKey) {
     if (hasOwn(editor.edits, noteKey)) {
         const e = editor.edits[noteKey];
-        return { color: e.color, hatch: e.hatch, status: joinClass(e) ? 'edited' : 'removed' };
+        return { color: e.color, hatch: e.hatch, border: e.border || '', status: joinClass(e) ? 'edited' : 'removed' };
     }
     const orig = editor.original[noteKey];
     if (orig && joinClass(orig)) {
-        return { color: orig.color, hatch: orig.hatch, status: editor.sourceKind === 'builtin' ? 'inherited' : 'saved' };
+        return { color: orig.color, hatch: orig.hatch, border: orig.border || '', status: editor.sourceKind === 'builtin' ? 'inherited' : 'saved' };
     }
-    return { color: '', hatch: '', status: 'blank' };
+    return { color: '', hatch: '', border: '', status: 'blank' };
 }
 
 export function countChanges(editor) {

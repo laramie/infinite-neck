@@ -189,6 +189,14 @@ export class PaletteBuilder {
         });
 
         $(document)
+            .off(`click${eventNamespace}`, 'span.choose-border-picker')
+            .on(`click${eventNamespace}`, 'span.choose-border-picker', function(e) {
+            e.preventDefault();
+            const target = $(this).attr('data-target');
+            ColorFunctions.showBorderPicker(this, target);
+        });
+
+        $(document)
             .off(`click${eventNamespace}`, 'td.colorPickerCell')
             .on(`click${eventNamespace}`, 'td.colorPickerCell', function(e) {
             e.preventDefault();
@@ -200,6 +208,13 @@ export class PaletteBuilder {
             .on(`click${eventNamespace}`, 'td.hatchPickerCell', function(e) {
             e.preventDefault();
             ColorFunctions.hatchPickerClicked(this);
+        });
+
+        $(document)
+            .off(`click${eventNamespace}`, 'td.borderPickerCell')
+            .on(`click${eventNamespace}`, 'td.borderPickerCell', function(e) {
+            e.preventDefault();
+            ColorFunctions.borderPickerClicked(this);
         });
 
         $(document)

@@ -41,6 +41,26 @@ describe('themeFunctions baseline contracts', () => {
         expect(themes.Default.cellSpacing).toBe('6pt');
     });
 
+    test('Sprint 159: only the Note Art theme turns on note borders, and it closes the gaps between frames', () => {
+        const themes = getThemes();
+
+        // Default carries an explicit "0" so switching away from Note Art resets the Note Border Scale control.
+        expect(themes.Default.noteBorderScale).toBe('0');
+        const withBorders = Object.values(themes).filter((t) => Number(t.noteBorderScale) > 0).map((t) => t.id);
+        expect(withBorders).toEqual(['NoteArt']);
+
+        const art = themes.NoteArt;
+        expect(art.caption).toBe('Note Art');
+        ['noteRadius', 'namedNoteRadius', 'notePadding', 'cellSpacing'].forEach((key) => {
+            expect(art[key]).toBe('0');
+        });
+        expect(art.singleNoteShrink).toBe('0%');
+        expect(art.singleNoteShadowColor).toBe('transparent');
+        // not an edit of Wite-Out: that theme must keep its spacing for the Songs that use it
+        expect(themes.WiteOut.notePadding).toBe('12pt');
+        expect(themes.WiteOut.noteBorderScale).toBeUndefined();
+    });
+
     test('getWidget_SelectThemes includes all theme ids in the select HTML', () => {
         const themes = getThemes();
         const widget = getWidget_SelectThemes();

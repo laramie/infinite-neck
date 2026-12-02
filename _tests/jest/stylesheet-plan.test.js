@@ -330,8 +330,42 @@ describe('usage and rename', () => {
 
 describe('editor state', () => {
     test('splitClass / joinClass', () => {
-        expect(splitClass('noteBlack noteHatchedRoot')).toEqual({ color: 'noteBlack', hatch: 'noteHatchedRoot' });
+        expect(splitClass('noteBlack noteHatchedRoot')).toEqual({ color: 'noteBlack', hatch: 'noteHatchedRoot', border: '' });
         expect(joinClass({ color: 'noteBlue2', hatch: '' })).toBe('noteBlue2');
+    });
+    test('Sprint 159: noteBorder* is its own part, kept apart from color and hatch', () => {
+        expect(splitClass('noteBorderSketchy noteHatched2 noteBlue3'))
+            .toEqual({ color: 'noteBlue3', hatch: 'noteHatched2', border: 'noteBorderSketchy' });
+        expect(splitClass('noteBorderSketchy')).toEqual({ color: '', hatch: '', border: 'noteBorderSketchy' });
+        expect(splitClass('')).toEqual({ color: '', hatch: '', border: '' });
+        expect(joinClass({ color: 'noteBlue3', hatch: 'noteHatched2', border: 'noteBorderSketchy' }))
+            .toBe('noteBlue3 noteHatched2 noteBorderSketchy');
+        expect(joinClass({ border: 'noteBorderSketchy' })).toBe('noteBorderSketchy');
+        // round trip, whatever the token order was stored in
+        expect(joinClass(splitClass('noteBorderSketchy noteBlue3 noteHatched2'))).toBe('noteBlue3 noteHatched2 noteBorderSketchy');
+    });
+    test('Sprint 159: border edits keep color and hatch, and none clears only the border', () => {
+        const d = dicts({ u: user({ note1: cell('noteBlue3 noteHatched2') }) });
+        const ed = editorSelect(createEditor(), d, 'u');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteBlue3', hatch: 'noteHatched2', border: '', status: 'saved' });
+        editorSetPart(ed, 'note1', 'border', 'noteBorderSketchy');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteBlue3', hatch: 'noteHatched2', border: 'noteBorderSketchy', status: 'edited' });
+        // changing color afterwards keeps the border
+        editorSetPart(ed, 'note1', 'color', 'noteRed1');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteRed1', hatch: 'noteHatched2', border: 'noteBorderSketchy' });
+        // none for the border part, then back to the original color: reverts to saved
+        editorSetPart(ed, 'note1', 'border', '');
+        editorSetPart(ed, 'note1', 'color', 'noteBlue3');
+        expect(visibleCell(ed, 'note1').status).toBe('saved');
+    });
+    test('Sprint 159: a border-only cell is a real cell; clearing the border part removes it', () => {
+        const d = dicts({ u: user({ note1: cell('noteBorderSketchy') }) });
+        const ed = editorSelect(createEditor(), d, 'u');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ border: 'noteBorderSketchy', status: 'saved' });
+        editorSetPart(ed, 'note1', 'border', '');
+        expect(visibleCell(ed, 'note1').status).toBe('removed');
+        editorLoadEdits(ed, { note1: { color: 'noteBlue1', hatch: '', border: 'noteBorderSketchy' } });
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteBlue1', border: 'noteBorderSketchy', status: 'edited' });
     });
     test('cell statuses: blank, saved, edited, removed', () => {
         const d = dicts({ u: user({ note1: cell('noteRed1'), note2: cell('noteBlue2') }) });

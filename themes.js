@@ -21,6 +21,7 @@ export const gThemes = {
         "faceDoubleDiamondsColor": "gold",
         "faceTinyDiamondsSize": "0.4rem",
         "singleNoteShrink": "5%",
+        "noteBorderScale": "0",
         "singleNoteShadowColor": "#56fa00",
         "noteWhiteShadowColor": "aqua",
         "noteBlackShadowColor": "pink",
@@ -347,6 +348,31 @@ export const gThemes = {
         "noteBlackKeyFontColor": "black",
         "borderImageWhiteKey": "none",
         "borderImageBlackKey": "none"
+    },
+    "NoteArt" : {
+        // Sprint 159: the only theme that turns on per-role note borders (see infinite-neck.css, "noteBorder*").
+        // A Wite-Out clone with the gaps closed so neighbouring frames touch: no padding, no cell spacing, no
+        // SingleNote shrink, square corners, and no glow around a played SingleNote. Use the IvoryEbony spacing
+        // control to open the gaps again when white and black keys must be told apart.
+        "id": "NoteArt",
+        "caption":"Note Art",
+        "noteRadius": "0",
+        "namedNoteRadius": "0",
+        "notePadding": "0",
+        "cellSpacing": "0",
+        "singleNoteShrink": "0%",
+        "singleNoteShadowColor": "transparent",
+        "noteBorderScale": "1",
+        "instrumentBackground": "white",
+        "nutColor": "white",
+        "noteWhiteShadowColor": "white",
+        "noteBlackShadowColor": "white",
+        "noteWhiteKeyShadowColor": "0 0 2pt 1pt white",
+        "noteBlackKeyShadowColor": "0 0 2pt 1pt white",
+        "noteWhiteKeyColor": "white",
+        "noteBlackKeyColor": "white",
+        "noteWhiteKeyFontColor": "black",
+        "noteBlackKeyFontColor": "black"
     },
     "Matrix" : {
         "id": "Matrix",

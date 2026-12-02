@@ -1929,6 +1929,60 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
     top: var(--single-note-shrink, 0);
 }
 
+/* ======================================================================================
+   Sprint 159: per-role note borders (a frame image drawn over a SingleNote or NamedNote).
+
+   A Stylesheet cell may carry one `noteBorder*` class next to its color and hatch classes. The class names an
+   image and says how to slice it, nothing else:
+       --nb-src     the image (url relative to this file)
+       --nb-slice   source pixels of the image that are corner/edge, for border-image-slice. Every image must
+                    keep all four sides: the corners are not stretched, the sides are.
+       --nb-width   optional: on-screen px at --note-border-scale 1. Defaults to --nb-slice. Lets an ornate
+                    113px source draw 30px thick while a 6px sketch draws 6px, under one theme scale.
+   The frame is a ::after overlay, so the cell's own background (color and hatch) is untouched.
+   It is gated by the Theme variable --note-border-scale (unitless; unset or 0 draws nothing, and rounded
+   corners are kept). Only the "Note Art" theme turns it on. TinyNote, Bend, Fingering and the highlight
+   cells never match these selectors.
+   To add an image: one `.noteBorder<Name>` rule below plus one row in #borderPicker (palette.html).
+   ====================================================================================== */
+.noteBorderSketchy { --nb-src: url('img/sketchy-border.png');          --nb-slice: 6;   --nb-width: 6; }
+.noteBorderP173G   { --nb-src: url('img/p-173-note-border-g.png');     --nb-slice: 113; --nb-width: 30; }  /* two-color, ornate corners */
+.noteBorderP173V   { --nb-src: url('img/p-173-note-border-v.png');     --nb-slice: 113; --nb-width: 30; }  /* one-color, same art as G */
+
+.singleNote[class*="noteBorder"],
+.namedNote[class*="noteBorder"] {
+    --nb-px: calc(var(--nb-width, var(--nb-slice, 0)) * 1px * var(--note-border-scale, 0));
+}
+/* A frame needs square corners (the theme's rounding would show through the line art), so the rounding is
+   scaled away by the same switch. With --note-border-scale unset or 0 these are exactly the normal radii. */
+.singleNote[class*="noteBorder"] {
+    border-radius: calc(var(--named-note-radius, 16%) * (1 - min(1, var(--note-border-scale, 0))));
+    border-top-left-radius: calc(var(--singleNote-top-left-radius, 0%) * (1 - min(1, var(--note-border-scale, 0))));
+}
+.namedNote[class*="noteBorder"] {
+    border-radius: calc(var(--named-note-radius, 16%) * (1 - min(1, var(--note-border-scale, 0))));
+}
+.singleNote[class*="noteBorder"]::after,
+.namedNote[class*="noteBorder"]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    border-style: solid;
+    border-color: transparent;
+    border-width: var(--nb-px);
+    border-image: var(--nb-src) var(--nb-slice) / var(--nb-px) stretch;
+}
+
+/* The thumbnails in the border picker popup (the popup cells carry the same noteBorder* classes). */
+.borderPickerCell {
+    background-image: var(--nb-src, none);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
 /* this is used by SingleNote */
 .tinyscriptR {
     font-size: var(--right-subscript-font-size);  /* this is the driver of the right cell letter.*/

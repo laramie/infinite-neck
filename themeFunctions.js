@@ -149,6 +149,7 @@ export function dumpThemeIds(){
 			setVal('#dropDownFaceDoubleDiamondsColor', 'faceDoubleDiamondsColor');
 			setVal('#dropDownFaceTinyDiamondsSize', 'faceTinyDiamondsSize');
 			setVal('#dropDownSingleNoteShrink', 'singleNoteShrink');
+			setVal('#dropDownNoteBorderScale', 'noteBorderScale');
 			setVal('#dropDownSingleNoteShadowColor', 'singleNoteShadowColor');
 			setVal('#dropDownNoteWhiteShadowColor', 'noteWhiteShadowColor');
 			setVal('#dropDownNoteBlackShadowColor', 'noteBlackShadowColor');
@@ -228,6 +229,7 @@ export function dumpThemeIds(){
 			options.faceDoubleDiamondsColor = $('#dropDownFaceDoubleDiamondsColor').val();
 			options.faceTinyDiamondsSize = $('#dropDownFaceTinyDiamondsSize').val();
 			options.singleNoteShrink = $('#dropDownSingleNoteShrink').val();
+			options.noteBorderScale = $('#dropDownNoteBorderScale').val();
 			options.singleNoteShadowColor = $('#dropDownSingleNoteShadowColor').val();
 			options.noteWhiteShadowColor = $('#dropDownNoteWhiteShadowColor').val();
 			options.noteBlackShadowColor = $('#dropDownNoteBlackShadowColor').val();
@@ -371,6 +373,7 @@ export function dumpThemeIds(){
 									+rule("--face-double-diamonds-color", "faceDoubleDiamondsColor")
 									+rule("--face-tiny-diamonds-size", "faceTinyDiamondsSize")
 									+rule("--single-note-shrink", "singleNoteShrink")
+									+rule("--note-border-scale", "noteBorderScale")
 									+rule("--note-white-color", "noteWhiteColor")
 			
 									+rule("--note-white-key-special-color", "noteWhiteKeySpecialColor")
@@ -429,6 +432,7 @@ export function dumpThemeIds(){
 		['--face-double-diamonds-color', 'faceDoubleDiamondsColor'],
 		['--face-tiny-diamonds-size', 'faceTinyDiamondsSize'],
 		['--single-note-shrink', 'singleNoteShrink'],
+		['--note-border-scale', 'noteBorderScale'],
 		['--note-white-color', 'noteWhiteColor'],
 		['--note-white-key-special-color', 'noteWhiteKeySpecialColor'],
 		['--note-black-key-special-color', 'noteBlackKeySpecialColor'],
@@ -550,6 +554,7 @@ export function dumpThemeIds(){
 			showOptions('#dropDownFaceDoubleDiamondsColor', 'faceDoubleDiamondsColor');
 			showOptions('#dropDownFaceTinyDiamondsSize', 'faceTinyDiamondsSize');
 			showOptions('#dropDownSingleNoteShrink', 'singleNoteShrink');
+			showOptions('#dropDownNoteBorderScale', 'noteBorderScale');
 			showOptions('#dropDownSingleNoteShadowColor', 'singleNoteShadowColor');
 			showOptions('#dropDownNoteWhiteShadowColor', 'noteWhiteShadowColor');
 			showOptions('#dropDownNoteBlackShadowColor', 'noteBlackShadowColor');
