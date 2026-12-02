@@ -19,4 +19,5 @@ Purpose of this sprint is to: add approvedValues looked up by resolveApprovedVal
 ## Iterations
 
   - "Iteration 1": add four resolutions, plus four flavors for identifying the Instrument.
+  - "Iteration 2": add expansions in the Chart for approvedValues, and add the GlobalCaption.
 
