@@ -1,0 +1,27 @@
+To register a custom sus2Maj7 chord in Tonal.js, call ChordType.add() with its intervals (["1P", "2M", "5P", "7M"]) and an array of aliases. [1] (https://www.npmjs.com/@tonaljs/chord-type), [2] (https://www.ricguitar.com/major-seventh-suspended-second-chord/)
+Once registered, Chord.get() and Chord.detect() will recognize it across your application. [1] (https://www.npmjs.com/@tonaljs/chord-type)
+
+Implementation
+
+javascript
+import { Chord, ChordType } from "tonal";
+
+// 1. Register the chord type in the global dictionary
+ChordType.add(
+  ["1P", "2M", "5P", "7M"], // Root, Major 2nd, Perfect 5th, Major 7th
+  ["sus2Maj7", "maj7sus2", "M7sus2"], // Aliases (first item becomes the primary symbol)
+  "major seventh suspended second" // Optional full name
+);
+
+// 2. Use it with Chord.get()
+const chord = Chord.get("Csus2Maj7");
+console.log(chord.notes); // => ["C", "D", "G", "B"]
+
+// 3. Detect it from notes
+console.log(Chord.detect(["C", "D", "G", "B"])); // => ["Csus2Maj7"]
+
+Key Details
+
+• Execution order. Run ChordType.add() during your app's initialization before calling Chord.get() or Chord.detect() so the dictionary is populated beforehand.
+• Primary symbol. The first string in the aliases array ("sus2Maj7" above) becomes the default symbol returned by Chord.detect(). [1] (https://www.npmjs.com/@tonaljs/chord-type)
+• Modular imports. If you import individual packages instead of the main tonal bundle, import from @tonaljs/chord-type and @tonaljs/chord (documentation on npm).

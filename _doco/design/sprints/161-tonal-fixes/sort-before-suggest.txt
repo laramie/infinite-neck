@@ -1,0 +1,38 @@
+Chord.detect() in Tonal.js treats the array order as a vertical voicing from lowest pitch to highest pitch—unless octave numbers prove otherwise. [1] (https://www.npmjs.com/package/@tonaljs/chord-detect)
+Because Bb is at the end of ["Eb", "G", "D", "Bb"] (or if it is placed as the lowest pitch), Tonal's internal sorting or bass-note heuristic is flagging Bb as the bass note, resulting in a second-inversion slash chord (Ebmaj7/Bb).
+
+Why this happens in Chord.detect()
+
+• No octave numbers = implied pitch order: When you pass pitch classes without octaves ("Eb", "G", "D", "Bb"), Tonal assigns them ascending MIDI numbers internally so it can measure intervals. Depending on how the notes wrap around the octave boundary (D to Bb), Bb ends up evaluated as the lowest structural bass note or triggers an inversion match.
+• Slash chord prioritization: In @tonaljs/chord-detect, the detector tests every input note as a potential root and checks whether the lowest note in the sorted voicing differs from that root. When the bass note isn't Eb, it appends /Bb. [1] (https://www.npmjs.com/package/@tonaljs/chord-detect)
+
+How to get Ebmaj7 instead
+
+
+1. Include octave numbers (Recommended)
+
+If you pass explicit octaves where Eb is clearly the lowest note, Tonal will immediately recognize it as a root-position chord:
+javascript
+import { Chord } from "tonal";
+
+Chord.detect(["Eb3", "G3", "D4", "Bb4"]); 
+// => ["Ebmaj7"]
+
+2. Sort by MIDI / pitch height before detecting
+
+If your input comes from a MIDI controller or piano roll, sort the notes from lowest to highest MIDI number before passing them to Chord.detect():
+javascript
+import { Chord, Note } from "tonal";
+
+const notes = ["Eb4", "G4", "D5", "Bb4"];
+const sorted = notes.sort((a, b) => Note.midi(a) - Note.midi(b));
+
+Chord.detect(sorted); 
+// => ["Ebmaj7"]
+
+3. Strip the slash if you only care about root harmony
+
+If you are working purely with pitch classes (no octaves) and want to ignore inversions altogether, split the string at the slash or inspect Chord.get():
+javascript
+const detected = Chord.detect(["Eb", "G", "D", "Bb"])[0]; // "Ebmaj7/Bb"
+const rootChord = detected.split("/")[0]; // "Ebmaj7"

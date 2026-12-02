@@ -1,0 +1,39 @@
+Yes, you can make Tonal.js use a delta (Δ) as the primary symbol instead of maj7 by overwriting the "major seventh" entry in the chord dictionary using ChordType.add(). [1] (https://www.npmjs.com/@tonaljs/chord-type)
+In Tonal.js, functions like Chord.detect() and Chord.get() pull their primary display symbol from the first item in the chord type's aliases array. By re-registering the intervals for a major seventh chord with Δ at the beginning of the alias list, Tonal will prioritize it across your app. [1] (https://www.npmjs.com/@tonaljs/chord-type)
+
+1. Override the Chord Type
+
+Run this setup code once when your application initializes:
+javascript
+import { Chord, ChordType } from "tonal";
+
+// Get the existing major seventh chord definition so you don't lose its other aliases
+const maj7 = ChordType.get("maj7");
+
+// Re-add it with "Δ" as the first alias
+ChordType.add(
+  maj7.intervals, // ["1P", "3M", "5P", "7M"]
+  ["Δ", ...maj7.aliases.filter((a) => a !== "Δ")],
+  maj7.name // "major seventh"
+);
+
+2. Verify the Output
+
+Once registered, Tonal's detection and lookup methods will output Δ first: [1] (https://www.npmjs.com/@tonaljs/chord-type)
+javascript
+// Chord detection will now return "CΔ" first
+console.log(Chord.detect(["C", "E", "G", "B"])); 
+// => ["CΔ", ...]
+
+// Looking up the chord type shows "Δ" at index 0
+console.log(ChordType.get("maj7").aliases); 
+// => ["Δ", "maj7", "M7", ...]
+
+// Chord.get() will use "Δ" for its symbol
+console.log(Chord.get("Cmaj7").symbol); 
+// => "CΔ"
+
+Important Caveats
+
+• Extended chords: This only changes the base major seventh chord (maj7). If you also want Δ used for extensions like major 9ths (maj9) or major 13ths (maj13), you will need to repeat this pattern for each of those chord types (e.g., ["Δ9", ...maj9.aliases]).
+• Unicode character: Tonal's built-in dictionary already recognizes the standard Greek capital letter delta (Δ, U+0394) as an input alias, though some fonts or systems use the math increment symbol (∆, U+2206). Including both in your alias array ensures user input works regardless of which character they type.
