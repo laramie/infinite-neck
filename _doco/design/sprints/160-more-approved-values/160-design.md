@@ -113,3 +113,20 @@ For `notesNamed` since pitch order doesn't matter, simply ignore the parameter w
 
 Please add a section to the help.html file at the end of section `#variableNames` detailing the parameter options and which expansions take them.  Probably a summary table is a clean way to present it, plus prose paragraphs or lists for rules which don't fit in a tabular format.
 
+
+# Iteration 5
+
+UA testing going very well.
+
+In addition to the other parameter values `pitch` and `dupes`, we need `pitchdupes`.  This puts the notes in pitch order (midinum low to high) and does not de-dupe.
+
+We also need `strings` which follows string order, then pitch order.  Thus, no sorting by note name, and no de-duping.  Lowest on page is first string, then strings in order up the page.  Each string's notes are exhausted and listed in pitch order midinum low to high (so it works for left/right handed), then the next string up the page is listed in the list.  So even if a tuning presents strings so that strings are out of pitch order, the string order wins.  And even if a note is played high up past the 5th fret on P4, where the pitch naturally starts again from the nut on the next string, we continue on with all the frets on the current string before going to the next string.  So on a P4 tuning, we would exhaust cellrow=5, then cellrow=4, then cellrow=3, then cellrow=2, then cellrow=1, then cellrow=0.
+
+## Workbook and Course controls hiding
+
+In Workbook and mounted Courses, we'd like to hide the controls a bit.
+
+Using the open/close button styling of `#btnToggleDisplayOptionsTips` which is a bit smaller and lighter than other open/close buttons, hide the contents of `.workbookToolbox` while leaving `.workbookToolbox` to contain just the open/close button which should have caption "controls" and the arrow.  Default is closed with the contents hidden and just `.workbookToolbox` showing the open/close button in the closed position.  This will mean moving everything currently in `.workbookToolbox` into a container.  This will handle both Workbook and also mounted Courses.  When the "controls" button is "open" it sits on the top row by itself inside `.workbookToolbox`, with the current controls (in their new container) underneath inside the same container `.workbookToolbox`.
+
+
+Then we need to do the same for `.workbookFolderToolRow`.  Caption also says "controls".
