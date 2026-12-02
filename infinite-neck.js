@@ -127,6 +127,7 @@ import {
 	canonicalizeModeForStorage
 } from './plugins/chart/chart-tonal-resolver.js';
 import { installFillPageSelects } from './fillPageSelectBuilder.js';
+import { formatTransposedChordNotesFunctions } from './SongWidgets.js';
 
 import { installLoopTimingModeControls } from './looper-timing-select-handler.js';
 import * as SongLibrary from './SongLibrary.js';
@@ -336,6 +337,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			getRootKey: () => getCurrentSection().getRootKey(),
 			getRootKeyLead: () => getCurrentSection().getRootKeyLead(),
 			addToUserLog: (subSystem, message) => UserLog.addToUserLog(subSystem, message),
+			formatNoteNamesFunctions: (noteNames, section) => formatTransposedChordNotesFunctions(noteNames, false, section),
 			getChartDisplayForSection: (kind, section) => SectionPrinter.getChartDisplayValue(
 				kind === 'chord' ? section.chartChord : section.chartMode,
 				kind,

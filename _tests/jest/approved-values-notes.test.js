@@ -41,7 +41,8 @@ function useSong(visibleTunings = ['tblS6_1', 'tblP46_1']) {
       getVisibleTunings: () => visibleTunings,
       getAllModelTableIDs: () => ['tblP46_1', 'tblS6_1', 'tblP4_1']
     }),
-    addToUserLog: (subSystem, message) => logged.push([subSystem, message])
+    addToUserLog: (subSystem, message) => logged.push([subSystem, message]),
+    formatNoteNamesFunctions: (noteNames, section) => `[table ${noteNames.join(',')} sharps=${!!section?.sharps}]`
   });
 }
 
@@ -219,5 +220,45 @@ describe('sprint 160 iteration 5: pitchdupes and strings orders', () => {
   test('the new orders are accepted and listed in the error for a bad order', () => {
     expect(resolve('notesPlayed(P4_1,flats,backwards)')).toBe('');
     expect(logged[logged.length - 1][1]).toContain('pitchdupes, strings');
+  });
+});
+
+describe('sprint 160 iteration 8: notesPlayedFunctions and notesNamedFunctions', () => {
+  const resolve = (what, section = current) => approvedValues.resolveApprovedValue(what, { context: { section, sectionIndex: 0 } });
+
+  test('no parameters: the first visible Instrument, flats, sort, drawn as the Functions table', () => {
+    useSong(['tblP46_1', 'tblS6_1']);
+    expect(approvedValues.resolveApprovedValue('notesPlayedFunctions')).toBe('[table C,E sharps=false]');
+    expect(approvedValues.resolveApprovedValue('notesNamedFunctions')).toBe('[table Db,G sharps=false]');
+  });
+
+  test('one parameter picks the Instrument', () => {
+    expect(resolve('notesPlayedFunctions(P4_1)')).toBe('[table Bb,C,Gb sharps=false]');
+    expect(resolve('notesNamedFunctions(P4_1)')).toBe('[table Db,G sharps=false]');
+  });
+
+  test('three parameters apply spelling and order exactly as notesPlayed and notesNamed do', () => {
+    expect(resolve('notesPlayedFunctions(P4_1,sharps,pitch)')).toBe('[table F#,A#,C sharps=false]');
+    expect(resolve('notesPlayedFunctions( P4_1, spell, dupes )', sharpSection)).toBe('[table F#,C,F#,A#,C sharps=true]');
+    expect(resolve('notesNamedFunctions(P4_1,flats,none)')).toBe('[table G,Db sharps=false]');
+  });
+
+  test('bad parameters give blank and a User Log warning; a missing Instrument too', () => {
+    expect(resolve('notesPlayedFunctions(P4_1,flats)')).toBe('');
+    expect(resolve('notesNamedFunctions(Nope_9)')).toBe('');
+    expect(logged).toHaveLength(2);
+  });
+
+  test('there is no recorded-notes version', () => {
+    expect(approvedValues.resolveApprovedValue('notesRecFunctions')).toBeUndefined();
+  });
+
+  test('/vdv lists the forms without logging', () => {
+    const names = approvedValues.listApprovedValues({ includeSamples: true }).map((row) => row.name);
+    expect(names).toEqual(expect.arrayContaining([
+      'notesPlayedFunctions', 'notesPlayedFunctions(instrumentID)', 'notesPlayedFunctions(instrumentID,spelling,order)',
+      'notesNamedFunctions', 'notesNamedFunctions(instrumentID)', 'notesNamedFunctions(instrumentID,spelling,order)'
+    ]));
+    expect(logged).toEqual([]);
   });
 });

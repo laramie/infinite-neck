@@ -112,6 +112,14 @@ describe('parameterized tokens in widgets', () => {
         expect(templateSets.checkChartWidgetTemplate('${notesRec(P46_1, spell, pitch)} ${notesPlayed(P46_1,flats,sort)}')).toBe('');
     });
 
+    test('isSafeWidgetToken accepts the Functions variants, with and without parameters', () => {
+        expect(core.isSafeWidgetToken('notesPlayedFunctions')).toBe(true);
+        expect(core.isSafeWidgetToken('notesNamedFunctions')).toBe(true);
+        expect(core.isSafeWidgetToken('notesPlayedFunctions(P46_1)')).toBe(true);
+        expect(core.isSafeWidgetToken('notesNamedFunctions(P46_1, spell, pitch)')).toBe(true);
+        expect(core.isSafeWidgetToken('notesRecFunctions')).toBe(false);
+    });
+
     test('wide chart spacing is tight\'s height and padding at twice the width', () => {
         const sections = [makeSection('', CAPTION_WIDTH.NONE)];
         const tight = printChart(createSongMock(sections, { chartSpacing: 'tight' }), sections);

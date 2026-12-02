@@ -328,3 +328,9 @@ These results held for notesNamed as well.
 ## Coding Request
 
 We would like to corral the table output in `/vdv` a little.  It currently requires scrolling left and right to see the whole table.  We'd like to make it fit and stay in the page width.  The column that can be squeezed and allowed to change width the most is "Meaning".  Additionally, we'd like to see the "Current sample" column second, right after the "Patterns" column. So the new order is: "Patterns","Current sample","Meaning","In Instrument widgets".
+
+# Iteration 8
+
+We want a version we can put in the SongWidgets just like `${transposedChordNotesFunctions}` but it takes the notes figured out in `${notesPlayed}` for example: `${notesPlayed(P46_1,spell,strings)}`.
+
+Let it be called `${notesPlayedFunctions}` and $`{notesNamedFunctions}`.  There is no version for "rec" or recorded notes.  It is available in zero parameters, one parameter, and three parameters.  It should effectively take the string produced by notesPlayed and notesNamed and figure out the function for each letter and put it in the little table and colorize the note names by whiteKey/blackKey using the styling of transposedChordNotesFunctions.

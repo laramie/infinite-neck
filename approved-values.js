@@ -32,6 +32,8 @@ function getTransposeCaptionValue(...args) { return requireProvider('getTranspos
 function getArpeggioCaptionValue(...args) { return requireProvider('getArpeggioCaptionValue')(...args); }
 function getFillCaptionValue(...args) { return requireProvider('getFillCaptionValue')(...args); }
 function getTonalCaptionValue(...args) { return requireProvider('getTonalCaptionValue')(...args); }
+/** (noteNames[], section) => the function-symbols-over-note-names table, as ${transposedChordNotesFunctions} draws it. */
+function formatNoteNamesFunctions(...args) { return requireProvider('formatNoteNamesFunctions')(...args); }
 /** (kind 'chord'|'mode', section) => display text, escaped, possibly transposed per the Song's chart options. */
 function getChartDisplayForSection(...args) { return requireProvider('getChartDisplayForSection')(...args); }
 
@@ -161,17 +163,23 @@ function recordedBeats(sectionNotes) {
 		.sort(([left], [right]) => (parseInt(left, 10) || 0) - (parseInt(right, 10) || 0));
 }
 
+const playedNoteNames = (sectionNotes, options) => arrangeNoteNames(
+	(sectionNotes?.playedNotes || []).map((note) => noteItem(note, options)), options.order
+);
+
+// Pitch and string orders mean nothing for named notes (there is no midinum or row), so they are note order.
+const namedNoteNames = (sectionNotes, options) => arrangeNoteNames(
+	Object.entries(sectionNotes?.namedNotes || {})
+		.filter(([, note]) => note && Object.keys(note).length > 0)
+		.map(([noteName, note]) => noteItem(note, options, noteName || noteNameOf(note))),
+	['pitch', 'pitchdupes', 'strings'].includes(options.order) ? 'sort' : options.order
+);
+
+const functionsTable = (noteNames, options) => noteNames.length > 0 ? formatNoteNamesFunctions(noteNames, options.section) : '';
+
 const NOTES_FORMATTERS = {
-	notesPlayed: (sectionNotes, options) => arrangeNoteNames(
-		(sectionNotes?.playedNotes || []).map((note) => noteItem(note, options)), options.order
-	).join(','),
-	// Pitch and string orders mean nothing for named notes (there is no midinum or row), so they are note order.
-	notesNamed: (sectionNotes, options) => arrangeNoteNames(
-		Object.entries(sectionNotes?.namedNotes || {})
-			.filter(([, note]) => note && Object.keys(note).length > 0)
-			.map(([noteName, note]) => noteItem(note, options, noteName || noteNameOf(note))),
-		['pitch', 'pitchdupes', 'strings'].includes(options.order) ? 'sort' : options.order
-	).join(','),
+	notesPlayed: (sectionNotes, options) => playedNoteNames(sectionNotes, options).join(','),
+	notesNamed: (sectionNotes, options) => namedNoteNames(sectionNotes, options).join(','),
 	notesRec: (sectionNotes, options) => arrangeNoteNames(
 		recordedBeats(sectionNotes).flatMap(([, notes]) => notes.map((note) => noteItem(note, options))), options.order
 	).join(','),
@@ -179,7 +187,10 @@ const NOTES_FORMATTERS = {
 		.map(([beat, notes]) => [beat, arrangeNoteNames(notes.map((note) => noteItem(note, options)), options.order)])
 		.filter(([, names]) => names.length > 0)
 		.map(([beat, names]) => `<span class="noteRecBeatNumber">${escapeHtml(beat)}:</span>${names.join(',')}`)
-		.join('; ')
+		.join('; '),
+	// Sprint 160 it8: the notesPlayed / notesNamed list as the function-symbols table of ${transposedChordNotesFunctions}.  There is no rec version.
+	notesPlayedFunctions: (sectionNotes, options) => functionsTable(playedNoteNames(sectionNotes, options), options),
+	notesNamedFunctions: (sectionNotes, options) => functionsTable(namedNoteNames(sectionNotes, options), options)
 };
 
 function firstVisibleSectionNotes(context) {
@@ -246,7 +257,9 @@ function notesEntries() {
 		notesPlayed: 'played',
 		notesNamed: 'named',
 		notesRec: 'rec',
-		notesRecByBeat: 'rec (by beat)'
+		notesRecByBeat: 'rec (by beat)',
+		notesPlayedFunctions: 'played, with Functions',
+		notesNamedFunctions: 'named, with Functions'
 	};
 	return Object.keys(NOTES_FORMATTERS).flatMap((base) => [
 		{

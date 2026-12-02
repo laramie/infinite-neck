@@ -16,11 +16,12 @@ export const SAFE_WIDGET_TOKENS = Object.freeze([
 	'enharmonicTransposedChordNotes', 'transposedChordNotes',
 	'transposedChordNotesFunctions', 'transposedChordNotesLeadKeyFunctions',
 	'enharmonicChartModeNotes', 'keySignatureCount', 'keySignatureCountHand', 'keySignatureSimplified',
-	'notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat'
+	'notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat',
+	'notesPlayedFunctions', 'notesNamedFunctions'
 ]);
 
 /** Sprint 160: the SAFE_WIDGET_TOKENS that also take an Instrument ID, as in ${notesPlayed(P46_1)}. */
-const SAFE_PARAMETERIZED_TOKENS = Object.freeze(['notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat']);
+const SAFE_PARAMETERIZED_TOKENS = Object.freeze(['notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat', 'notesPlayedFunctions', 'notesNamedFunctions']);
 const SAFE_PARAMETERIZED_CALL = /^([A-Za-z0-9]+)\(([A-Za-z0-9_.,\s-]*)\)$/;
 
 /** True for a name in SAFE_WIDGET_TOKENS, or a parameterized one of SAFE_PARAMETERIZED_TOKENS with a plain ID. */
