@@ -51,6 +51,7 @@ describe('chart layout rendering', () => {
             modes: true,
             detailLine: true,
             showCaptions: true,
+            globalCaption: '',
             showNextLine: false,
             stripTonalRoots: false,
             addTransposedRootToChord: false,

@@ -276,6 +276,7 @@ const songDefaults = {
         modes: true,
         detailLine: true,
         showCaptions: true,
+        globalCaption: '',
         showNextLine: false,
         stripTonalRoots: false,
         addTransposedRootToChord: false,
@@ -329,6 +330,7 @@ export class SongPersistence {
             ...incomingChartOptions
         };
         this.chartOptions.HEADNames = normalizeChartHeadNames(this.chartOptions.HEADNames);
+        this.chartOptions.globalCaption = typeof this.chartOptions.globalCaption === 'string' ? this.chartOptions.globalCaption : '';
         this.pluginFiringOrder = normalizePluginFiringOrder(this.pluginFiringOrder);
         this.myTunings = normalizeMyTunings(this.myTunings);
         this.info = normalizeSongInfo(this.info);

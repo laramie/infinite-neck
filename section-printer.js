@@ -1,4 +1,5 @@
 import * as Constants from './Constants.js';
+import { expandApprovedTemplate } from './approved-values.js';
 import {
     toInt
 } from './utils.js';    
@@ -147,6 +148,7 @@ function getEffectiveSongChartOptions(theSong) {
         modes: chartOptions.modes !== false,
         detailLine: chartOptions.detailLine !== false,
         showCaptions: chartOptions.showCaptions !== false,
+        globalCaption: typeof chartOptions.globalCaption === 'string' ? chartOptions.globalCaption : '',
         showNextLine: chartOptions.showNextLine === true,
         stripTonalRoots: chartOptions.stripTonalRoots === true,
         addTransposedRootToChord: chartOptions.stripTonalRoots === true && chartOptions.addTransposedRootToChord === true,
@@ -471,6 +473,33 @@ function formatChartCaptionText(section) {
     return section?.caption ? section.caption : '&nbsp;';
 }
 
+/* Sprint 160: chart captions expand approved values for the caption's own Section (the same context an Instrument
+ * widget uses), so ${beats}, ${notesNamed} etc. follow that Section.  Plugin status values are blank there. */
+function expandChartCaptionTemplate(templateText, section, idx) {
+    return templateText.includes('${')
+        ? expandApprovedTemplate(templateText, { context: { section, sectionIndex: idx } })
+        : templateText;
+}
+
+/** The Song's Global Caption expanded for one Section.  The text is escaped before expansion (only the values are
+ *  HTML); '' when the Global Caption is blank or Show captions is off. */
+function formatChartGlobalCaption(section, idx, songChartOptions) {
+    const globalCaption = songChartOptions.globalCaption.trim();
+    if (!songChartOptions.showCaptions || !globalCaption) {
+        return '';
+    }
+    const expanded = expandChartCaptionTemplate(escapeHtmlAttribute(globalCaption), section, idx)
+        .replace(/\r?\n/g, '<br>');
+    return `<span class='chartGlobalCaption'>${expanded}</span>`;
+}
+
+/** The Section's caption with the Global Caption added at its end; '' when there is neither. */
+function formatChartCaptionWithGlobal(section, idx, songChartOptions) {
+    const ownCaption = section?.caption ? expandChartCaptionTemplate(section.caption, section, idx) : '';
+    const globalCaption = formatChartGlobalCaption(section, idx, songChartOptions);
+    return [ownCaption, globalCaption].filter(Boolean).join(' ');
+}
+
 function formatChartCaptionEditor(section, idx) {
     return `<div class='sectionChartCaptionCell' data-section-idx='${idx}'>`
         + `<div class='sectionChartCaptionDisplay'>${formatChartCaptionText(section)}</div>`
@@ -520,8 +549,17 @@ function formatChartBar(theSong, barEntry, songChartOptions, chartBarWidthClass,
         }
     }
 
-    if (allowInlineCaption && songChartOptions.showCaptions && (captionWidth === Constants.SECTION_CHART_CAPTION_WIDTH.SHORT || captionWidth === Constants.SECTION_CHART_CAPTION_WIDTH.MEDIUM)) {
-        parts.push(`<div class='chartBARCaption'>${formatChartCaptionText(section)}</div>`);
+    if (allowInlineCaption && songChartOptions.showCaptions) {
+        const inlineCaptionShowing = captionWidth === Constants.SECTION_CHART_CAPTION_WIDTH.SHORT || captionWidth === Constants.SECTION_CHART_CAPTION_WIDTH.MEDIUM;
+        if (inlineCaptionShowing) {
+            parts.push(`<div class='chartBARCaption'>${formatChartCaptionWithGlobal(section, idx, songChartOptions) || '&nbsp;'}</div>`);
+        } else if (captionWidth === Constants.SECTION_CHART_CAPTION_WIDTH.NONE) {
+            // No caption of its own is showing: the Global Caption alone, if there is one.
+            const globalCaption = formatChartGlobalCaption(section, idx, songChartOptions);
+            if (globalCaption) {
+                parts.push(`<div class='chartBARCaption'>${globalCaption}</div>`);
+            }
+        }
     }
 
     if (isLeadSheetBar && songChartOptions.detailLine) {
@@ -731,6 +769,10 @@ export function printChartOptions(theSong) {
         + "<label class='songChartHeadNamesLabel' for='songChartHeadNamesTextarea'>Chart Names</label>"
         + `<textarea id='songChartHeadNamesTextarea' class='songChartHeadNamesTextarea' rows='10' aria-label='Chart Names'>${escapeHtmlAttribute(headNamesText)}</textarea>`
         + "</div>";
+    const globalCaptionEditor = "<div class='sectionPrinterChartOptionsGlobalCaption'>"
+        + "<label class='songChartGlobalCaptionLabel' for='songChartGlobalCaptionTextarea'>Global Caption</label>"
+        + `<textarea id='songChartGlobalCaptionTextarea' class='songChartGlobalCaptionTextarea' rows='4' aria-label='Global Caption'>${escapeHtmlAttribute(chartOptions.globalCaption)}</textarea>`
+        + "</div>";
     return "<div id='sectionPrinterChartOptions'>"
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--left'>"
         + formatSongChartOptionCheckbox('modes', chartOptions.modes, 'Show mode line')
@@ -743,6 +785,7 @@ export function printChartOptions(theSong) {
         + "</div>"
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--right'>"
         + headNamesEditor
+        + globalCaptionEditor
         + "</div>"
         + "</div>";
 }
@@ -751,10 +794,11 @@ function formatLineCaptionEntry(section, idx, songChartOptions) {
     if (!songChartOptions.showCaptions) {
         return '';
     }
-    if (!section?.caption) {
+    const caption = formatChartCaptionWithGlobal(section, idx, songChartOptions);
+    if (!caption) {
         return '';
     }
-    return `<div class='chartLineCaption'>${idx + 1}. ${section.caption}</div>`;
+    return `<div class='chartLineCaption'>${idx + 1}. ${caption}</div>`;
 }
 
 function createChartLineMarkup(lineBars, lineCaptions) {

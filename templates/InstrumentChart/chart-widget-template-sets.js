@@ -21,7 +21,7 @@ import {
 	validateCaption
 } from '../function-symbols/functionSymbolSets.js';
 import { CHART_WIDGET_TEMPLATES } from './instrument-chart-templates.js';
-import { CHART_WIDGET_PLACEMENTS, SAFE_WIDGET_TOKENS, extractTemplateTokens } from './instrument-chart-core.js';
+import { CHART_WIDGET_PLACEMENTS, isSafeWidgetToken, extractTemplateTokens } from './instrument-chart-core.js';
 
 export { USER_ID_PREFIX };
 export const MAX_USER_TEMPLATES = 20;
@@ -102,7 +102,7 @@ export function checkChartWidgetTemplate(text) {
 		}
 		i += match[0].length - 1;
 	}
-	const unsafe = extractTemplateTokens(text).find((name) => !SAFE_WIDGET_TOKENS.includes(name));
+	const unsafe = extractTemplateTokens(text).find((name) => !isSafeWidgetToken(name));
 	if (unsafe) {
 		return `\${${unsafe}} cannot be used in a widget.`;
 	}

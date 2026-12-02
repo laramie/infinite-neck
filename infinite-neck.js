@@ -4651,6 +4651,12 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			const headNames = SectionPrinter.parseChartHeadNamesTextarea($(this).val());
 			linkToSongChartHeadNames(headNames);
 		});
+		bindDelegatedEvent('change blur', '.songChartGlobalCaptionTextarea', function() {
+			const globalCaption = String($(this).val());
+			if (globalCaption !== (getSong().chartOptions?.globalCaption ?? '')) {
+				linkToSongChartOption('globalCaption', globalCaption);
+			}
+		});
 		bindDelegatedEvent('keydown', '#txtColorSchemeName', function(e) {
 			if (!isPlainEnterKey(e)) {
 				return;

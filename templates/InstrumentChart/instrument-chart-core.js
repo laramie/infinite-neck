@@ -16,8 +16,21 @@ export const SAFE_WIDGET_TOKENS = Object.freeze([
 	'enharmonicTransposedChordNotes', 'transposedChordNotes',
 	'transposedChordNotesFunctions', 'transposedChordNotesLeadKeyFunctions',
 	'enharmonicChartModeNotes', 'keySignatureCount', 'keySignatureCountHand', 'keySignatureSimplified',
-	'notesPlayed','notesRec','notesRecByBeat'
+	'notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat'
 ]);
+
+/** Sprint 160: the SAFE_WIDGET_TOKENS that also take an Instrument ID, as in ${notesPlayed(P46_1)}. */
+const SAFE_PARAMETERIZED_TOKENS = Object.freeze(['notesPlayed', 'notesNamed', 'notesRec', 'notesRecByBeat']);
+const SAFE_PARAMETERIZED_CALL = /^([A-Za-z0-9]+)\(([A-Za-z0-9_]*)\)$/;
+
+/** True for a name in SAFE_WIDGET_TOKENS, or a parameterized one of SAFE_PARAMETERIZED_TOKENS with a plain ID. */
+export function isSafeWidgetToken(name) {
+	if (SAFE_WIDGET_TOKENS.includes(name)) {
+		return true;
+	}
+	const call = SAFE_PARAMETERIZED_CALL.exec(name);
+	return !!call && SAFE_PARAMETERIZED_TOKENS.includes(call[1]);
+}
 
 /** The first system template of each placement: what the Print options use until the User chooses another. */
 export const CHART_WIDGET_DEFAULT_TEMPLATE_IDS = Object.freeze({

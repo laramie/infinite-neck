@@ -289,6 +289,7 @@ const chartOptionsSchema = {
         modes: { type: 'boolean' },
         detailLine: { type: 'boolean' },
         showCaptions: { type: 'boolean' },
+        globalCaption: { type: 'string' },
         showNextLine: { type: 'boolean' },
         stripTonalRoots: { type: 'boolean' },
         addTransposedRootToChord: { type: 'boolean' },
