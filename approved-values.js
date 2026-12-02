@@ -251,7 +251,7 @@ function notesEntries() {
 	return Object.keys(NOTES_FORMATTERS).flatMap((base) => [
 		{
 			name: base,
-			description: `Chart > Notes > ${meanings[base]} == ${base}(first-instrumentID,flats,sort)`,
+			description: `Chart>Notes>${meanings[base]} == ${base}(first-instrumentID,flats,sort)`,
 			scope: APPROVED_VALUE_SCOPES.SECTION,
 			resolve: (context) => resolveNotes(base, context),
 			sampleFormat: 'html'
