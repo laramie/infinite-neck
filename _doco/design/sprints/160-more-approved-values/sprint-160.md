@@ -1,0 +1,22 @@
+# sprint-160-more-approved-values
+
+sprint number: 160
+
+sprint shortname: more-approved-values
+
+date: 20261201
+
+Index of all sprints for reference: [sprint planning index](../../../lifecycle/sprints.md)
+
+## Purpose
+
+Purpose of this sprint is to: add approvedValues looked up by resolveApprovedValue. 
+
+## Sprint document locations
+
+- [design document](160-design.md) 
+
+## Iterations
+
+  - "Iteration 1": add four resolutions, plus four flavors for identifying the Instrument.
+
