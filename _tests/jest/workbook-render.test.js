@@ -121,10 +121,14 @@ describe('control boxes (Iteration 2 Round 2)', () => {
         expect(open).toContain('&#x25BC;');
     });
 
-    test('Sprint 160 it5: a message stays outside the closed controls', () => {
+    test('Sprint 160 it6: a message is inside the hidable controls', () => {
         const html = renderWorkbookHtml({ rootSongs: [], folders: [], songCount: 0, folderCount: 0, totalBytes: 0, meta: META }, { message: { text: 'oops', kind: 'error' } });
-        expect(html.indexOf('workbookMessageError')).toBeGreaterThan(html.indexOf("data-wb-action='sort'"));
-        expect(html.indexOf("class='workbookToolboxContents workbookControlsClosed'")).toBeLessThan(html.indexOf("data-wb-action='download'"));
+        const contents = html.indexOf("class='workbookToolboxContents workbookControlsClosed'");
+        const message = html.indexOf('workbookMessageError');
+        expect(contents).toBeGreaterThan(-1);
+        expect(message).toBeGreaterThan(contents);
+        expect(message).toBeLessThan(html.indexOf("<div class='songLibraryRows'>"));
+        expect(html.indexOf("data-wb-action='toggleControls'")).toBeLessThan(contents);
     });
 });
 

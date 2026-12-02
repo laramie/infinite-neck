@@ -1291,6 +1291,8 @@
                     <li><a href="#viewDiagnostics">View Diagnostics</a></li>
                     <li><a href="#chromeDevTools">Spelunking with Chrome DevTools</a></li>
                     <li><a href="#variableNames">Variables for Captions</a></li>
+                    <li><a href="#ArpeggioAndFill">ArpeggioPositionsStatus and FillPositionsStatus widgets</a></li>
+                    <li><a href="#notesVariables">Notes variables and their parameterss</a></li>
                     <li><a href="#macros">Macros</a></li>
                     <li><a href="#transposeProgression">transposeProgression Family of Variables</a></li>
                     <li><a href="#tonalChordNames">Tonal.js Chord Names</a></li>
@@ -7873,6 +7875,19 @@ to hide menus and the <a href="#commandline">command-line</a>.</p>
 <tr><td style="border: 1px solid black; padding: 0.4em; white-space: nowrap;"><span style='display: inline-flex; align-items: center; white-space: nowrap;'><code>${songInstrumentTable}</code><button type='button' class='approvedValueCopyButton' data-action='copyApprovedPattern' data-action-args='["songInstrumentTable"]' aria-label='Copy ${songInstrumentTable}' title='Copy ${songInstrumentTable}' style='display: inline-flex; align-items: center; justify-content: center; padding: 0.1em; margin-left: 0.35em; background: transparent; border: 0; cursor: pointer;'><img src='img/clipboard-arrow.png' alt='' aria-hidden='true' style='width: 1.1em; height: 1.1em; display: block;'></button></span></td><td style="border: 1px solid black; padding: 0.4em;">whole-song instrument role badge table (for Info)</td><td style="border: 1px solid black; padding: 0.4em;">blank (current Section only)</td></tr></tbody>
 </table>
 <!-- END GENERATED APPROVED VALUES -->
+
+<br />
+<br />
+<a name="ArpeggioAndFill"></a>
+<h4>ArpeggioPositionsStatus and FillPositionsStatus widget</h4>
+<p>
+The ArpeggioPositionsStatus widget and the FillPositionsStatus widget look very similar, because they work together, and usually song authors
+link the two plugins with the Positions link menu options.  Here they are together, with the FillPositionStatus on the left: 
+<br><img src="img/help/context/fill-and-arpeggio-status-widgets.png">
+</p>
+
+
+
 <a name="notesVariables"></a>
 <h4>Notes variables and their parameters</h4>
 <p>
@@ -7938,13 +7953,6 @@ For <code>${notesRecByBeat}</code> the order applies to the notes within each be
 </p>
 <p>
 Examples: <code>${notesPlayed(P46_1,spell,pitch)}</code>, <code>${notesPlayed(P46_1,flats,sort)}</code>, <code>${notesPlayed(P46_1,sharps,none)}</code>, <code>${notesPlayed(P46_1,spell,played)}</code>.
-</p>
-<br />
-<br />
-<p>
-The ArpeggioPositionsStatus widget and the FillPositionsStatus widget look very similar, because they work together, and usually song authors
-link the two plugins with the Positions link menu options.  Here they are together, with the FillPositionStatus on the left: 
-<br><img src="img/help/context/fill-and-arpeggio-status-widgets.png">
 </p>
 
 

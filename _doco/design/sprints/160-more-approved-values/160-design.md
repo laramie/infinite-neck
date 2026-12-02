@@ -146,3 +146,184 @@ However, these two locations, which also have values of `${notesPlayed(P46_1,spe
 - `.lblSectionCaption`
 
 These results held for notesNamed as well.
+
+# Iteration 6
+
+## UA results: 
+- second parameter of `none` goes to User Log correctly, since `none` is not a valid choice of `spell,flats,sharps`.
+- SongWidgets, txtCaption, chart all now get immediate note add/remove updates.
+- changing flats/sharps in the Section Drawer immediately updates all expansions.
+- second parameter of `spell` correctly chooses from Section.  Parameter value of `flats` and `sharps` correctly overrides Section value.
+- Error lines stay within hidden tools sections in Workbooks and Courses.
+- `strings` and `pitchdupes` work correctly and are different when notes up the neck are placed.
+- `sort` works correctly. 
+- `dupes` works correctly and shows that it is following persistence order (even if it may not be as useful as some of the others), e.g. `Bb,A,C,F,F,C,F,F` is reported when 
+```
+"playedNotes": [
+            {
+              "noteName": "Bb",
+              "styleNum": 2,
+              "midinum": "58",
+              "row": "2",
+              "col": "3",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "A",
+              "styleNum": 2,
+              "midinum": "69",
+              "row": "0",
+              "col": "4",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "C",
+              "styleNum": 2,
+              "midinum": "60",
+              "row": "1",
+              "col": "0",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "F",
+              "styleNum": 2,
+              "midinum": "41",
+              "row": "5",
+              "col": "1",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "F",
+              "styleNum": 2,
+              "midinum": "53",
+              "row": "5",
+              "col": "13",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "C",
+              "styleNum": 2,
+              "midinum": "48",
+              "row": "4",
+              "col": "3",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "F",
+              "styleNum": 2,
+              "midinum": "65",
+              "row": "1",
+              "col": "5",
+              "colorClass": "noteTransparent"
+            },
+            {
+              "noteName": "F",
+              "styleNum": 2,
+              "midinum": "53",
+              "row": "3",
+              "col": "3",
+              "colorClass": "noteTransparent"
+            }
+          ]
+```
+- With this same Section, third parameter of `none` correctly shows the same list de-duped: `Bb,A,C,F`.
+- Wrong Instrument id correctly reported in User Log and gives empty result.
+- notesRecByBeat works correctly for 
+  - `strings: ${notesRecByBeat(P46_1,spell,strings)} sort: ${notesRecByBeat(P46_1,spell,sort)}`
+  - in the Section Caption and shows: 
+  - `strings: 1:F; 2:Gb,B,F,E,A; 3:C; 4:G sort: 1:F; 2:A,B,E,F,Gb; 3:C; 4:G` 
+  - when: 
+```
+"recordedNotes": {
+            "1": [
+              {
+                "noteName": "F",
+                "styleNum": 2,
+                "midinum": "53",
+                "row": "3",
+                "col": "3",
+                "colorClass": "noteTransparent"
+              }
+            ],
+            "2": [
+              {
+                "noteName": "Gb",
+                "styleNum": 2,
+                "midinum": "54",
+                "row": "3",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "B",
+                "styleNum": 2,
+                "midinum": "59",
+                "row": "2",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "E",
+                "styleNum": 2,
+                "midinum": "64",
+                "row": "1",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "A",
+                "styleNum": 2,
+                "midinum": "69",
+                "row": "0",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "F",
+                "styleNum": 2,
+                "midinum": "65",
+                "row": "2",
+                "col": "10",
+                "colorClass": "noteTransparent"
+              }
+            ],
+            "3": [
+              {
+                "noteName": "C",
+                "styleNum": 2,
+                "midinum": "60",
+                "row": "2",
+                "col": "5",
+                "colorClass": "noteTransparent"
+              }
+            ],
+            "4": [
+              {
+                "noteName": "G",
+                "styleNum": 2,
+                "midinum": "55",
+                "row": "3",
+                "col": "5",
+                "colorClass": "noteTransparent"
+              }
+            ]
+          },
+          "chord": "",
+          "mode": "",
+          "tonalSourceSet": "",
+          "playedNotes": [
+            {
+              "noteName": "C",
+              "styleNum": 2,
+              "midinum": "60",
+              "row": "1",
+              "col": "0",
+              "colorClass": "noteTransparent"
+            }
+          ]
+```
+- `${notesRec}` correctly squeezes this to `A,B,C,E,F,Gb,G`
+
+## Coding Request
+
+We would like to corral the table output in `/vdv` a little.  It currently requires scrolling left and right to see the whole table.  We'd like to make it fit and stay in the page width.  The column that can be squeezed and allowed to change width the most is "Meaning".  Additionally, we'd like to see the "Current sample" column second, right after the "Patterns" column. So the new order is: "Patterns","Current sample","Meaning","In Instrument widgets".

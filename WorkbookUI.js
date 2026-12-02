@@ -260,17 +260,15 @@ export function renderWorkbookHtml(view, ui = {}) {
     if (!builtIn) {
         html += renderMountControls(view.meta);
     }
+    if (ui.message && ui.message.text) {
+        html += `<div class='workbookMessage ${ui.message.kind === 'error' ? 'workbookMessageError' : 'workbookMessageInfo'}'>${escapeHtml(ui.message.text)}</div>`;
+    }
     html += "<div class='workbookToolbar'>";
     html += `<input type='text' class='workbookNewFolderInput'${builtIn ? " id='workbookNewFolderName'" : ''} size='20' maxlength='${MAX_NAME_LENGTH}' placeholder='new-folder-name' aria-label='New folder name'> `;
     html += "<button type='button' data-wb-action='addFolder'>+ New Folder</button>";
     html += '</div>';
     html += renderSortBar(ui.sort);
-    html += '</div>';
-    // A message stays visible while the controls are closed, so an error is not hidden.
-    if (ui.message && ui.message.text) {
-        html += `<div class='workbookMessage ${ui.message.kind === 'error' ? 'workbookMessageError' : 'workbookMessageInfo'}'>${escapeHtml(ui.message.text)}</div>`;
-    }
-    html += '</div>';
+    html += '</div></div>';
 
     html += editingWorkbook
         ? renderInfoEditor('workbook', editingWorkbook.draft || info, '', editingWorkbook.error)

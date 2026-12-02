@@ -1167,26 +1167,47 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		$(".lblSectionCaption").html(expandApprovedTemplate(section.caption));
 	}
 
-	export function updateSectionsStatus(){
+	// Sprint 160 it6: the Song Widgets row is filled BEFORE the .lblSectionChartChord/.lblSectionMode updates so that
+	// those placeholder spans inside the Song Widgets are filled too.  Hidden entirely when empty.
+	export function refreshSongWidgets(){
 		if (getSong().isHeadless){
-            return;
-        }
-		refreshSectionCaption();
-
-		// Song Widgets row: filled BEFORE the .lblSectionChartChord/.lblSectionMode updates below so that
-		// those placeholder spans inside the Song Widgets are filled too.  Hidden entirely when empty.
+			return;
+		}
 		const songWidgetsTemplate = getSanitizedSongWidgets(getSong().songWidgets || '');
 		$("#lblSongWidgets").html(songWidgetsTemplate.trim().length > 0 ? expandApprovedTemplate(songWidgetsTemplate) : '');
 		getSong().getLayout().applySongWidgetsVisibility(); //also honors /vsws and /vhws
-		var pluginWidgets = expandApprovedTemplate("${fillPositionsStatus} &nbsp;&nbsp;&nbsp; ${arpeggioPositionsStatus} &nbsp;&nbsp;&nbsp; ${transposeIntervalsStatus} ${transposeProgressionFunctionDistances}");
-	    $(".lblLeadSheetWidgets").html(pluginWidgets);
+	}
 
+	export function refreshSectionChordMode(){
+		if (getSong().isHeadless){
+			return;
+		}
 		const chartOptions = getSong().chartOptions || {};
 		const currentSection = getSong().getCurrentSection();
 		const displayChartChord = SectionPrinter.getChartDisplayValue(currentSection.chartChord, 'chord', chartOptions, { section: currentSection });
 		const displayChartMode = SectionPrinter.getChartDisplayValue(currentSection.chartMode, 'mode', chartOptions, { section: currentSection });
 	    $(".lblSectionChartChord").html(displayChartChord);
 	    $(".lblSectionMode").html(displayChartMode);
+	}
+
+	/** The Section Caption and Song Widgets expand approved values such as ${notesPlayed}; call this when notes change. */
+	export function refreshSectionTexts(){
+		refreshSectionCaption();
+		refreshSongWidgets();
+		refreshSectionChordMode();
+	}
+
+	export function updateSectionsStatus(){
+		if (getSong().isHeadless){
+            return;
+        }
+		refreshSectionCaption();
+		refreshSongWidgets();
+		var pluginWidgets = expandApprovedTemplate("${fillPositionsStatus} &nbsp;&nbsp;&nbsp; ${arpeggioPositionsStatus} &nbsp;&nbsp;&nbsp; ${transposeIntervalsStatus} ${transposeProgressionFunctionDistances}");
+	    $(".lblLeadSheetWidgets").html(pluginWidgets);
+
+		const currentSection = getSong().getCurrentSection();
+		refreshSectionChordMode();
 		// Sprint 153: Instrument chart widgets show each Instrument's own Section; re-expand after a chart edit or Section change.
 		InstrumentChartBuilder.refreshAll();
 
@@ -3334,6 +3355,8 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		getChartInputController().ensurePanel('#divChartInputTab');
 		updateFullscreenLeadSheetLineHost();
 		updateFullscreenChartHost();
+		// Notes added or removed (colorNote calls this) change ${notesPlayed} etc. in the Section Caption and Song Widgets.
+		refreshSectionTexts();
 	}
 
 	export function printSections(showDetail) {
