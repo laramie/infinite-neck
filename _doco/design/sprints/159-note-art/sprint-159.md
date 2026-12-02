@@ -19,8 +19,12 @@ Purpose of this sprint is to:
 ## Sprint document locations
 
 - [Iteration 1 design document](159-it1-design.md) 
+- [Iteration 1 analysis 3](./159-it1-analysis-3.md) Copilot analysis which was used to inform the design.
+- [Iteration 1 Implementation report](./159-it1-round-4-implementation-report.md) Details what was actually built in Iteration 1.
+- [Iteration 2 design document](159-it2-design.md)
 
 ## Iterations
 
-  - "Iteration 1": Define the scope of the first deliverable, focusing on images as borders per note role. 
+  - "Iteration 1": Define the scope of the first deliverable, focusing on images as borders per note role.  Round 4 implemented borders as slice-9 and as an `::after` overlay.
+  - "Iteration 2": Discover whether we can apply the note role and palette picker via background image.
 
