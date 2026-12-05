@@ -35,4 +35,5 @@ Purpose of this sprint is to:
     - Simplify design.
     - Made parallel art image usage to art border.  Exclusive.  NamedNote and SingleNote share rules.  So they clobber each other, but you can't tell because they look identical.
   - "Iteration 4": Executed in chat.  Fixed alignment issues. Documented in [Iteration 4 chat log of fixes](./159-it4-chat-log.md)
+  - "Iteration 5": Attempt to split SingleNote and NamedNote out from other NoteTypes.
  
