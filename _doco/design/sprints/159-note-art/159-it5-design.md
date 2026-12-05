@@ -36,3 +36,46 @@ We believe it should be straightforward to have an unpicked SingleNote and Named
 As a reminder and side-note, our goal in a later sprint is to put all the picker buttons on this pallete Customize block into a pop-up picker that will also allow separate choice of font and font color.  But for now we are keeping the repeated row-wise picker buttons.  So these should target the chosen column.
 
 Please let us know if there are any blockers in this plan.  If so, give us the list of questions.  Please write a short feasibility report we can check for any issues before we approve coding.  Let it be in `159-it5-analysis.md`.
+
+# Questions answered
+
+After reviewing [Iteration 5 Analysis](159-it5-analysis.md) we are ready to answer questions and approve core coding.
+
+## The questions: 
+
+1. **Layering across sheets.** Today a later sheet replaces a role's whole cell. With lanes, should a later sheet that sets only Combined for `note3` (a) hide the lower sheet's Named/Single for `note3`, or (b) merge per column so the lower sheet's Named/Single still apply? Recommendation: (b), per column, because it matches "last ticked sheet wins" for each column. Cost: a user cannot make Named "unset" again except by clearing it in the sheet that defined it.
+
+- ANSWER: Accept the recommendation.
+
+2. **Lane-only cells.** May a sheet set only Named for a role (leaving Combined blank)? Recommendation: yes, with Combined falling through to the layer below.
+
+- ANSWER: Accept the recommendation.
+
+3. **Clear button.** Does clear on a row clear only the selected lane (recommended), or all three?
+
+- ANSWER: Accept the recommendation.
+
+4. **Radio "Default".** With "Default" selected, the Named/Single columns are hidden. If the open sheet already has lane values, should the editor switch to "Named" automatically (recommended, so the values are not hidden), or stay and let the user switch? Also, "Default" is already the name of the shipping Look, so a name such as "Combined only" may avoid confusion.
+
+- ANSWER: 1) yes, switch automatically so no values hidden. 2) Let the column be "CombinedOnly".
+
+5. **Hatch and border.** Should the hatch and border pickers also follow the lane (recommended, as it is the same mechanism and needed for art on Named only), or only color?
+
+- ANSWER: Accept the recommendation.
+
+6. **Inherited display.** In the Named and Single columns, should a blank cell show the fallback (Combined) value dimmed, or stay empty? Recommendation: dimmed, so the user sees what will paint.
+
+- ANSWER: Accept the recommendation.  However, add a checkbox at the end of the radio row in the style of `#cbFloatyControls` that has caption "Show Fallback" and that when checked (default unchecked) shows the dimmed value you recommend.
+
+7. **Load from section.** `loadEditorFromSection` samples namedNotes of the first visible instrument. Should it fill the Named column only, or Combined as now? Recommendation: keep Combined as now.
+
+- ANSWER: Accept the recommendation.
+
+8. **Scope.** Is lane resolution active in every Theme, or only in the Note Art Theme? Recommendation: every Theme, because it is a Stylesheet feature, not a Theme feature.
+
+- ANSWER: Accept the recommendation.
+
+9. **Tiny / Bend / Fingering / Multi highlight.** Confirm these stay Combined-only, with no extra columns.
+
+- ANSWER: Confirmed.
+
