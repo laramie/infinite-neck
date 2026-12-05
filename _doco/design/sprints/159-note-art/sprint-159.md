@@ -27,4 +27,6 @@ Purpose of this sprint is to:
 
   - "Iteration 1": Define the scope of the first deliverable, focusing on images as borders per note role.  Round 4 implemented borders as slice-9 and as an `::after` overlay.
   - "Iteration 2": Discover whether we can apply the note role and palette picker via background image.
-
+    - answer in [159-it2-analysis-1.md](159-it2-analysis-1.md)
+  - "Iteration 3": [Iteration 3 Design](159-it3-design.md)
+    - Simplify design.
