@@ -3592,6 +3592,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		//console.log("setNamedNoteOpacity_inner element_id:"+element_id+" value: "+newValue);
 		clearAll();
 		replay();
+		showHighlightsForBeat(getSong().getBeat());  // clearAll() removed the current beat's recorded notes; put them back.
 		updateSectionsStatus();
 	}
 
@@ -3619,6 +3620,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		getSong().singleNoteOpacity = newValue;
 		clearAll();
 		replay();
+		showHighlightsForBeat(getSong().getBeat());
 		updateSectionsStatus();
 	}
 
@@ -3641,6 +3643,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		getSong().tinyNoteOpacity = newValue;
 		clearAll();
 		replay();
+		showHighlightsForBeat(getSong().getBeat());
 		updateSectionsStatus();
 	}
 
@@ -5043,6 +5046,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			PalettePresentation.refreshPaletteHidingStatus();
 			clearAll();
 			replay();
+			showHighlightsForBeat(getSong().getBeat());  // clearAll() removed the current beat's recorded notes; put them back.
 		});
 
 		

@@ -51,9 +51,11 @@ describe('themeFunctions baseline contracts', () => {
 
         const art = themes.NoteArt;
         expect(art.caption).toBe('Note Art');
-        ['noteRadius', 'notePadding', 'cellSpacing'].forEach((key) => {
+        ['noteRadius', 'notePadding'].forEach((key) => {
             expect(art[key]).toBe('0');
         });
+        // cellSpacing needs the unit: a bare 0 makes the face diamonds render as unmoved squares
+        expect(art.cellSpacing).toBe('0pt');
         // namedNoteRadius feeds calc() for left/right offsets in infinite-neck.css, where a bare 0 is not a length
         expect(art.namedNoteRadius).toBe('0%');
         expect(art.singleNoteShrink).toBe('0%');
