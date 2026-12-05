@@ -6,7 +6,8 @@ import {
     createEditor, editorSelect, editorSetPart, editorClearRole, editorLoadEdits, visibleCell, countChanges,
     planSave, planCopy, planRename, describePlan, buildSheetEntry, planSaveLook, describeLookPlan,
     planStylesheetRows, folderSummaryCells, folderLabel, wrapRecipeHtml,
-    splitClass, joinClass, userKeys, isUserSheet
+    splitClass, joinClass, userKeys, isUserSheet,
+    laneKey, isLaneKey, hasLaneCells, effectiveLaneCell, layerStylesheets, editorHasLanes
 } from '../../templates/palette/stylesheetPlan.js';
 import {
     SYSTEM_LAYOUT, DEFAULT_LOOK_NAME, systemIds, shippingIds, layoutProblems, folderEntry
@@ -570,5 +571,80 @@ describe('Song open sequence has no carry-over', () => {
             ['default', user({ note1: cell('noteRed1') })]
         ]);
         expect(Object.keys(out)).toEqual([`${OPTIONAL[0]}-user`, 'default-user']);
+    });
+});
+
+// Sprint 159 Iteration 5: separate Named and Single styles ("lanes") on a role.
+describe('lanes (Named and Single styles)', () => {
+    const oem = { note1: { caption: 'Tau', colorClass: 'noteBlue1' }, note2: { caption: 'Two', colorClass: 'noteBlue2' } };
+    const sheet = (dict, checked = true) => ({ checked, computed: false, dict });
+
+    test('lane keys', () => {
+        expect(laneKey('note3', 'Named')).toBe('note3@Named');
+        expect(laneKey('note3', 'Single')).toBe('note3@Single');
+        expect(laneKey('note3', 'Combined')).toBe('note3');
+        expect(isLaneKey('note3@Single')).toBe(true);
+        expect(isLaneKey('note3')).toBe(false);
+        expect(hasLaneCells({ note3: { color: 'a' }, 'note3@Named': { color: '' } })).toBe(false);
+        expect(hasLaneCells({ 'note3@Named': { color: 'a' } })).toBe(true);
+    });
+    test('an empty part of a lane falls back to the Combined part', () => {
+        const eff = effectiveLaneCell({ color: '', hatch: '', border: 'noteBorderArtCelticBlack' }, { color: 'noteRed2', hatch: 'noteHatched2', border: '' });
+        expect(eff).toEqual({ color: 'noteRed2', hatch: 'noteHatched2', border: 'noteBorderArtCelticBlack' });
+    });
+    test('sanitize keeps lane fields, and a lane-only cell is allowed', () => {
+        const { dicts: out } = sanitizeColorDicts([
+            ['u', user({
+                note1: { colorClass: 'noteRed1', colorClassNamed: 'noteBorderArtCelticBlack', colorClassSingle: 'bad<class' },
+                note2: { colorClassSingle: 'noteGreen1' },
+                note3: { colorClassNamed: '' }
+            })]
+        ]);
+        expect(out.u.dict.note1).toEqual({ colorClass: 'noteRed1', colorClassNamed: 'noteBorderArtCelticBlack' });
+        expect(out.u.dict.note2).toEqual({ colorClassSingle: 'noteGreen1' });
+        expect(out.u.dict.note3).toBeUndefined();
+    });
+    test('editor: a lane cell is edited, cleared, saved and rebuilt like any other cell', () => {
+        const d = dicts({ u: user({ note1: cell('noteRed1') }) });
+        d.u.dict.note1.colorClassNamed = 'noteBorderArtCelticBlack';
+        const ed = editorSelect(createEditor(), d, 'u');
+        expect(visibleCell(ed, 'note1@Named')).toMatchObject({ border: 'noteBorderArtCelticBlack', status: 'saved' });
+        expect(visibleCell(ed, 'note1@Single').status).toBe('blank');
+        expect(editorHasLanes(ed)).toBe(true);
+        editorSetPart(ed, 'note1@Single', 'color', 'noteGreen1');
+        editorClearRole(ed, 'note1@Named');
+        const plan = planSave(ed, { rawName: 'u', colorDicts: d });
+        expect(plan).toMatchObject({ ok: true, action: 'update', changed: 1, removed: 1 });
+        const entry = buildSheetEntry(plan, TEMPLATES);
+        expect(entry.dict.note1).toEqual({ caption: 'Tau', tiny: 'T', colorClass: 'noteRed1', colorClassSingle: 'noteGreen1' });
+    });
+    test('a sheet may set only a lane; it keeps its Combined blank', () => {
+        const d = dicts();
+        const ed = editorSelect(createEditor(), d, '');
+        expect(editorHasLanes(ed)).toBe(false);
+        editorSetPart(ed, 'note2@Named', 'border', 'noteBorderArtCelticWhite');
+        const entry = buildSheetEntry(planSave(ed, { rawName: 'art', colorDicts: d }), TEMPLATES);
+        expect(entry.dict.note2).toEqual({ caption: 'Two', tiny: '2', colorClassNamed: 'noteBorderArtCelticWhite' });
+    });
+    test('layering resolves each lane against Combined and merges per column across sheets', () => {
+        const live = {};
+        const lower = sheet({ note1: { colorClass: 'noteRed1', colorClassNamed: 'noteBorderArtCelticBlack', colorClassSingle: 'noteGreen1' } });
+        const upper = sheet({ note1: { colorClass: 'noteRed2 noteHatched2', colorClassSingle: 'noteBorderA' } });
+        layerStylesheets(live, oem, [lower, upper]);
+        // Combined is the upper sheet's whole cell; Named still comes from the lower sheet, completed with the live Combined.
+        expect(live.note1.colorClass).toBe('noteRed2 noteHatched2');
+        expect(live.note1.colorClassNamed).toBe('noteRed2 noteHatched2 noteBorderArtCelticBlack');
+        expect(live.note1.colorClassSingle).toBe('noteRed2 noteHatched2 noteBorderA');
+        // A role with no lane value stays the same object as before: no lane fields.
+        expect(live.note2).toBe(oem.note2);
+    });
+    test('a lane-only cell uses the Combined value from below, and an unticked sheet is ignored', () => {
+        const live = {};
+        layerStylesheets(live, oem, [
+            sheet({ note2: { colorClassNamed: 'noteBorderArtCelticWhite' } }),
+            sheet({ note2: { colorClassNamed: 'ignored' } }, false)
+        ]);
+        expect(live.note2).toEqual({ caption: 'Two', colorClass: 'noteBlue2', colorClassNamed: 'noteBlue2 noteBorderArtCelticWhite' });
+        expect(oem.note2.colorClassNamed).toBeUndefined();
     });
 });

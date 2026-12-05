@@ -20,11 +20,11 @@ import {
 	toInt
 } from './utils.js';
 import {
-	allLooks, applyRecipe, buildRecipe, buildSheetEntry, chooseColorDictValue, countChanges, createEditor,
-	describeLookPlan, describePlan, describeUsage, editorClearRole, editorLoadEdits, editorSelect,
-	editorSetPart, findLookUsage, findSheetUsage, folderSummaryCells, freeName, isBuiltInName, isUserSheet, joinClass,
-	moveUserSheet, planCopy, planRename, planSave, planSaveLook, planStylesheetRows, repointReferences,
-	setSystemSheetChecked, splitClass, takenNames, userKeys, visibleCell, wrapRecipeHtml
+	LANES, allLooks, applyRecipe, buildRecipe, buildSheetEntry, chooseColorDictValue, countChanges, createEditor,
+	describeLookPlan, describePlan, describeUsage, editorClearRole, editorHasLanes, editorLoadEdits, editorSelect,
+	editorSetPart, effectiveLaneCell, findLookUsage, findSheetUsage, folderSummaryCells, freeName, isBuiltInName, isUserSheet,
+	joinClass, laneField, laneKey, layerStylesheets, moveUserSheet, planCopy, planRename, planSave, planSaveLook,
+	planStylesheetRows, repointReferences, setSystemSheetChecked, splitClass, takenNames, userKeys, visibleCell, wrapRecipeHtml
 } from './templates/palette/stylesheetPlan.js';
 
 var colorFunctionsProviders = {
@@ -257,10 +257,12 @@ function resolveLookupContext(lookupContext = {}) {
 		const cellCaption = caption ?? note?.tiny ?? note?.caption ?? '';
 		const colorClass = note?.colorClass || '';
 		const borderClass = colorClass == "noteTransparent" ? " colorDictTransparent" : "";
+		// Named/Single styles are not drawn in the table; list them in the tooltip.
+		const laneTitle = LANES.filter((lane) => note?.[laneField(lane)]).map((lane) => `\n${lane}: ${note[laneField(lane)]}`).join('');
 		return $('<td>')
 			.addClass('colorDictLinkTD')
 			.attr('noteRole', noteRole)
-			.attr('title', noteRole)
+			.attr('title', noteRole + laneTitle)
 			.text(decodeEntities(cellCaption))
 			.addClass(colorClass + borderClass);
 	}
@@ -487,20 +489,8 @@ function resolveLookupContext(lookupContext = {}) {
 	 *  The OEM seed is kept for the column order and for the frame keys (noteTransparent, noteAutomatic) that only Roles
 	 *  supplies; All-Clear is always ticked and covers every other role, so it overrides the seed. */
 	export function applyStylesheetsTo_gUserColorDict(){
-		const live = gUserColorDict.dict;
-		Object.keys(live).forEach((k) => { delete live[k]; });
-		Object.assign(live, gUserColorDictOEM.dict);
 		const song = getSong();
-		if (!song || !song.colorDicts) return;
-		for (const scheme of Object.values(song.colorDicts)) {
-			if (scheme.checked && !scheme.computed && scheme.dict){
-				for (const [noteKey, cell] of Object.entries(scheme.dict)) {
-					if (hasOwn(gUserColorDictOEM.dict, noteKey) && cell && cell.colorClass) {
-						live[noteKey] = cell;
-					}
-				}
-			}
-		}
+		layerStylesheets(gUserColorDict.dict, gUserColorDictOEM.dict, song && song.colorDicts ? Object.values(song.colorDicts) : []);
 	}
 
 	export function calculateActiveStylesheets(){
@@ -775,18 +765,86 @@ function resolveLookupContext(lookupContext = {}) {
 		return result.join(''); //Return just TRs not TABLE.
 	}
 
+	// Sprint 159 Iteration 5: which editor column the pickers and clear write to.  The radios are Default (CombinedOnly:
+	// only the Combined column is shown), Combined, Named and Single (all three columns are shown).  Session-only.
+	const DEST_LANES = ['Default', 'Combined', 'Named', 'Single'];
+	let destLane = 'Default';
+	let showFallback = false;
+
+	/** The editor lane the pickers write to: Named, Single, or Combined (also for CombinedOnly). */
+	function routedLane() {
+		return LANES.includes(destLane) ? destLane : 'Combined';
+	}
+
+	/** Radio change.  CombinedOnly would hide Named/Single cells the sheet already has, so it bounces to Named then. */
+	export function setEditorDestLane(value) {
+		const wanted = DEST_LANES.includes(value) ? value : 'Default';
+		destLane = wanted;
+		syncLaneView();
+		if (wanted === 'Default' && destLane !== 'Default') {
+			showStylesheetMessage('This stylesheet has Named or Single styles, so those columns stay visible.');
+		}
+		renderAllEditorCells();
+	}
+
+	export function setShowFallback(checked) {
+		showFallback = !!checked;
+		renderAllEditorCells();
+	}
+
+	/** Brings the radios and the table's column visibility in step with destLane (and bumps Default to Named when the
+	 *  open stylesheet has lane cells, so nothing is hidden). */
+	function syncLaneView() {
+		if (destLane === 'Default' && editorHasLanes(editor)) destLane = 'Named';
+		$('input[name="rbDestRole"]').each(function () { this.checked = (this.value === destLane); });
+		$('#cbShowFallback').prop('checked', showFallback);
+		const lane = routedLane();
+		$('#tblStylesheetEditor')
+			.toggleClass('ssLanesOff', destLane === 'Default')
+			.attr('data-dest', lane);
+		$('#tblStylesheetEditor th.ssLaneHead').each(function () {
+			$(this).toggleClass('ssDest', $(this).attr('data-lane') === lane);
+		});
+		$('#tblStylesheetEditor .clear-role-picker').attr('title', 'Remove this role\'s ' + lane + ' style from the stylesheet');
+	}
+
+	/** Class and text for one editor cell.  A Named/Single cell with parts left empty shows, when Show Fallback is on, the
+	 *  value that will actually paint (empty parts taken from the Combined cell, else from the live dictionary), dimmed. */
+	function paintEditorCell(td, cell, fallback) {
+		const shown = fallback || cell;
+		td.addClass('ssCell ssCell-' + (fallback ? 'fallback' : cell.status));
+		if (shown.color) td.addClass(shown.color);
+		if (shown.hatch) td.addClass(shown.hatch);
+		const label = cell.status === 'removed' ? '\u00D7' : (!joinClass(shown) ? '\u00A0' : joinClass(shown));
+		td.text(label).attr('title', fallback ? 'fallback: ' + (joinClass(shown) || 'none') : cell.status);
+	}
+
 	function renderEditorCell(role) {
+		const noteKey = 'note' + role;
+		const combined = visibleCell(editor, noteKey);
 		const td = $('#colorDestRole' + role);
-		if (!td.length) return;
-		const cell = visibleCell(editor, 'note' + role);
-		td.removeClass().addClass('ssCell ssCell-' + cell.status);
-		if (cell.color) td.addClass(cell.color);
-		if (cell.hatch) td.addClass(cell.hatch);
-		const label = cell.status === 'removed' ? '\u00D7' : (cell.status === 'blank' ? '\u00A0' : joinClass(cell));
-		td.text(label).attr('title', cell.status);
+		if (td.length) {
+			td.removeClass();
+			paintEditorCell(td, combined, null);
+		}
+		LANES.forEach((lane) => {
+			const laneTd = $('#laneDest' + lane + '-' + role);
+			if (!laneTd.length) return;
+			const cell = visibleCell(editor, laneKey(noteKey, lane));
+			laneTd.removeClass().addClass('ssLaneCol ssCol-' + lane);
+			let fallback = null;
+			if (showFallback && cell.status !== 'removed') {
+				const live = splitClass(gUserColorDict.dict[noteKey]?.colorClass);
+				const base = combined.status === 'blank' || combined.status === 'removed' ? live : combined;
+				const effective = effectiveLaneCell(cell, base);
+				if (joinClass(effective) !== joinClass(cell)) fallback = effective;
+			}
+			paintEditorCell(laneTd, cell, fallback);
+		});
 	}
 
 	function renderAllEditorCells() {
+		syncLaneView();
 		$('#UserColorsEditorDest td[id^="colorDestRole"]').each(function () {
 			renderEditorCell(this.id.substring('colorDestRole'.length));
 		});
@@ -794,6 +852,14 @@ function resolveLookupContext(lookupContext = {}) {
 
 	export function buildUserColorsEditor() {
 		var table = $('<table class="ssEditorTable">').attr('id', 'tblStylesheetEditor');
+		const head = $('<tr class="ssEditorHeader">').attr('id', 'ssEditHeader');
+		['Role', 'Class', 'Result'].forEach((caption) => head.append($('<th>').text(caption)));
+		head.append($('<th class="ssLaneHead" data-lane="Combined">').text('Combined')
+			.attr('title', 'Also governs Tiny, Bend and Fingering notes, and NamedNote/SingleNote where they have no style of their own'));
+		head.append($('<th class="ssLaneHead ssLaneCol" data-lane="Named">').text('Named').attr('title', 'NamedNote; an empty part falls back to Combined'));
+		head.append($('<th class="ssLaneHead ssLaneCol" data-lane="Single">').text('Single').attr('title', 'SingleNote; an empty part falls back to Combined'));
+		head.append($('<th colspan="4">'));
+		table.append(head);
 		roleKeys().forEach((key) => {
 			const obj = gUserColorDict.dict[key];
 			const role = key.substring("note".length);  // from noteChord" to "Chord"
@@ -806,6 +872,9 @@ function resolveLookupContext(lookupContext = {}) {
 			row.append($('<td>').addClass(captionClass).text(captionClass));
 			row.append($('<td>').addClass(lookedup).text(lookedup));
 			row.append($('<td>').attr('id', 'colorDestRole' + slug).text('\u00A0'));
+			LANES.forEach((lane) => {
+				row.append($('<td>').attr('id', 'laneDest' + lane + '-' + slug).addClass('ssLaneCol ssCol-' + lane).text('\u00A0'));
+			});
 			row.append($('<td>').append($('<span class="pickerButton choose-color-picker">').attr({ id: 'ssPickColor-' + slug, 'data-target': target }).text('color')));
 			row.append($('<td>').append($('<span class="pickerButton choose-hatch-picker">').attr({ id: 'ssPickHatch-' + slug, 'data-target': target }).text('hatch')));
 			row.append($('<td>').append($('<span class="pickerButton choose-border-picker">').attr({ id: 'ssPickBorder-' + slug, 'data-target': target, title: 'Frame image for SingleNote and NamedNote (shown in the Note Art theme)' }).text('border')));
@@ -820,7 +889,7 @@ function resolveLookupContext(lookupContext = {}) {
 	}
 
 	export function clearRolePicker(role) {
-		editorClearRole(editor, 'note' + role);
+		editorClearRole(editor, laneKey('note' + role, routedLane()));
 		renderEditorCell(role);
 		refreshStylesheetHint();
 	}
@@ -911,7 +980,7 @@ function resolveLookupContext(lookupContext = {}) {
 		 var picker = $(options.pickerSelector);
 		 var destId = String(picker.attr(options.dest) || '').replace(/^#colorDestRole/, '');
 		 if (destId) {
-			 editorSetPart(editor, 'note' + destId, options.part, colorClass);
+			 editorSetPart(editor, laneKey('note' + destId, routedLane()), options.part, colorClass);
 			 renderEditorCell(destId);
 			 refreshStylesheetHint();
 		 }
@@ -952,10 +1021,22 @@ function resolveLookupContext(lookupContext = {}) {
 				// console.log("automatic userColor["+note.colorClass+"]not found.");
 			}
 		}
-		return {"colorClass":lookupUserColorClassByClass(note.colorClass, context), "functionNum":null};
+		return {"colorClass":lookupUserColorClassByClass(note.colorClass, context, note.styleNum), "functionNum":null};
 	}
 
-	export function lookupUserColorClassByClass(theColorClass, lookupContext){
+	/** Sprint 159 Iteration 5: NamedNote and SingleNote may have their own class (colorClassNamed / colorClassSingle,
+	 *  already resolved against Combined by layerStylesheets); every other style, and a role with no lane value, uses
+	 *  the Combined colorClass. */
+	export function laneClassOf(entry, styleNum){
+		if (!entry) return undefined;
+		const style = Number(styleNum);
+		if (style === Note.STYLENUM_NAMED) return entry[laneField('Named')] || entry.colorClass;
+		if (style === Note.STYLENUM_SINGLE) return entry[laneField('Single')] || entry.colorClass;
+		return entry.colorClass;
+	}
+
+	/** `styleNum` is optional: omit it for the Combined class (role buttons, captions). */
+	export function lookupUserColorClassByClass(theColorClass, lookupContext, styleNum){
 		const context = resolveLookupContext(lookupContext);
 		var userColor = context.colorDict[theColorClass];
 		if (!userColor){
@@ -963,7 +1044,7 @@ function resolveLookupContext(lookupContext = {}) {
 			return theColorClass;
 		}
 		//console.log("userColor["+theColorClass+"] -->"+userColor.colorClass);
-		return userColor.colorClass;
+		return laneClassOf(userColor, styleNum);
 	}
 
 	/** Returns a single space-separated string of every colorClass value currently registered
@@ -977,7 +1058,7 @@ function resolveLookupContext(lookupContext = {}) {
 	export function getAllRegisteredColorClasses(lookupContext = {}){
 		const colorDict = (lookupContext && lookupContext.colorDict) || gUserColorDict.dict;
 		return Object.values(colorDict || {})
-			.map((entry) => entry && entry.colorClass)
+			.flatMap((entry) => entry ? [entry.colorClass, ...LANES.map((lane) => entry[laneField(lane)])] : [])
 			.filter(Boolean)
 			.join(' ');
 	}
@@ -1067,11 +1148,11 @@ function resolveLookupContext(lookupContext = {}) {
 		if (userColor){
 			// Keep function-key lookup section-relative. noteRoot is intentionally
 			// limited to the explicit noteRoot note in the table that owns it.
-			result.colorClass = userColor.colorClass;
+			result.colorClass = laneClassOf(userColor, note.styleNum);
 			if (note.colorClass === 'noteRoot' && context.noteRootTablename && context.tablename && context.noteRootTablename === context.tablename) {
 				const noteRootColor = context.colorDict.noteRoot;
 				if (noteRootColor?.colorClass) {
-					result.colorClass = noteRootColor.colorClass;
+					result.colorClass = laneClassOf(noteRootColor, note.styleNum);
 				}
 			}
 			result.functionNum = relNoteNum;

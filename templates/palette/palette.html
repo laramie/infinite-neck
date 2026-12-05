@@ -429,6 +429,16 @@
                         <div id="divStylesheetHint" class="ssHint"></div>
                         <div id="divStylesheetNote" class="ssHint ssNote"></div>
 
+                        <div id="divDestRoleBox" class="ssRow">
+                            <span id="spanDestRoleCaption">Separate Styles for Note Types</span>
+                            <label for="rbDestRoleDefault" title="Only the Combined column is shown: one style per role for every note type"><input type="radio" id="rbDestRoleDefault" name="rbDestRole" value="Default" checked>CombinedOnly</label>
+                            <label for="rbDestRoleCombined" title="Show Combined, Named and Single; the pickers write to Combined (also Tiny, Bend, Fingering)"><input type="radio" id="rbDestRoleCombined" name="rbDestRole" value="Combined">Combined</label>
+                            <label for="rbDestRoleNamed" title="Show Combined, Named and Single; the pickers write to Named (NamedNote)"><input type="radio" id="rbDestRoleNamed" name="rbDestRole" value="Named">Named</label>
+                            <label for="rbDestRoleSingle" title="Show Combined, Named and Single; the pickers write to Single (SingleNote)"><input type="radio" id="rbDestRoleSingle" name="rbDestRole" value="Single">Single</label>
+                            <label for="cbShowFallback" class="MainMenuTabBtn BtnPunchedOut BtnPunchedOutLighter" title="Show, dimmed, the value an empty Named or Single cell will use">
+                                <input id="cbShowFallback" type="checkbox" tabindex="-1" name="cbnShowFallback" value="1">Show Fallback</label>
+                        </div>
+
                         <div id="UserColorsEditorDest"></div>
 
                         <table id="colorPicker" style="display: none; background-color: black;">

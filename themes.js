@@ -359,7 +359,7 @@ export const gThemes = {
         "noteRadius": "0",
         "namedNoteRadius": "0%",   // needs the unit: infinite-neck.css uses it in calc() for left/right offsets, where a bare 0 is invalid
         "notePadding": "0",
-        "cellSpacing": "0",
+        "cellSpacing": "0pt",
         "singleNoteShrink": "0%",
         "singleNoteShadowColor": "transparent",
         "noteBorderScale": "1",

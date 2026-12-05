@@ -36,7 +36,9 @@ describe('templates/palette/ layout', () => {
     test('palette.html still carries the template and the Stylesheet controls the builder binds', () => {
         const html = read('templates/palette/palette.html');
         ["id='palette-template'", 'id="palette"', 'id="btnRecordUserColors"', 'id="btnRecordUserColorsFromSection"',
-            'id="txtColorSchemeName"', 'id="divColorDictsDest"', 'id="UserColorsEditorDest"'].forEach((frag) => {
+            'id="txtColorSchemeName"', 'id="divColorDictsDest"', 'id="UserColorsEditorDest"',
+            'id="rbDestRoleDefault"', 'id="rbDestRoleCombined"', 'id="rbDestRoleNamed"', 'id="rbDestRoleSingle"',
+            'id="cbShowFallback"'].forEach((frag) => {
             expect(html).toContain(frag);
         });
     });

@@ -112,20 +112,93 @@ function sameCell(a, b) {
     return joinClass(a) === joinClass(b);
 }
 
+// Sprint 159 Iteration 5: a role can carry separate styles for NamedNote and SingleNote.  A stored cell keeps the
+// Combined value in colorClass (also used for Tiny, Bend, Fingering) and the optional lane values in colorClassNamed and
+// colorClassSingle.  The editor treats a lane as one more cell, keyed "note3@Named" / "note3@Single".
+export const LANES = ['Named', 'Single'];
+
+export function laneField(lane) {
+    return 'colorClass' + lane;
+}
+
+/** The editor key of a role's cell in a lane; the Combined lane (or no lane) is the role key itself. */
+export function laneKey(noteKey, lane) {
+    return LANES.includes(lane) ? `${noteKey}@${lane}` : noteKey;
+}
+
+export function isLaneKey(key) {
+    return LANES.some((lane) => String(key).endsWith('@' + lane));
+}
+
+/** True when any non-empty cell in `cells` ({key: {color, hatch, border}}) is a lane cell. */
+export function hasLaneCells(cells) {
+    return Object.entries(cells || {}).some(([k, c]) => isLaneKey(k) && !!joinClass(c));
+}
+
+/** A lane's effective parts: each part (color, hatch, border) the lane leaves empty falls back to the Combined part, so
+ *  picking only a border for SingleNote keeps the Combined color. */
+export function effectiveLaneCell(laneCell, combinedCell) {
+    return {
+        color: laneCell?.color || combinedCell?.color || '',
+        hatch: laneCell?.hatch || combinedCell?.hatch || '',
+        border: laneCell?.border || combinedCell?.border || ''
+    };
+}
+
 function cellsOf(entry) {
     const out = {};
     for (const [k, v] of Object.entries((entry && entry.dict) || {})) {
-        if (v && v.colorClass && !v.readonly) out[k] = splitClass(v.colorClass);
+        if (!v || v.readonly) continue;
+        if (v.colorClass) out[k] = splitClass(v.colorClass);
+        LANES.forEach((lane) => {
+            if (v[laneField(lane)]) out[laneKey(k, lane)] = splitClass(v[laneField(lane)]);
+        });
     }
     return out;
+}
+
+/** Builds the live role dictionary: `oemDict` first, then every ticked, non-computed sheet in order (the last wins).
+ *  Combined (colorClass) replaces the whole cell, as before.  Each lane is layered on its own, so a later sheet that sets
+ *  only Combined leaves an earlier sheet's Named and Single in place.  The live cell then holds, in colorClassNamed and
+ *  colorClassSingle, the lane's effective class string (parts it left empty taken from the live Combined value). */
+export function layerStylesheets(live, oemDict, sheets) {
+    Object.keys(live).forEach((k) => { delete live[k]; });
+    Object.assign(live, oemDict);
+    const lanes = {};
+    for (const scheme of sheets || []) {
+        if (!scheme || !scheme.checked || scheme.computed || !scheme.dict) continue;
+        for (const [noteKey, cell] of Object.entries(scheme.dict)) {
+            if (!hasOwn(oemDict, noteKey) || !cell) continue;
+            if (cell.colorClass) live[noteKey] = cell;
+            LANES.forEach((lane) => {
+                const value = cell[laneField(lane)];
+                if (typeof value === 'string' && value) (lanes[noteKey] = lanes[noteKey] || {})[lane] = value;
+            });
+        }
+    }
+    for (const [noteKey, byLane] of Object.entries(lanes)) {
+        const out = { ...live[noteKey] };
+        const combined = splitClass(out.colorClass);
+        LANES.forEach((lane) => {
+            if (byLane[lane]) out[laneField(lane)] = joinClass(effectiveLaneCell(splitClass(byLane[lane]), combined));
+            else delete out[laneField(lane)];
+        });
+        live[noteKey] = out;
+    }
+    return live;
 }
 
 //=============================== sanitize on open =============================
 
 function sanitizeCell(cell) {
     if (!cell || typeof cell !== 'object') return null;
-    if (typeof cell.colorClass !== 'string' || !cell.colorClass.trim() || !SAFE_CLASS.test(cell.colorClass)) return null;
-    const out = { colorClass: cell.colorClass.trim().replace(/\s+/g, ' ') };
+    const safeClass = (v) => typeof v === 'string' && !!v.trim() && SAFE_CLASS.test(v);
+    const tidy = (v) => v.trim().replace(/\s+/g, ' ');
+    const out = {};
+    // Combined is optional when the cell carries a lane value (a sheet may set only Named, say).
+    if (safeClass(cell.colorClass)) out.colorClass = tidy(cell.colorClass);
+    LANES.forEach((lane) => { if (safeClass(cell[laneField(lane)])) out[laneField(lane)] = tidy(cell[laneField(lane)]); });
+    if (!Object.keys(out).length) return null;
     ['caption', 'tiny'].forEach((f) => { if (typeof cell[f] === 'string') out[f] = cell[f]; });
     if (typeof cell.captionClass === 'string' && SAFE_CLASS.test(cell.captionClass)) out.captionClass = cell.captionClass;
     if (cell.readonly === true) out.readonly = true;
@@ -485,6 +558,11 @@ export function countChanges(editor) {
     return { changed, removed };
 }
 
+/** True when the sheet being edited (saved cells plus pending edits) holds any Named or Single cell. */
+export function editorHasLanes(editor) {
+    return hasLaneCells(visibleCells(editor, { withOriginal: true }));
+}
+
 function visibleCells(editor, { withOriginal }) {
     const out = {};
     if (withOriginal) Object.entries(editor.original).forEach(([k, c]) => { if (joinClass(c)) out[k] = { ...c }; });
@@ -609,11 +687,13 @@ export function buildSheetEntry(plan, roleTemplates, checked = true) {
     const dict = {};
     Object.keys(roleTemplates).forEach((noteKey) => {
         const cell = plan.cells[noteKey];
-        if (!cell) return;
+        const laneCells = LANES.filter((lane) => plan.cells[laneKey(noteKey, lane)]);
+        if (!cell && !laneCells.length) return;
         const t = roleTemplates[noteKey] || {};
         const out = {};
         ['caption', 'tiny', 'captionClass'].forEach((f) => { if (typeof t[f] === 'string') out[f] = t[f]; });
-        out.colorClass = joinClass(cell);
+        if (cell) out.colorClass = joinClass(cell);
+        laneCells.forEach((lane) => { out[laneField(lane)] = joinClass(plan.cells[laneKey(noteKey, lane)]); });
         dict[noteKey] = out;
     });
     return { readOnly: false, computed: false, checked, dict };

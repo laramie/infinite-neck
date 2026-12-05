@@ -403,6 +403,36 @@ label.chooseHighlight#idMidiPitchesSingleLbl {
     margin-left: 2em;
     margin-bottom: 2em;
 }
+/* Iteration 5: destination of the pickers (Combined / Named / Single) and the columns it shows. */
+#palette #divDestRoleBox {
+    display: inline-block;
+    border: 1px solid green;
+    padding: 0.3em 0.8em;
+    margin: 0.3em 0 0.3em 1em;
+    text-align: left;
+}
+#palette #spanDestRoleCaption {
+    font-weight: bold;
+    margin-right: 0.8em;
+}
+#palette #divDestRoleBox label {
+    margin-right: 0.6em;
+    border: none;
+}
+#palette #divDestRoleBox label.MainMenuTabBtn {
+    margin-left: 0.4em;
+}
+#palette .ssEditorTable th {
+    font-weight: bold;
+    padding: 0 0.4em;
+    border-bottom: 2px solid transparent;
+}
+#palette .ssEditorTable th.ssDest {
+    border-bottom-color: gold;
+}
+#palette .ssEditorTable.ssLanesOff .ssLaneCol {
+    display: none;
+}
 #palette #divHintAndMessageContainer,
 #palette #divStylesheetHint,
 #palette #divStylesheetNote,
@@ -523,6 +553,12 @@ label.chooseHighlight#idMidiPitchesSingleLbl {
 }
 #palette .ssCell-blank {
     outline: 1px solid #444;
+    outline-offset: -1px;
+}
+/* Iteration 5: a Named/Single value shown only because Show Fallback is on. */
+#palette .ssCell-fallback {
+    opacity: 0.45;
+    outline: 1px dotted gray;
     outline-offset: -1px;
 }
 

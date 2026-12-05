@@ -225,6 +225,20 @@ export class PaletteBuilder {
             PaletteUtils.checkAndTriggerNoteRole($(this).attr('noteRole'));
         });
 
+        // Iteration 5: which editor column the pickers write to, and whether blank Named/Single cells show the fallback.
+        $(document)
+            .off(`change${eventNamespace}`, 'input[name="rbDestRole"]')
+            .on(`change${eventNamespace}`, 'input[name="rbDestRole"]', function() {
+            ColorFunctions.setEditorDestLane($(this).val());
+            this.blur();
+        });
+        $(document)
+            .off(`change${eventNamespace}`, '#cbShowFallback')
+            .on(`change${eventNamespace}`, '#cbShowFallback', function() {
+            ColorFunctions.setShowFallback(this.checked);
+            this.blur();
+        });
+
 
     }
 
