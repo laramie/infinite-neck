@@ -346,6 +346,10 @@ label.chooseHighlight#idMidiPitchesSingleLbl {
     font-size: 0.7em;
     cursor: pointer;
 }
+/* Iteration 3: whole-image art rows get a backdrop so the white image is visible. */
+.borderPickerCell[class*="noteBorderArt"] {
+    background-color: #888;
+}
 .pickerButton {
     box-shadow: 2pt 2pt 2pt 0.01pt gray;
     padding: 2pt;

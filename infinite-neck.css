@@ -1954,13 +1954,55 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
    corners are kept). Only the "Note Art" theme turns it on. TinyNote, Bend, Fingering and the highlight
    cells never match these selectors.
    To add an image: one `.noteBorder<Name>` rule below plus one row in #borderPicker (palette.html).
+
+   Sprint 159 Iteration 3: a `noteBorderArt*` class is whole-image art, a replacement for the border (a Stylesheet
+   cell has one border slot). It sets only --nb-art (the image). The image is drawn once, stretched uniformly to the
+   SingleNote/NamedNote box (no slicing), behind the note name (z-index: -1 inside the note's stacking context, so
+   above the cell's own color and hatch). Same gate: shown only where --note-border-scale is above 0 (Note Art).
    ====================================================================================== */
 .noteBorderSketchy { --nb-src: url('img/sketchy-border.png');          --nb-slice: 6;   --nb-width: 6; }
 .noteBorderP173G   { --nb-src: url('img/p-173-note-border-g.png');     --nb-slice: 113; --nb-width: 30; }  /* two-color, ornate corners */
 .noteBorderP173V   { --nb-src: url('img/p-173-note-border-v.png');     --nb-slice: 113; --nb-width: 30; }  /* one-color, same art as G */
 
-.singleNote[class*="noteBorder"],
-.namedNote[class*="noteBorder"] {
+/* Whole-image art (Iteration 3): one stretched image, no slicing.
+   --nb-pad-top/right/bottom/left (percent of the note box) inset the text that lives in the cell (the note letter,
+   the left and right subscripts and the MIDI number) so it clears the art's heavy border. Tune them per image.
+   They apply to both SingleNote and NamedNote; to give one lane its own values, add a compound rule, e.g.
+       .namedNote.noteBorderArtCelticBlack { --nb-pad-top: 12%; }
+   Unset sides mean 0%. */
+.noteBorderArtCelticBlack { --nb-art: url('img/celtic-background-black.png');
+                            --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
+.noteBorderArtCelticWhite { --nb-art: url('img/celtic-background-white.png');
+                            --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
+
+/* The same gate as the art itself: --nb-on is 1 where the Theme enables note borders and 0 elsewhere, so in other
+   Themes (where the art is not drawn) the text is not inset either. */
+.singleNote[class*="noteBorderArt"],
+.namedNote[class*="noteBorderArt"] {
+    --nb-on: min(1, calc(var(--note-border-scale, 0) * 1000));
+    --nb-pt: calc(var(--nb-pad-top, 0%) * var(--nb-on));
+    --nb-pr: calc(var(--nb-pad-right, 0%) * var(--nb-on));
+    --nb-pb: calc(var(--nb-pad-bottom, 0%) * var(--nb-on));
+    --nb-pl: calc(var(--nb-pad-left, 0%) * var(--nb-on));
+}
+/* .CenterCell holds the note letter and both subscripts. Made the positioned inset box, it carries them all: the
+   subscripts (position: absolute) and the letter then place themselves exactly as before, inside the inset. */
+.singleNote[class*="noteBorderArt"] > .CenterCell,
+.namedNote[class*="noteBorderArt"] > .CenterCell {
+    position: absolute;
+    inset: var(--nb-pt) var(--nb-pr) var(--nb-pb) var(--nb-pl);
+    width: auto;
+    height: auto;
+}
+/* The MIDI number is a sibling of .CenterCell, hard top right today. */
+.singleNote[class*="noteBorderArt"] > .midinumDisplay,
+.namedNote[class*="noteBorderArt"] > .midinumDisplayNamedNote {
+    top: var(--nb-pt);
+    right: var(--nb-pr);
+}
+
+.singleNote[class*="noteBorder"]:not([class*="noteBorderArt"]),
+.namedNote[class*="noteBorder"]:not([class*="noteBorderArt"]) {
     --nb-px: calc(var(--nb-width, var(--nb-slice, 0)) * 1px * var(--note-border-scale, 0));
 }
 /* A frame needs square corners (the theme's rounding would show through the line art), so the rounding is
@@ -1972,8 +2014,8 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
 .namedNote[class*="noteBorder"] {
     border-radius: calc(var(--named-note-radius, 16%) * (1 - min(1, var(--note-border-scale, 0))));
 }
-.singleNote[class*="noteBorder"]::after,
-.namedNote[class*="noteBorder"]::after {
+.singleNote[class*="noteBorder"]:not([class*="noteBorderArt"])::after,
+.namedNote[class*="noteBorder"]:not([class*="noteBorderArt"])::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -1984,10 +2026,21 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
     border-width: var(--nb-px);
     border-image: var(--nb-src) var(--nb-slice) / var(--nb-px) stretch;
 }
+.singleNote[class*="noteBorderArt"]::after,
+.namedNote[class*="noteBorderArt"]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;                  /* above the cell's own color and hatch, below the note name */
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--nb-art) no-repeat center / 100% 100%;
+    opacity: var(--nb-on);        /* 0 unless the Theme enables note borders (see --nb-on above) */
+}
 
 /* The thumbnails in the border picker popup (the popup cells carry the same noteBorder* classes). */
 .borderPickerCell {
-    background-image: var(--nb-src, none);
+    background-image: var(--nb-src, var(--nb-art, none));
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -2204,7 +2257,6 @@ td.nut div.NoteActive .CenterCell {
 .notePinkKey {
     /* was-for-note-mode: background-color:pink !important;*/
     background-color:rgb(246, 177, 189) !important;
-    FOOcolor: black;
     box-shadow: 0 0 2pt 1pt cornflowerblue;
 }
 

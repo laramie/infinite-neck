@@ -344,6 +344,21 @@ describe('editor state', () => {
         // round trip, whatever the token order was stored in
         expect(joinClass(splitClass('noteBorderSketchy noteBlue3 noteHatched2'))).toBe('noteBlue3 noteHatched2 noteBorderSketchy');
     });
+    test('Sprint 159 it3: noteBorderArt* is the border slot, and art and a sliced border replace each other', () => {
+        expect(splitClass('noteBorderArtCelticBlack noteHatched2 noteBlue3'))
+            .toEqual({ color: 'noteBlue3', hatch: 'noteHatched2', border: 'noteBorderArtCelticBlack' });
+        expect(joinClass(splitClass('noteBorderArtCelticWhite noteBlue3'))).toBe('noteBlue3 noteBorderArtCelticWhite');
+        const d = dicts({ u: user({ note1: cell('noteBlue3 noteHatched2') }) });
+        const ed = editorSelect(createEditor(), d, 'u');
+        editorSetPart(ed, 'note1', 'border', 'noteBorderArtCelticBlack');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteBlue3', hatch: 'noteHatched2', border: 'noteBorderArtCelticBlack', status: 'edited' });
+        editorSetPart(ed, 'note1', 'border', 'noteBorderSketchy');
+        expect(visibleCell(ed, 'note1').border).toBe('noteBorderSketchy');
+        editorSetPart(ed, 'note1', 'border', 'noteBorderArtCelticWhite');
+        expect(visibleCell(ed, 'note1').border).toBe('noteBorderArtCelticWhite');
+        editorSetPart(ed, 'note1', 'border', '');
+        expect(visibleCell(ed, 'note1')).toMatchObject({ color: 'noteBlue3', hatch: 'noteHatched2', border: '', status: 'saved' });
+    });
     test('Sprint 159: border edits keep color and hatch, and none clears only the border', () => {
         const d = dicts({ u: user({ note1: cell('noteBlue3 noteHatched2') }) });
         const ed = editorSelect(createEditor(), d, 'u');

@@ -51,9 +51,11 @@ describe('themeFunctions baseline contracts', () => {
 
         const art = themes.NoteArt;
         expect(art.caption).toBe('Note Art');
-        ['noteRadius', 'namedNoteRadius', 'notePadding', 'cellSpacing'].forEach((key) => {
+        ['noteRadius', 'notePadding', 'cellSpacing'].forEach((key) => {
             expect(art[key]).toBe('0');
         });
+        // namedNoteRadius feeds calc() for left/right offsets in infinite-neck.css, where a bare 0 is not a length
+        expect(art.namedNoteRadius).toBe('0%');
         expect(art.singleNoteShrink).toBe('0%');
         expect(art.singleNoteShadowColor).toBe('transparent');
         // not an edit of Wite-Out: that theme must keep its spacing for the Songs that use it

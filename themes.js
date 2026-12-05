@@ -357,7 +357,7 @@ export const gThemes = {
         "id": "NoteArt",
         "caption":"Note Art",
         "noteRadius": "0",
-        "namedNoteRadius": "0",
+        "namedNoteRadius": "0%",   // needs the unit: infinite-neck.css uses it in calc() for left/right offsets, where a bare 0 is invalid
         "notePadding": "0",
         "cellSpacing": "0",
         "singleNoteShrink": "0%",

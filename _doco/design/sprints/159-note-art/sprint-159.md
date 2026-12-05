@@ -22,6 +22,9 @@ Purpose of this sprint is to:
 - [Iteration 1 analysis 3](./159-it1-analysis-3.md) Copilot analysis which was used to inform the design.
 - [Iteration 1 Implementation report](./159-it1-round-4-implementation-report.md) Details what was actually built in Iteration 1.
 - [Iteration 2 design document](159-it2-design.md)
+- [Iteration 3 design document](./159-it3-design.md)
+- [Iteration 3 analysis](./159-it3-analysis.md)
+- [Iteration 4 chat log of fixes](./159-it4-chat-log.md)
 
 ## Iterations
 
@@ -30,3 +33,6 @@ Purpose of this sprint is to:
     - answer in [159-it2-analysis-1.md](159-it2-analysis-1.md)
   - "Iteration 3": [Iteration 3 Design](159-it3-design.md)
     - Simplify design.
+    - Made parallel art image usage to art border.  Exclusive.  NamedNote and SingleNote share rules.  So they clobber each other, but you can't tell because they look identical.
+  - "Iteration 4": Executed in chat.  Fixed alignment issues. Documented in [Iteration 4 chat log of fixes](./159-it4-chat-log.md)
+ 
