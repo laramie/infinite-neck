@@ -1969,10 +1969,18 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
    the left and right subscripts and the MIDI number) so it clears the art's heavy border. Tune them per image.
    They apply to both SingleNote and NamedNote; to give one lane its own values, add a compound rule, e.g.
        .namedNote.noteBorderArtCelticBlack { --nb-pad-top: 12%; }
+   --nb-art-opacity (0 to 1, default 1) dims only the art layer, not the note name, e.g.
+       .namedNote.noteBorderArtHalftoneSpiral { --nb-art-opacity: 0.3; }
    Unset sides mean 0%. */
 .noteBorderArtCelticBlack { --nb-art: url('img/celtic-background-black.png');
                             --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
 .noteBorderArtCelticWhite { --nb-art: url('img/celtic-background-white.png');
+                            --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
+.noteBorderArtHalftoneSpiral20 { --nb-art: url('img/halftone-spiral.png'); 
+                            --nb-art-opacity: 0.2;
+                            --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
+.noteBorderArtHalftoneSpiral90 { --nb-art: url('img/halftone-spiral.png'); 
+                            --nb-art-opacity: 0.9;
                             --nb-pad-top: 9%; --nb-pad-right: 9%; --nb-pad-bottom: 9%; --nb-pad-left: 9%; }
 
 /* The same gate as the art itself: --nb-on is 1 where the Theme enables note borders and 0 elsewhere, so in other
@@ -2035,7 +2043,7 @@ body.HideNutNames td.nutR .namedNote:not(.NamedNoteActive):not([data-transient-n
     pointer-events: none;
     border-radius: inherit;
     background: var(--nb-art) no-repeat center / 100% 100%;
-    opacity: var(--nb-on);        /* 0 unless the Theme enables note borders (see --nb-on above) */
+    opacity: calc(var(--nb-on) * var(--nb-art-opacity, 1));  /* --nb-on: 0 unless the Theme enables note borders (see above); --nb-art-opacity: optional, per art image, 0 to 1 */
 }
 
 /* The thumbnails in the border picker popup (the popup cells carry the same noteBorder* classes). */
