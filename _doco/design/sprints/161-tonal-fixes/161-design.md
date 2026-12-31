@@ -77,5 +77,6 @@ We will answer questions before this Iteration is coded.
 We will plan to have: 
   - options on Chart > Options, e.g. in `#sectionPrinterChartOptions` after addTransposedRootToChord *rather than* as proposed inside the `/fpo` somewhere.  This way, it will not invoke the plugin at all, but makes sense for the Chart.  It will affect the Tonal widgets, but is an obvious UI place for it, and can be stored in the song adjacent to where these other Chart options are stored.
   - We definitely want the feature pointed to (Q6  Pass `{ assumePerfectFifth: true }` to `Chord.detect` so chords with an omitted fifth (`C E B`) are found? ). This is half of our missing/added chords wishlist.
+  - We will want a command-line chooser for these options in `/ct` for `c)hart -> t)onal options` so that macros can set them.  We don't need edit or CRUD, just selection.  We don't need command-line options for the existing options, except for "Strip Tonal roots (view only)" and "Add transposed root to chords" for macro use.  The others are all part of GUI flow.
   - In the implementation report (follow the pattern) for Iteration 3, please include a section critiquing these Iteraion 4 ideas, and make and suggestion or propose further questions.
 
