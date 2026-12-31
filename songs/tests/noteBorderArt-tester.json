@@ -1,0 +1,568 @@
+{
+  "myTunings": [
+    {
+      "instance": true,
+      "baseID": "P46_1",
+      "baseInstrument": "Guitar",
+      "caption": "P4",
+      "nStrings": 6,
+      "rowRange": [
+        65,
+        60,
+        55,
+        50,
+        45,
+        40
+      ],
+      "showDiamonds": true,
+      "diamonds": [
+        3,
+        5,
+        7,
+        9,
+        15,
+        17,
+        19,
+        21
+      ],
+      "doubleDiamonds": [
+        12,
+        24
+      ],
+      "faceDiamondsStrings": [
+        2
+      ],
+      "faceDoubleDiamondsStrings": [
+        1,
+        3
+      ],
+      "faceTinyDiamondsStrings": [
+        1,
+        3
+      ],
+      "frets": 24,
+      "nut": true,
+      "reverse": false,
+      "fromBaseID": "P46",
+      "pinkKey": "none"
+    }
+  ],
+  "noteTablesLayout": [
+    {
+      "tableID": "tblP46_1",
+      "visible": true,
+      "anchorage": {
+        "floated": false
+      }
+    }
+  ],
+  "colorDicts": {
+    "user": {
+      "readOnly": false,
+      "computed": false,
+      "checked": true,
+      "dict": {
+        "note1": {
+          "caption": "I",
+          "colorClassSingle": "noteBorderArtCelticWhite"
+        },
+        "note2": {
+          "caption": "&tau;",
+          "colorClass": "noteBlue3",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note3": {
+          "caption": "II",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note4": {
+          "caption": "m",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note5": {
+          "caption": "III",
+          "colorClassSingle": "noteBorderArtCelticWhite"
+        },
+        "note6": {
+          "caption": "IV",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note7": {
+          "caption": "&Theta;",
+          "colorClassSingle": "noteBorderArtCelticWhite"
+        },
+        "note8": {
+          "caption": "V",
+          "colorClassSingle": "noteBorderArtCelticWhite"
+        },
+        "note9": {
+          "caption": "&sigma;",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note10": {
+          "caption": "6",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note11": {
+          "caption": "&delta;",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        },
+        "note12": {
+          "caption": "&Delta;",
+          "colorClassSingle": "noteBorderArtCelticBlack"
+        }
+      }
+    }
+  },
+  "plugins": {},
+  "macros": {},
+  "activeStylesheets": "user+Default",
+  "captionsRowShowing": false,
+  "defaultBPM": "80",
+  "info": {
+    "lines": []
+  },
+  "namedNoteOpacity": "0.24",
+  "openInfo": "none",
+  "presentationMode": false,
+  "allowThemeAutomation": false,
+  "pluginFiringOrder": [
+    "t",
+    "f",
+    "a",
+    "o",
+    "c",
+    "m"
+  ],
+  "chartOptions": {
+    "chords": true,
+    "modes": true,
+    "detailLine": true,
+    "showCaptions": true,
+    "globalCaption": "",
+    "showNextLine": false,
+    "stripTonalRoots": false,
+    "addTransposedRootToChord": false,
+    "HEADNames": [
+      "HEAD",
+      "BRIDGE",
+      "CHORUS",
+      "SOLO",
+      "CODA"
+    ],
+    "barClass": "Box",
+    "chartSpacing": "relaxed",
+    "chordFontsize": "100%",
+    "lineCaptionFontsize": "100%",
+    "barCaptionFontsize": "100%",
+    "boxCaptionFontsize": "100%"
+  },
+  "rootID": "3",
+  "sharps": false,
+  "singleNoteOpacity": "1",
+  "tinyNoteOpacity": "1",
+  "songfileVersion": "V2.1",
+  "songName": "noteBorderArt-tester",
+  "theme": "USER",
+  "midiDevice": {
+    "name": "",
+    "mode": "Programmer",
+    "colorMap": "LaunchpadCycleOfColors",
+    "orientation": "normal",
+    "triggerMode": "Latch",
+    "tableID": "",
+    "channel": 0,
+    "enabled": false,
+    "connected": false,
+    "forwardName": "",
+    "forwardChannel": 0
+  },
+  "sections": [
+    {
+      "sectionNotesByTable": {
+        "tblP46_1": {
+          "namedNotes": {
+            "C": {
+              "noteName": "C",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "F": {
+              "noteName": "F",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "Db": {
+              "noteName": "Db",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "D": {
+              "noteName": "D",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "G": {
+              "noteName": "G",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "Gb": {
+              "noteName": "Gb",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "B": {
+              "noteName": "B",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "Bb": {
+              "noteName": "Bb",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "A": {
+              "noteName": "A",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "E": {
+              "noteName": "E",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "Eb": {
+              "noteName": "Eb",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            },
+            "Ab": {
+              "noteName": "Ab",
+              "styleNum": 0,
+              "colorClass": "noteTransparent"
+            }
+          },
+          "recordedNotes": {
+            "1": [
+              {
+                "noteName": "E",
+                "styleNum": 2,
+                "midinum": "52",
+                "row": "3",
+                "col": "2",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "D",
+                "styleNum": 2,
+                "midinum": "62",
+                "row": "2",
+                "col": "7",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "Eb",
+                "styleNum": 2,
+                "midinum": "63",
+                "row": "1",
+                "col": "3",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "G",
+                "styleNum": 2,
+                "midinum": "67",
+                "row": "1",
+                "col": "7",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "B",
+                "styleNum": 2,
+                "midinum": "47",
+                "row": "4",
+                "col": "2",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "C",
+                "styleNum": 2,
+                "midinum": "48",
+                "row": "4",
+                "col": "3",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "E",
+                "styleNum": 2,
+                "midinum": "64",
+                "row": "1",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "G",
+                "styleNum": 2,
+                "midinum": "55",
+                "row": "3",
+                "col": "5",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "B",
+                "styleNum": 2,
+                "midinum": "59",
+                "row": "2",
+                "col": "4",
+                "colorClass": "noteTransparent"
+              },
+              {
+                "noteName": "C",
+                "styleNum": 2,
+                "midinum": "60",
+                "row": "2",
+                "col": "5",
+                "colorClass": "noteTransparent"
+              }
+            ]
+          },
+          "chord": "",
+          "mode": "",
+          "tonalSourceSet": "",
+          "playedNotes": [
+            {
+              "noteName": "Db",
+              "styleNum": 2,
+              "midinum": "73",
+              "row": "0",
+              "col": "8",
+              "colorClass": "noteTransparent"
+            }
+          ]
+        }
+      },
+      "caption": "",
+      "chartChord": "",
+      "chartMode": "",
+      "chartPosition": "BAR",
+      "chartCaptionWidth": "none",
+      "rootID": "3",
+      "rootIDLead": "-1",
+      "beats": 4,
+      "currentBeat": 1,
+      "sharps": false
+    }
+  ],
+  "wirings": [],
+  "graveyard": {
+    "records": [
+      {
+        "timestamp": 1796447089363,
+        "date": "12/4/2026",
+        "time": "9:04:49 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796447120760,
+        "date": "12/4/2026",
+        "time": "9:05:20 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796448394861,
+        "date": "12/4/2026",
+        "time": "9:26:34 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796448437942,
+        "date": "12/4/2026",
+        "time": "9:27:17 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderP173G\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796450506437,
+        "date": "12/4/2026",
+        "time": "10:01:46 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderSketchy\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796452436231,
+        "date": "12/4/2026",
+        "time": "10:33:56 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\",\n            \"caption\": \"I\"\n        },\n        \"note2\": {\n            \"colorClass\": \"noteBlue3\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\",\n            \"caption\": \"&tau;\"\n        },\n        \"note6\": {\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\",\n            \"caption\": \"IV\"\n        },\n        \"note7\": {\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\",\n            \"caption\": \"&Theta;\"\n        },\n        \"note12\": {\n            \"colorClassSingle\": \"noteBorderSketchy\",\n            \"caption\": \"&Delta;\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796452555919,
+        "date": "12/4/2026",
+        "time": "10:35:55 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClass\": \"noteBlue3\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note3\": {\n            \"caption\": \"II\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note4\": {\n            \"caption\": \"m\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note5\": {\n            \"caption\": \"III\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note8\": {\n            \"caption\": \"V\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note9\": {\n            \"caption\": \"&sigma;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note10\": {\n            \"caption\": \"6\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note11\": {\n            \"caption\": \"&delta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderSketchy\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796452580624,
+        "date": "12/4/2026",
+        "time": "10:36:20 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClass\": \"noteBlue3\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note3\": {\n            \"caption\": \"II\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note4\": {\n            \"caption\": \"m\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note5\": {\n            \"caption\": \"III\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note8\": {\n            \"caption\": \"V\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note9\": {\n            \"caption\": \"&sigma;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note10\": {\n            \"caption\": \"6\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note11\": {\n            \"caption\": \"&delta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderP173G\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796452626752,
+        "date": "12/4/2026",
+        "time": "10:37:06 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClass\": \"noteBlue3\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note3\": {\n            \"caption\": \"II\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note4\": {\n            \"caption\": \"m\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note5\": {\n            \"caption\": \"III\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note8\": {\n            \"caption\": \"V\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note9\": {\n            \"caption\": \"&sigma;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note10\": {\n            \"caption\": \"6\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note11\": {\n            \"caption\": \"&delta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderP173V\"\n        }\n    }\n}",
+        "lastRevived": null
+      },
+      {
+        "timestamp": 1796452850025,
+        "date": "12/4/2026",
+        "time": "10:40:50 PM",
+        "type": "STYLESHEET",
+        "context": {
+          "dictkey": "user",
+          "which": "UserStylesheet"
+        },
+        "json": "{\n    \"readOnly\": false,\n    \"computed\": false,\n    \"checked\": true,\n    \"dict\": {\n        \"note1\": {\n            \"caption\": \"I\",\n            \"colorClassNamed\": \"noteBorderArtCelticBlack\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note2\": {\n            \"caption\": \"&tau;\",\n            \"colorClass\": \"noteBlue3\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note3\": {\n            \"caption\": \"II\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note4\": {\n            \"caption\": \"m\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note5\": {\n            \"caption\": \"III\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note6\": {\n            \"caption\": \"IV\",\n            \"colorClassNamed\": \"noteBorderArtCelticWhite\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note7\": {\n            \"caption\": \"&Theta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note8\": {\n            \"caption\": \"V\",\n            \"colorClassSingle\": \"noteBorderArtCelticWhite\"\n        },\n        \"note9\": {\n            \"caption\": \"&sigma;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note10\": {\n            \"caption\": \"6\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note11\": {\n            \"caption\": \"&delta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        },\n        \"note12\": {\n            \"caption\": \"&Delta;\",\n            \"colorClassSingle\": \"noteBorderArtCelticBlack\"\n        }\n    }\n}",
+        "lastRevived": null
+      }
+    ]
+  },
+  "layout": {
+    "screenList": {
+      "fullscreen": {
+        "name": "fullscreen",
+        "CaptionRow": false,
+        "Caption": true,
+        "SongTitle": true,
+        "SongWidgets": true,
+        "PracticeList": false,
+        "WidgetRow": true,
+        "InstrumentCaptions": false,
+        "LeftRails": true,
+        "CaptionLooperLayout": "column"
+      },
+      "escaped": {
+        "name": "escaped",
+        "CaptionRow": false,
+        "Caption": true,
+        "SongTitle": true,
+        "SongWidgets": true,
+        "PracticeList": false,
+        "WidgetRow": true,
+        "InstrumentCaptions": false,
+        "LeftRails": true,
+        "CaptionLooperLayout": "column"
+      }
+    },
+    "screen": {
+      "name": "escaped",
+      "CaptionRow": false,
+      "Caption": true,
+      "SongTitle": true,
+      "SongWidgets": true,
+      "PracticeList": false,
+      "WidgetRow": true,
+      "InstrumentCaptions": false,
+      "LeftRails": true,
+      "CaptionLooperLayout": "column"
+    }
+  },
+  "currentColorDict": "user+Default",
+  "userTheme": {
+    "id": "USER-USER",
+    "caption": "USER+USER ",
+    "noteRadius": "0",
+    "noteCornerShape": "round",
+    "namedNoteRadius": "0%",
+    "notePadding": "20pt",
+    "cellSpacing": "0pt",
+    "instrumentBackground": "black",
+    "instrumentMargins": "0",
+    "nutColor": "white",
+    "rootColor": "green",
+    "diamondsSize": "0.4rem",
+    "diamondsColor": "pink",
+    "doubleDiamondsColor": "gold",
+    "diamondsBackgroundColor": "transparent",
+    "faceDiamondsSize": "0.8rem",
+    "faceDiamondsColor": "dodgerblue",
+    "faceDoubleDiamondsSize": "1.2rem",
+    "faceDoubleDiamondsColor": "gold",
+    "faceTinyDiamondsSize": "0.4rem",
+    "singleNoteShrink": "0%",
+    "noteBorderScale": "3",
+    "singleNoteShadowColor": "transparent",
+    "noteWhiteShadowColor": "black",
+    "noteBlackShadowColor": "black",
+    "noteWhiteKeyShadowColor": "0 0 2pt 1pt black",
+    "noteBlackKeyShadowColor": "0 0 2pt 1pt black",
+    "noteWhiteKeyColor": "#191919",
+    "noteBlackKeyColor": "black",
+    "noteWhiteKeySpecialColor": "SaddleBrown",
+    "noteBlackKeySpecialColor": "#191919",
+    "noteWhiteKeyFontColor": "black",
+    "noteBlackKeyFontColor": "black",
+    "systemPitchColor": "gold",
+    "systemMultiColor": "magenta",
+    "systemLeadColor": "rgb(94, 251, 244)",
+    "borderImageWhiteKey": "url('img/halftone-2.png')",
+    "borderImageBlackKey": "url('img/stripes-1.png')",
+    "instrumentBorderThickness": "60px",
+    "instrumentBorderSlice": "120",
+    "baseid": "NoteArt",
+    "basecaption": "Note Art",
+    "instrumentBorderImage": "url('img/celtic-background-black.png')"
+  }
+}
