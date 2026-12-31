@@ -3520,7 +3520,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 	}
 	export function linkToSectionChartChord(idx, chartChord) {
 		const section = getSong().sections[idx];
-		const rootName = getSong().noteIDToNoteName(section?.rootID ?? 0);
+		const rootName = Constants.noteIDToTonalName(section?.rootID ?? 0);
 		section.chartChord = canonicalizeChordForStorage(chartChord, { rootNoteName: rootName });
 		let doSectionChanged = (arguments.length < 3) ? true : arguments[2];
 		if (doSectionChanged){
@@ -3529,7 +3529,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 	}
 	export function linkToSectionChartMode(idx, chartMode) {
 		const section = getSong().sections[idx];
-		const rootName = getSong().noteIDToNoteName(section?.rootID ?? 0);
+		const rootName = Constants.noteIDToTonalName(section?.rootID ?? 0);
 		section.chartMode = canonicalizeModeForStorage(chartMode, { rootNoteName: rootName });
 		let doSectionChanged = (arguments.length < 3) ? true : arguments[2];
 		if (doSectionChanged){
@@ -3560,7 +3560,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		if (!sn){
 			return;	
 		}
-		const rootName = getSong().noteIDToNoteName(section?.rootID ?? 0);
+		const rootName = Constants.noteIDToTonalName(section?.rootID ?? 0);
 		sn.chord = canonicalizeChordForStorage(chord, { rootNoteName: rootName });
 		let doSectionChanged = (arguments.length < 4) ? true : arguments[3];
 		if (doSectionChanged){
@@ -3574,7 +3574,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		if (!sn){
 			return;	
 		}
-		const rootName = getSong().noteIDToNoteName(section?.rootID ?? 0);
+		const rootName = Constants.noteIDToTonalName(section?.rootID ?? 0);
 		sn.mode = canonicalizeModeForStorage(mode, { rootNoteName: rootName });
 		let doSectionChanged = (arguments.length < 4) ? true : arguments[3];
 		if (doSectionChanged){

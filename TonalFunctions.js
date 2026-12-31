@@ -27,14 +27,23 @@ export function getMode(modeNameString){
     return Scale.get(modeNameString);
 }
 
+/** Returns `noteName` if Tonal.js can parse it as a note (e.g. 'Eb', 'F#'), else ''.
+ *  Boundary guard: display strings such as 'E<small>&#9837;</small>' or 'E\u266D' must never reach Chord.detect / Scale.detect,
+ *  where Tonal silently ignores them and picks the wrong bass. */
+function toTonalSafeNoteName(noteName){
+    const name = `${noteName ?? ''}`.trim();
+    return name && !TonalNote.get(name).empty ? name : '';
+}
+
+/** `theSong` is kept for the call-site signature; note names for Tonal come from raw IDs, never from the Song's display names. */
 export function getTonalForTable(theSong, section, tablename, options = {}){
     let result = {};
     const applyWesternFilter = options.filterWesternScales !== false;
-    let rootKey = theSong.noteIDToNoteName(section.rootID);
+    let rootKey = toTonalSafeNoteName(Constants.noteIDToTonalName(section.rootID));
     result.rootKey = rootKey;
     let sectionNoteRootResult = section.getNoteRoot(tablename);//search order: tablename has a Note with `"colorClass": "noteRoot"`, then any other table in section (order: namedNotes, playedNotes, then recordedNotes), and pass back the "noteName" and the tablename, or null if nobody had it.
     if (sectionNoteRootResult){
-        rootKey = sectionNoteRootResult.noteName;
+        rootKey = toTonalSafeNoteName(sectionNoteRootResult.noteName);
         result.rootKey = rootKey;
         result.noteRootTablename = sectionNoteRootResult.tablename; 
     }
@@ -43,14 +52,15 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     
     // For TinyNote, use LeadKey as the tonal root if it differs from Key and no noteRoot is placed
     if (tonalSourceSet === TonalSourceSet.TINYNOTE && !sectionNoteRootResult) {
-        const leadKey = section.getRootKeyLead();
+        const leadID = Number.parseInt(section.rootIDLead, 10);
+        const leadKey = Number.isInteger(leadID) && leadID >= 0 ? toTonalSafeNoteName(Constants.noteIDToTonalName(leadID)) : '';  // rootIDLead -1 means "follow Key"
         if (leadKey && leadKey !== rootKey) {
             rootKey = leadKey;
             result.rootKey = rootKey;
         }
     }
     
-    let namedNotes = collectTonalSourceNoteNames(tableSectionNotes, tonalSourceSet);
+    let namedNotes = collectTonalSourceNoteNames(tableSectionNotes, tonalSourceSet).filter(toTonalSafeNoteName);
     let noteNamesForDetection = namedNotes.slice();
     if (result.rootKey && !noteNamesForDetection.includes(result.rootKey)) {
         noteNamesForDetection.unshift(result.rootKey);

@@ -1,4 +1,5 @@
 import { Note } from '../../Note.js';
+import { Section } from '../../Section.js';
 import { SectionNotes } from '../../SectionNotes.js';
 import { getTonalForTable, TonalSourceSet } from '../../TonalFunctions.js';
 import { createLookupContext, lookupClassForNote } from '../../colorFunctions.js';
@@ -324,5 +325,150 @@ describe('TonalFunctions tonal source selection', () => {
         expect(result.rootKey).toBe('C');  // Should remain C (no change when equal)
         expect(result.normalizedNamedNotes).toEqual(['C', 'E', 'G', 'B']);
         expect(result.chords).toEqual(['Cmaj7']);
+    });
+});
+
+// Sprint 161 it2: the Section Key used to reach Tonal as screen HTML, e.g. 'E<small>&#9837;</small>', which Tonal ignores.
+// These tests use a REAL Section and a Song whose noteIDToNoteName returns that screen HTML, like the real Song does.
+describe('TonalFunctions root name is raw ASCII, never display HTML (sprint 161)', () => {
+    function createRealSection(rootID, sharps, sectionNotesByTable, rootIDLead = '-1') {
+        const section = new Section({ rootID: `${rootID}`, rootIDLead, sharps });
+        section.sectionNotesByTable = sectionNotesByTable;
+        return section;
+    }
+    function createDisplaySong(section) {
+        return { noteIDToNoteName: (noteID) => section.noteIDToDisplayName(noteID) };
+    }
+    const tableID = 'tblP46_1';
+
+    test('the real Song display name for Eb is HTML (documents the hazard)', () => {
+        const section = createRealSection(6, false, {});
+        expect(createDisplaySong(section).noteIDToNoteName(6)).toBe('E<small>&#9837;</small>');
+    });
+
+    test('flat Key Eb with named notes Eb G D Bb suggests Ebmaj7 in root position, not Ebmaj7/Bb', () => {
+        const section = createRealSection(6, false, {
+            [tableID]: new SectionNotes({ namedNotes: createNamedNotes(['Eb', 'G', 'D', 'Bb']) })
+        });
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('Eb');
+        expect(result.normalizedNamedNotes).toEqual(['Eb', 'G', 'Bb', 'D']);
+        expect(result.chords).toEqual(['Ebmaj7']);
+        expect(result.scale[0]).toBe('Eb major');
+    });
+
+    test('sharps-spelled Key Db (Section.sharps true) still sends the raw flat name Db', () => {
+        const section = createRealSection(4, true, {
+            [tableID]: new SectionNotes({ namedNotes: createNamedNotes(['Db', 'F', 'Ab', 'C']) })
+        });
+        expect(section.noteIDToDisplayName(4)).toBe('C<small>&#9839;</small>');
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('Db');
+        expect(result.normalizedNamedNotes).toEqual(['Db', 'F', 'Ab', 'C']);
+        expect(result.chords).toEqual(['Dbmaj7']);
+        expect(result.scale[0]).toBe('Db major');
+    });
+
+    test('mode suggestions carry the Key as tonic (no empty-tonic scales) for a flat Key', () => {
+        const section = createRealSection(6, false, {
+            [tableID]: new SectionNotes({ namedNotes: createNamedNotes(['Eb', 'F', 'G', 'Ab', 'Bb', 'C', 'D']) })
+        });
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.scale.length).toBeGreaterThan(0);
+        result.scale.forEach((scaleName) => expect(scaleName.startsWith('Eb ')).toBe(true));
+    });
+
+    test('TinyNote LeadKey (flat or sharp spelled) is sent as a raw name', () => {
+        const section = createRealSection(3, true, {
+            [tableID]: new SectionNotes({
+                tonalSourceSet: TonalSourceSet.TINYNOTE,
+                playedNotes: createPlayedNotes(['D', 'F#', 'A', 'Db'], Note.STYLENUM_TINY)
+            })
+        }, '5');
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('D');
+        expect(result.chords).toEqual(['Dmaj7']);
+
+        section.rootIDLead = '6';  // LeadKey Eb
+        const flatLead = getTonalForTable(createDisplaySong(section), section, tableID);
+        expect(flatLead.rootKey).toBe('Eb');
+    });
+
+    test('rootIDLead -1 (follow Key) leaves the Key as the TinyNote root', () => {
+        const section = createRealSection(6, false, {
+            [tableID]: new SectionNotes({
+                tonalSourceSet: TonalSourceSet.TINYNOTE,
+                playedNotes: createPlayedNotes(['Eb', 'G', 'Bb', 'D'], Note.STYLENUM_TINY)
+            })
+        });
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('Eb');
+        expect(result.chords).toEqual(['Ebmaj7']);
+    });
+
+    test('an explicit noteRoot is still honoured over the Key', () => {
+        const rootTableID = 'BASS_1';
+        const section = createRealSection(6, false, {
+            [tableID]: new SectionNotes({ namedNotes: createNamedNotes(['Eb', 'G', 'Bb', 'D']) }),
+            [rootTableID]: new SectionNotes({
+                namedNotes: { G: { noteName: 'G', styleNum: Note.STYLENUM_NAMED, colorClass: 'noteRoot' } }
+            })
+        });
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('G');
+        expect(result.noteRootTablename).toBe(rootTableID);
+        expect(result.normalizedNamedNotes[0]).toBe('G');
+        expect(result.chords).toContain('Ebmaj7/G');
+    });
+
+    test('boundary guard: no note name that Tonal cannot parse ever reaches detect', () => {
+        const rootTableID = 'BASS_1';
+        const htmlName = 'E<small>&#9837;</small>';
+        const section = createRealSection(6, false, {
+            [tableID]: new SectionNotes({ namedNotes: createNamedNotes(['Eb', 'G', 'Bb', 'D', htmlName, 'E\u266D']) }),
+            [rootTableID]: new SectionNotes({
+                namedNotes: { [htmlName]: { noteName: htmlName, styleNum: Note.STYLENUM_NAMED, colorClass: 'noteRoot' } }
+            })
+        });
+
+        const result = getTonalForTable(createDisplaySong(section), section, tableID);
+
+        expect(result.rootKey).toBe('');
+        expect(result.normalizedNamedNotes.sort()).toEqual(['Bb', 'D', 'Eb', 'G']);
+        result.normalizedNamedNotes.forEach((name) => expect(name).toMatch(/^[A-G](b|#)?$/));
+    });
+});
+
+describe('Constants.noteIDToTonalName', () => {
+    test('maps every noteID to the raw model name, accepting numbers and numeric strings', () => {
+        Constants.NOTE_NAMES_ARRAY.forEach((name, noteID) => {
+            expect(Constants.noteIDToTonalName(noteID)).toBe(name);
+            expect(Constants.noteIDToTonalName(`${noteID}`)).toBe(name);
+        });
+    });
+
+    test('wraps out-of-range IDs and falls back to A for non-numeric input', () => {
+        expect(Constants.noteIDToTonalName(12)).toBe('A');
+        expect(Constants.noteIDToTonalName(-1)).toBe('Ab');
+        expect(Constants.noteIDToTonalName(undefined)).toBe('A');
+        expect(Constants.noteIDToTonalName('x')).toBe('A');
+    });
+
+    test('never returns HTML or a non-ASCII flat', () => {
+        for (let noteID = 0; noteID < 12; noteID += 1) {
+            expect(Constants.noteIDToTonalName(noteID)).toMatch(/^[A-G](b)?$/);
+        }
     });
 });

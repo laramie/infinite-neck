@@ -52,4 +52,30 @@ Possible coding path: [delta-for-Maj7.txt](delta-for-Maj7.txt)
 --------
 
 # Iteration 2
-(not defined yet)
+Was a bugfix.  Prompt: 
+
+Please, as Iteration 2, proceed to approved coding the root bug fix (flat character, HTML key,`E<small>&#9837;</small>`) fixes, so that we can then install latest 6.20.2 before the other decisions.  Continue to use current Tonal.js version, we'll install update after Iteration 2. Please document what you did as 161-it2-implementation-report.md, and link this to the sprint doc in new line or section "Iteration 2".
+
+See output report: [161-it2-implementation-report](161-it2-implementation-report.md)
+
+# Iteration 3
+
+Iteration 2 is passing the browser check for Eb, and noteRoot of G detect Ebmaj7/G.
+
+Iteration 2 committed in git.
+
+Please install `tonal-6.20.2.min.js` that is already in the project repository root and in git, and make it the version the web app uses.  Run the tests.
+
+Suggest basic minimal test recipies for us to QA in the browser.
+
+Take a look at Iteration 4 specs for now, to ensure there is no other preliminary work that should be done in this Iteration.
+
+# Iteration 4
+
+We will answer questions before this Iteration is coded.
+
+We will plan to have: 
+  - options on Chart > Options, e.g. in `#sectionPrinterChartOptions` after addTransposedRootToChord *rather than* as proposed inside the `/fpo` somewhere.  This way, it will not invoke the plugin at all, but makes sense for the Chart.  It will affect the Tonal widgets, but is an obvious UI place for it, and can be stored in the song adjacent to where these other Chart options are stored.
+  - We definitely want the feature pointed to (Q6  Pass `{ assumePerfectFifth: true }` to `Chord.detect` so chords with an omitted fifth (`C E B`) are found? ). This is half of our missing/added chords wishlist.
+  - In the implementation report (follow the pattern) for Iteration 3, please include a section critiquing these Iteraion 4 ideas, and make and suggestion or propose further questions.
+

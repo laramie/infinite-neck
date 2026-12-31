@@ -22,4 +22,8 @@ Purpose of this sprint is to:
     - See input file [design document](161-design.md) 
     - See output analysis: [161-it1-analysis](161-it1-analysis.md) 
 
+  - "Iteration 2": Root bug fix (flat character / HTML key sent to Tonal.js), on the current Tonal.js 6.4.3, before installing 6.20.2.
+    - See input analysis: [161-it1-analysis](161-it1-analysis.md), section 3 and section 8 step 1
+    - See output report: [161-it2-implementation-report](161-it2-implementation-report.md)
+
 

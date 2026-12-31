@@ -114,6 +114,13 @@ export function noteIDToNoteNameRaw(noteIndex) {
     return NOTE_NAMES_ARRAY[noteIndex];
 }
 
+/** Raw ASCII model name ('Eb', 'Db'; never HTML such as 'E<small>&#9837;</small>') for a Section noteID.
+ *  Use this, not Song.noteIDToNoteName() / Section.noteIDToDisplayName() (screen-only HTML), for anything sent to Tonal.js. */
+export function noteIDToTonalName(noteID) {
+    const count = NOTE_NAMES_ARRAY.length;
+    return NOTE_NAMES_ARRAY[(((Number.parseInt(noteID, 10) || 0) % count) + count) % count];
+}
+
 export function noteIdPrefersSharps(noteIndex) {
     const normalizedIndex = ((Number.parseInt(noteIndex, 10) || 0) % NOTE_NAMES_ARRAY.length + NOTE_NAMES_ARRAY.length) % NOTE_NAMES_ARRAY.length;
     return SHARP_IDS.includes(noteIDToNoteNameRaw(normalizedIndex));
