@@ -34,6 +34,11 @@ Purpose of this sprint is to:
   - "Iteration 4": One Tonal option, the Tonal Bass Note (root / lowest / any), per Song, on Chart > Options under "Tonal.js: Suggestions", plus a `/ctb` chooser. Also the Chart Input `no5` chord fix (QA recipe 10), and a CSS wrap fix for the all-chords list.
     - See input: [design document](161-design.md), Iteration 4
     - See output report: [161-it4-implementation-report](161-it4-implementation-report.md)
+    - QA: the wrap fix did not work (no break opportunities between the chord spans); see [161-it5-analysis](161-it5-analysis.md) section 1.
+
+  - "Iteration 5" (analysis only, not coded): suggestion filters (no5 / assume perfect fifth, mb6, slash) and the Δ display substitution, plus the wrap fix.
+    - See input: [design document](161-design.md), Iteration 5
+    - See analysis: [161-it5-analysis](161-it5-analysis.md)
 
 ## Later sprint / deferrals (Sprint 161)
 

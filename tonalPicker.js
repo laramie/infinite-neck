@@ -37,6 +37,7 @@ const CSS_TEXT = `
 .spanTonal_chords {
     padding: 0.01em;
     flex: 1 1 auto;
+    min-width: 6em; /* the wide all-chords list shrinks first; without a floor the current value collapses to "<" */
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -174,10 +175,17 @@ ul.tonalMode-list li:nth-child(even) {
 }
 
 
+/* The chord spans have no whitespace between them, so there is no line-break opportunity; flex-wrap wraps them regardless. */
 .TonalPickerAllChords {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0.15em;
     white-space: normal;
 }
 .spanTonal_chords_all {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 32em; /* a table caption cell sizes to its content; without a cap the list would just widen the table */
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
