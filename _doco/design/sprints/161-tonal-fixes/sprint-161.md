@@ -49,6 +49,7 @@ Purpose of this sprint is to:
 Decided out of scope for this sprint, in the Iteration 4 discussion:
 
 - **Added and filtered chords**: a filter box and custom chords (`ChordType.add` is global and non-idempotent, see [161-it1-analysis](161-it1-analysis.md)), and making the hardcoded Western-mode filter visible on Chart > Options.
+  - **Custom chords (e.g. `Cmaj7sus2` = C D G B)**: analysis done, no code. Store as a formula (intervals plus names) in a new `Song.customChords` field, edited in a textarea, with an optional "From notes" helper later; one owner module resets and re-adds the Tonal chord dictionary per Song. See [161-custom-chords-analysis](161-custom-chords-analysis.md).
 - **`Emb6/C` filter**: done in Iteration 6 as the "Hide mb6" checkbox (the `mb6` type only). The general list of substitutions and filters stays deferred, as part of the added/filtered boxes above.
 - **`assumePerfectFifth`**: done in Iteration 6 as the "Assume a perfect fifth" checkbox.
 - **Delta (Δ) display checkbox**: done in Iteration 6 (maj7 only, bare Δ, chart side only). A list of user-editable substitutions stays deferred.

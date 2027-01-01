@@ -440,4 +440,52 @@ We  changed `ideMb6` to `ide_mb6` everywhere, including doco, because `HideMb6` 
 
 The Iteration 6 recipes PASS.
 
+# Iteration 7
+
+Accept recommendations from `161-custom-chords-analysis.md`
+
+Continue to defer "exclude list" and "Western-mode filter".
+
+Defer helper.  Rely on User to consult help file and follow grammar for now:
+```
+maj7sus2, M7sus2, Δsus2 = 1P 2M 5P 7M
+```
+
+Help file should echo the 12 pitch names allowed from Tonal.js (1P, 2M, etc ).
+Construct a help topic from this, or from Tonal.js itself: 
+```
+Semitones	Simple Interval	Compound / Extension	Common Chord Usage
+0
+	1P (Perfect Unison)	8P (Perfect Octave)	Root
+1
+	2m (Minor 2nd)	9m (Minor 9th)	b9
+2
+	2M (Major 2nd)	9M (Major 9th)	sus2, add9, 9
+3
+	3m (Minor 3rd)	10m (Minor 10th) / 9A	m, dim, #9
+4
+	3M (Major 3rd)	10M (Major 10th)	Major triads/chords
+5
+	4P (Perfect 4th)	11P (Perfect 11th)	sus4, 11
+6
+	4A (Aug 4th) / 5d (Dim 5th)	11A (Aug 11th)	#11, b5, dim
+7
+	5P (Perfect 5th)	12P (Perfect 12th)	Standard 5th
+8
+	5A (Aug 5th) / 6m (Minor 6th)	13m (Minor 13th)	aug, #5, b13
+9
+	6M (Major 6th) / 7d (Dim 7th)	13M (Major 13th)	6, dim7, 13
+10
+	7m (Minor 7th)	14m (Minor 14th)	Dominant 7, m7
+11
+	7M (Major 7th)	14M (Major 14th)	maj7
+
+```
+
+Per song, no import.
+
+Question 3: A collision with a built-in name: always an error? ANSWER: yes.  validation of text area has red label that appears below it on bad validation.  In the event of collision with existing formula, reiterate the formula and the main name and aliases, in the grammar format, in the error message.
+
+Question 4: Should custom chords appear in the picker's all-chords list, with a marker?  ANSWER: yes, but we don't think a marker is needed at this time.
+
 
