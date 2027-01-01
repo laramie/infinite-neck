@@ -295,6 +295,9 @@ const chartOptionsSchema = {
         stripTonalRoots: { type: 'boolean' },
         addTransposedRootToChord: { type: 'boolean' },
         tonalBassMode: { type: 'string', enum: [...TONAL_BASS_MODE_VALUES] },
+        tonalAssumePerfectFifth: { type: 'boolean' },
+        tonalHide_mb6: { type: 'boolean' },
+        chartDeltaForMaj7: { type: 'boolean' },
         HEADNames: {
             type: 'array',
             items: { type: 'string' }

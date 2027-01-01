@@ -408,4 +408,36 @@ For this next iteration, before coding we want to understand how we can:
 
 Please produce a short analysis in 161-it5-analysis.md answering what our options are and a high-level sketch of the implementation and any questions.
 
+# Iteration 6
+
+We provide answers and a limited sub-set of implementation choices, ditching some of the analyzed options.
+
+## 6. Questions
+
+- **A.** Apply the wrap fix (section 1) now? DONE.  Wrap working now and `<choose>` is displaying correctly again.
+
+- **B.** Is "Assume a perfect fifth" the right meaning of your `no5` checkbox (`C,E,Bb` offers and writes `C7`), rather than only hiding the text `no5` from the list? The latter would leave `C,E,Bb` with no suggestion at all (Tonal returns only the `no5` name), which is the `missingFifth: false` behaviour I measured. ANSWER: a checkbox for "Assume a perfect fifth" would do it.
+
+- **C.** Should the no5 checkbox also change how an **already stored** `C7no5` prints on the Chart (view only)? Default suggestion: no; the checkbox affects suggestions only, and stored text prints as stored. ANSWER: accept proposal.
+
+- **D.** Should Δ apply to the Tonal picker and `/fpoa` lists too, or the Chart, Line and widgets only? Suggestion: chart side only; pickers show plain Tonal names, so what you pick matches what Tonal documents. ANSWER: accept proposal.
+
+- **E.** Δ form: `CΔ7` (suggested, from Tonal's alias `Δ7`) or bare `CΔ`?  ANSWER: only `CΔ` never `CΔ7`. Also, no substitution on 9, 11, 13 and so on or on any extensions or stuff glued on after the 7.  Just `Cmaj7` or `CMaj7`. 
+
+- **F.** `mb6`: only the `mb6` type, or all chord types with a flat sixth?  ANSWER: Just this `mb6` type.  It is strange.
+
+- **G.** Slash chords: do you want it in this iteration given the overlap with mb6 and the `lowest` conflict (section 4.4)? If yes, is "hide only when a non-slash reading remains, and not under `lowest`" acceptable? ANSWER: ditch this and continue to respect the Tonal.js defaults for slash chords.
+
+- **H.** Grouping: suggestion filters under "Tonal.js: Suggestions" next to the Bass note, and Δ under a separate display group. OK? ANSWER: OK
+
+- **I.** Carried from the Iteration 4 QA: the `roo*` marker and the unfinished look of the bass note in the picker are deferred to a UI mock-up; nothing is planned for it here.
+
+## Iteration 6 testing and postscript
+
+Confirm CΔ/E for slash chords (above). CONFIRMED - works if you set a noteRoot of E.
+
+We  changed `ideMb6` to `ide_mb6` everywhere, including doco, because `HideMb6` reads like "Hide Major flat 6".  Please confirm that memory files have this correction as the committed code.
+
+The Iteration 6 recipes PASS.
+
 

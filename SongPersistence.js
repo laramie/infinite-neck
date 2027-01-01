@@ -282,6 +282,9 @@ const songDefaults = {
         stripTonalRoots: false,
         addTransposedRootToChord: false,
         tonalBassMode: Constants.TONAL_BASS_MODE.ROOT,
+        tonalAssumePerfectFifth: false,
+        tonalHide_mb6: false,
+        chartDeltaForMaj7: false,
         HEADNames: [...DEFAULT_CHART_HEAD_NAMES],
         barClass: Constants.SONG_CHART_BAR_CLASS.BOX,
         chartSpacing: 'relaxed',
@@ -334,6 +337,9 @@ export class SongPersistence {
         };
         this.chartOptions.HEADNames = normalizeChartHeadNames(this.chartOptions.HEADNames);
         this.chartOptions.tonalBassMode = Constants.normalizeTonalBassMode(this.chartOptions.tonalBassMode);
+        ['tonalAssumePerfectFifth', 'tonalHide_mb6', 'chartDeltaForMaj7'].forEach((key) => {
+            this.chartOptions[key] = this.chartOptions[key] === true;
+        });
         this.chartOptions.globalCaption = typeof this.chartOptions.globalCaption === 'string' ? this.chartOptions.globalCaption : '';
         this.pluginFiringOrder = normalizePluginFiringOrder(this.pluginFiringOrder);
         this.myTunings = normalizeMyTunings(this.myTunings);

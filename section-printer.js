@@ -17,7 +17,7 @@ import {
 const tonalNamespace = globalThis.Tonal?.Chord
     ? globalThis.Tonal
     : await import('tonal');
-const { Chord, Mode, Scale } = tonalNamespace;
+const { Chord, ChordType, Mode, Scale } = tonalNamespace;
 
 const DEFAULT_CHART_HEAD_NAMES = Object.freeze([
     Constants.SECTION_CHART_POSITION.HEAD,
@@ -164,6 +164,9 @@ function getEffectiveSongChartOptions(theSong) {
         stripTonalRoots: chartOptions.stripTonalRoots === true,
         addTransposedRootToChord: chartOptions.stripTonalRoots === true && chartOptions.addTransposedRootToChord === true,
         tonalBassMode: Constants.normalizeTonalBassMode(chartOptions.tonalBassMode),
+        tonalAssumePerfectFifth: chartOptions.tonalAssumePerfectFifth === true,
+        tonalHide_mb6: chartOptions.tonalHide_mb6 === true,
+        chartDeltaForMaj7: chartOptions.chartDeltaForMaj7 === true,
         HEADNames: chartHeadNames,
         barClass: CHART_BAR_CLASS_VALUES.includes(chartOptions.barClass)
             ? chartOptions.barClass
@@ -212,6 +215,18 @@ function formatChordWithoutRoot(chartChord = '') {
     return rawValue;
 }
 
+/** Sprint 161 it6: view-only.  `Cmaj7`, `CMaj7`, `CM7`, `Cma7`, `C^7`, `CΔ7` print as `CΔ`.  Only a chord whose whole type is the major
+ *  seventh: `Cmaj9`, `Cmaj13`, `CM7add13`, `Cmaj7#11` and the like are left alone (their type is not the maj7 type).  A slash bass is kept.
+ *  Tonal supplies the alias list, so there is no hand-written table.  Works on a root-stripped value too (`maj7` becomes `Δ`). */
+function substituteDeltaForMaj7(chordText = '') {
+    const majorSeventhAliases = ChordType?.get?.('maj7')?.aliases || [];
+    const [root, chordType, bass] = Chord?.tokenize?.(`${chordText}`.trim()) || [];
+    if (!chordType || !majorSeventhAliases.includes(chordType)) {
+        return chordText;
+    }
+    return `${root || ''}\u0394${bass ? `/${bass}` : ''}`;
+}
+
 function resolveModeName(modeValue = '') {
     const rawValue = `${modeValue || ''}`.trim();
     if (!rawValue) {
@@ -253,13 +268,17 @@ export function getChartDisplayValue(value, valueKind = 'text', songChartOptions
     const text = `${value || ''}`;
     const section = context?.section || null;
     const escapeText = (s) => (context?.escapeHtml === true ? escapeHtmlAttribute(s) : s);
+    const deltaOn = songChartOptions?.chartDeltaForMaj7 === true && valueKind === 'chord';
     if (!songChartOptions?.stripTonalRoots) {
-        return escapeText(text);
+        return escapeText(deltaOn ? substituteDeltaForMaj7(text) : text);
     }
 
     let strippedText = text;
     if (valueKind === 'chord') {
         strippedText = formatChordWithoutRoot(text);
+        if (deltaOn) {
+            strippedText = substituteDeltaForMaj7(strippedText);
+        }
     } else if (valueKind === 'mode') {
         strippedText = formatModeWithoutRoot(text);
     }
@@ -469,6 +488,16 @@ function formatTonalSuggestionsGroup(chartOptions) {
         + "<legend>Tonal.js: Suggestions</legend>"
         + "<label class='songChartOptionsControl' title='Which note Tonal.js is told is the bass when it suggests chords.  Modes always use the Key.  A placed noteRoot always wins.'>Bass note "
         + `<select class='songChartTonalBassModeSelect' data-chart-option='tonalBassMode' aria-label='Tonal bass note'>${options}</select></label>`
+        + '<br>'+formatSongChartOptionCheckbox('tonalAssumePerfectFifth', chartOptions.tonalAssumePerfectFifth, 'Assume a perfect fifth (C,E,Bb suggests C7, not C7no5)')
+        + '<br>'+formatSongChartOptionCheckbox('tonalHide_mb6', chartOptions.tonalHide_mb6, 'Hide mb6 chords (Emb6/C)')
+        + "</fieldset>";
+}
+
+/** Sprint 161 it6: view-only display substitutions, never stored in chords. */
+function formatChartDisplayGroup(chartOptions) {
+    return "<fieldset class='songChartOptionsGroup songChartDisplayOptions'>"
+        + "<legend>Chart: display</legend>"
+        + formatSongChartOptionCheckbox('chartDeltaForMaj7', chartOptions.chartDeltaForMaj7, 'Show maj7 as \u0394 (view only)')
         + "</fieldset>";
 }
 
@@ -829,6 +858,7 @@ export function printChartOptions(theSong) {
         + formatSongChartOptionCheckbox('showNextLine', chartOptions.showNextLine, 'Show Next Line')
         + formatSongChartOptionCheckbox('stripTonalRoots', chartOptions.stripTonalRoots, 'Strip Tonal roots (view only)')
         + formatSongChartOptionCheckbox('addTransposedRootToChord', chartOptions.addTransposedRootToChord, 'Add transposed root to chord', !chartOptions.stripTonalRoots)
+        + formatChartDisplayGroup(chartOptions)
         + formatTonalSuggestionsGroup(chartOptions)
         + selectTable
         + "</div>"

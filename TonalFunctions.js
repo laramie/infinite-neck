@@ -30,7 +30,37 @@ const BASS = Constants.TONAL_BASS_MODE;
  *  `overrides` (for tests, or a future per-table value) wins over the Song. */
 export function getTonalDetectOptions(theSong, overrides = {}) {
     const requested = overrides?.tonalBassMode !== undefined ? overrides.tonalBassMode : theSong?.chartOptions?.tonalBassMode;
-    return { tonalBassMode: Constants.normalizeTonalBassMode(requested) };
+    const pick = (key) => (overrides?.[key] !== undefined ? overrides[key] : theSong?.chartOptions?.[key]) === true;
+    return {
+        tonalBassMode: Constants.normalizeTonalBassMode(requested),
+        assumePerfectFifth: pick('tonalAssumePerfectFifth'),
+        hide_mb6: pick('tonalHide_mb6')
+    };
+}
+
+/** The options object Chord.detect understands.  `assumePerfectFifth` names C E B as Cmaj7 (not Cmaj7no5); `exclude` drops a chord type at the source. */
+function toTonalDetectOptions(settings) {
+    const tonalOptions = {};
+    if (settings.assumePerfectFifth) {
+        tonalOptions.assumePerfectFifth = true;
+    }
+    if (settings.hide_mb6) {
+        tonalOptions.exclude = ['mb6'];
+    }
+    return tonalOptions;
+}
+
+/** True when the chord name's type is a `...no5` type (C7no5, Cmaj7no5, Cm7no5/E). */
+function isNo5ChordName(chordName) {
+    const chordType = Chord.tokenize(chordName)[1] || '';
+    return chordType.endsWith('no5');
+}
+
+/** With assumePerfectFifth, Tonal still lists the real `7no5`/`9no5`/`13no5` types (C E Bb gives ['C7no5','C7']).  Drop the no5 names
+ *  whenever a reading without one remains; never empty the list. */
+export function filterNo5Suggestions(chords) {
+    const kept = chords.filter((chordName) => !isNo5ChordName(chordName));
+    return kept.length > 0 ? kept : chords;
 }
 
 export function getChord(chordNameString){
@@ -83,8 +113,9 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     }
     // Modes always use the Key-injected pitch classes (a mode needs a tonic), whatever the bass mode.
     let normalizedNamedNotes = normalizeChord(noteNamesForDetection, rootKey);
-    const requestedBassMode = getTonalDetectOptions(theSong, options).tonalBassMode;
-    const chordDetection = detectChordsForBassMode({
+    const detectSettings = getTonalDetectOptions(theSong, options);
+    const requestedBassMode = detectSettings.tonalBassMode;
+    const detectArgs = {
         requestedBassMode,
         tonalSourceSet,
         tableSectionNotes,
@@ -92,8 +123,22 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
         hasNoteRoot: !!sectionNoteRootResult,
         namedNotes,
         normalizedNamedNotes
-    });
-    let chords = chordDetection.chords;
+    };
+    let chordDetection = detectChordsForBassMode({ ...detectArgs, tonalOptions: toTonalDetectOptions(detectSettings) });
+    const tonalFilters = [];
+    if (detectSettings.assumePerfectFifth) {
+        tonalFilters.push('assume perfect fifth');
+    }
+    if (detectSettings.hide_mb6) {
+        tonalFilters.push('mb6 hidden');
+        if (chordDetection.chords.length === 0) {
+            // Never leave the User with nothing: if mb6 was the only reading, show it.
+            chordDetection = detectChordsForBassMode({ ...detectArgs, tonalOptions: toTonalDetectOptions({ ...detectSettings, hide_mb6: false }) });
+            tonalFilters[tonalFilters.length - 1] = 'mb6 shown (only reading)';
+        }
+    }
+    let chords = detectSettings.assumePerfectFifth ? filterNo5Suggestions(chordDetection.chords) : chordDetection.chords;
+    result.tonalFilters = tonalFilters;
     result.normalizedNamedNotes = normalizedNamedNotes;
     result.scale = [];
     if (Array.isArray(result.normalizedNamedNotes) && result.normalizedNamedNotes.length > 0) {
@@ -120,9 +165,9 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
  *          lowest played note, so it is still the bass.
  *  ANY     no injection: each note is tried as the bass, results merged with root-position readings first.  A placed noteRoot
  *          still forces the bass (it behaves as ROOT). */
-function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSectionNotes, rootKey, hasNoteRoot, namedNotes, normalizedNamedNotes }) {
+function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSectionNotes, rootKey, hasNoteRoot, namedNotes, normalizedNamedNotes, tonalOptions = {} }) {
     const asRoot = (note = '') => ({
-        chords: Chord.detect(normalizedNamedNotes),
+        chords: Chord.detect(normalizedNamedNotes, tonalOptions),
         effectiveBassMode: BASS.ROOT,
         note,
         notes: normalizedNamedNotes
@@ -135,7 +180,7 @@ function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSecti
     if (requestedBassMode === BASS.LOWEST) {
         const pitched = collectPlayedPitchesByStyle(tableSectionNotes, styleNumForSourceSet(tonalSourceSet));
         if (pitched) {
-            return detectLowest(pitched, rootKey, hasNoteRoot);
+            return detectLowest(pitched, rootKey, hasNoteRoot, tonalOptions);
         }
         note = tonalSourceSet === TonalSourceSet.NAMEDNOTE
             ? 'lowest needs MIDI pitch; named notes have none, so every note was tried as the bass'
@@ -148,7 +193,7 @@ function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSecti
     }
     const pitchClasses = normalizeChord(namedNotes, rootKey);
     return {
-        chords: detectWithEveryBass(pitchClasses),
+        chords: detectWithEveryBass(pitchClasses, tonalOptions),
         effectiveBassMode: BASS.ANY,
         note,
         notes: pitchClasses
@@ -184,7 +229,7 @@ function collectPlayedPitchesByStyle(sectionNotes, styleNum) {
     return midinums.length > 0 ? midinums : null;
 }
 
-function detectLowest(midinums, rootKey, hasNoteRoot) {
+function detectLowest(midinums, rootKey, hasNoteRoot, tonalOptions = {}) {
     // One entry per pitch class, at its lowest pitch (duplicates of a class at other octaves do not change the chord).
     const lowestByClass = new Map();
     midinums.forEach((midinum) => {
@@ -207,7 +252,7 @@ function detectLowest(midinums, rootKey, hasNoteRoot) {
         .sort((left, right) => left - right)
         .map((midinum) => Midi.midiToNoteName(midinum));
     return {
-        chords: Chord.detect(names),
+        chords: Chord.detect(names, tonalOptions),
         effectiveBassMode: BASS.LOWEST,
         note,
         notes: names
@@ -215,11 +260,11 @@ function detectLowest(midinums, rootKey, hasNoteRoot) {
 }
 
 /** Chord.detect once per candidate bass; root-position readings (no slash) first, then slash chords, no duplicates. */
-function detectWithEveryBass(pitchClasses) {
+function detectWithEveryBass(pitchClasses, tonalOptions = {}) {
     const merged = [];
     pitchClasses.forEach((_, index) => {
         const rotated = pitchClasses.slice(index).concat(pitchClasses.slice(0, index));
-        merged.push(...Chord.detect(rotated));
+        merged.push(...Chord.detect(rotated, tonalOptions));
     });
     const unique = [...new Set(merged)];
     return unique.filter((name) => !name.includes('/')).concat(unique.filter((name) => name.includes('/')));
@@ -235,6 +280,7 @@ export function describeTonalBass(tonalResult = {}) {
         `Tonal bass note: ${requested}`,
         effective === requested ? '' : `in effect: ${effective}`,
         tonalResult.tonalBassModeNote || '',
+        tonalResult.tonalFilters?.length ? `filters: ${tonalResult.tonalFilters.join(', ')}` : '',
         tonalResult.rootKey ? `modes use ${tonalResult.rootKeySource || 'Key'} ${tonalResult.rootKey}` : ''
     ].filter(Boolean).join('; ');
     return { text, title, effective, requested, isDefault: requested === BASS.ROOT && effective === BASS.ROOT };

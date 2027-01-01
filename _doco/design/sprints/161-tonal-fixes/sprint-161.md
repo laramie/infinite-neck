@@ -34,20 +34,25 @@ Purpose of this sprint is to:
   - "Iteration 4": One Tonal option, the Tonal Bass Note (root / lowest / any), per Song, on Chart > Options under "Tonal.js: Suggestions", plus a `/ctb` chooser. Also the Chart Input `no5` chord fix (QA recipe 10), and a CSS wrap fix for the all-chords list.
     - See input: [design document](161-design.md), Iteration 4
     - See output report: [161-it4-implementation-report](161-it4-implementation-report.md)
-    - QA: the wrap fix did not work (no break opportunities between the chord spans); see [161-it5-analysis](161-it5-analysis.md) section 1.
+    - QA: the wrap fix did not work (no break opportunities between the chord spans); fixed with flex-wrap, and a min-width on the current-value span so `<choose>` stays readable. See [161-it5-analysis](161-it5-analysis.md) section 1.
 
-  - "Iteration 5" (analysis only, not coded): suggestion filters (no5 / assume perfect fifth, mb6, slash) and the Δ display substitution, plus the wrap fix.
+  - "Iteration 5" (analysis only): suggestion filters (no5 / assume perfect fifth, mb6, slash) and the Δ display substitution, plus the wrap fix.
     - See input: [design document](161-design.md), Iteration 5
     - See analysis: [161-it5-analysis](161-it5-analysis.md)
+
+  - "Iteration 6": three per-Song checkboxes: Assume a perfect fifth and Hide mb6 (under "Tonal.js: Suggestions"), and Show maj7 as Δ (new "Chart: display" group, bare Δ only, view only). The slash-chord filter was dropped. The mb6 option key is `tonalHide_mb6`. Browser QA: all recipes PASS.
+    - See input: [design document](161-design.md), Iteration 6
+    - See output report: [161-it6-implementation-report](161-it6-implementation-report.md)
 
 ## Later sprint / deferrals (Sprint 161)
 
 Decided out of scope for this sprint, in the Iteration 4 discussion:
 
 - **Added and filtered chords**: a filter box and custom chords (`ChordType.add` is global and non-idempotent, see [161-it1-analysis](161-it1-analysis.md)), and making the hardcoded Western-mode filter visible on Chart > Options.
-- **`Emb6/C` filter**: a view filter that hides the extra `mb6` reading. For now `mb6` chords are allowed and left as is.
-- **`assumePerfectFifth`**: not an option. `no5` forms work out of the box (suggested in Chart Input since it4). If wanted later, it is a possible *view filter*.
-- **Delta (Δ) display checkbox**: Δ is a display layer, not coded. Not part of the Tonal Bass Note select.
+- **`Emb6/C` filter**: done in Iteration 6 as the "Hide mb6" checkbox (the `mb6` type only). The general list of substitutions and filters stays deferred, as part of the added/filtered boxes above.
+- **`assumePerfectFifth`**: done in Iteration 6 as the "Assume a perfect fifth" checkbox.
+- **Delta (Δ) display checkbox**: done in Iteration 6 (maj7 only, bare Δ, chart side only). A list of user-editable substitutions stays deferred.
+- **Slash-chord filter**: dropped in Iteration 6; Tonal.js defaults for slash chords are respected.
 - **Per-table or per-Section bass note**: the setting is per Song only.
 - **Tutorial / Workbook**: strict mode may not reach the new option; left alone.
 

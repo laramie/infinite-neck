@@ -79,7 +79,7 @@ Storage (per Song, `Song.chartOptions`, the same pattern as `stripTonalRoots` an
 | Key | Default | Layer |
 |---|---|---|
 | `tonalAssumeFifth` | false | suggestion |
-| `tonalHideMb6` | false | suggestion |
+| `tonalHide_mb6` | false | suggestion |
 | `tonalHideSlash` | false | suggestion (optional, 4.4) |
 | `chartDeltaForMaj7` | false | display |
 

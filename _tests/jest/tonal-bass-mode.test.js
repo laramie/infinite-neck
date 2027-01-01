@@ -42,12 +42,12 @@ describe('Constants.normalizeTonalBassMode', () => {
 
 describe('getTonalDetectOptions', () => {
     test('reads Song.chartOptions, defaults to root, normalizes garbage, and an override wins', () => {
-        expect(getTonalDetectOptions(undefined)).toEqual({ tonalBassMode: 'root' });
-        expect(getTonalDetectOptions({})).toEqual({ tonalBassMode: 'root' });
-        expect(getTonalDetectOptions(songWith('lowest'))).toEqual({ tonalBassMode: 'lowest' });
-        expect(getTonalDetectOptions(songWith('any'))).toEqual({ tonalBassMode: 'any' });
-        expect(getTonalDetectOptions(songWith('nope'))).toEqual({ tonalBassMode: 'root' });
-        expect(getTonalDetectOptions(songWith('lowest'), { tonalBassMode: 'any' })).toEqual({ tonalBassMode: 'any' });
+        expect(getTonalDetectOptions(undefined)).toEqual({ tonalBassMode: 'root', assumePerfectFifth: false, hide_mb6: false });
+        expect(getTonalDetectOptions({})).toMatchObject({ tonalBassMode: 'root' });
+        expect(getTonalDetectOptions(songWith('lowest'))).toMatchObject({ tonalBassMode: 'lowest' });
+        expect(getTonalDetectOptions(songWith('any'))).toMatchObject({ tonalBassMode: 'any' });
+        expect(getTonalDetectOptions(songWith('nope'))).toMatchObject({ tonalBassMode: 'root' });
+        expect(getTonalDetectOptions(songWith('lowest'), { tonalBassMode: 'any' })).toMatchObject({ tonalBassMode: 'any' });
     });
 });
 
