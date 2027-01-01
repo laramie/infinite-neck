@@ -438,6 +438,20 @@ export const songFileV2Schema = {
                 additionalProperties: false
             }
         },
+        // Sprint 161 it7: custom Tonal.js chord types, per Song; omitted when empty.  intervals are Tonal interval names from the root.
+        customChords: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    name: { type: 'string', minLength: 1 },
+                    aliases: { type: 'array', items: { type: 'string', minLength: 1 } },
+                    intervals: { type: 'array', minItems: 2, items: { type: 'string', minLength: 1 } }
+                },
+                required: ['name', 'aliases', 'intervals'],
+                additionalProperties: false
+            }
+        },
         pluginFiringOrder: {
             type: 'array',
             items: { type: 'string', minLength: 1 }

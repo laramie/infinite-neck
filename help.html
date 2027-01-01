@@ -1209,6 +1209,7 @@
                         <li><a href="#noteTypes-tonalSourceSet">Using different note types with tonalSourceSet</a></li>
                         <li><a href="#settingNoteRootTonal">Setting noteRoot for Tonal.js</a></li>
                         <li><a href="#tonalChordNames">Tonal.js Chord Names</a></li>
+                        <li><a href="#tonalCustomChords">Tonal.js Custom Chords</a></li>
                         <li><a href="#tonalModeNames">Tonal.js Mode Names</a></li>
                     </ul>
                 <li><a href="#options">Options</a></li>
@@ -2579,6 +2580,8 @@ then you'll get three bars on the Chart, the first with the chord, the second tw
    <b>Show Next Line</b> to have the <b>Line</b> chart show the upcoming chart line in addition to the chart line the current Section is on.</p>
 <p>The <b>Chart Names</b> textarea determines which additional Chart Positions will be available in <span class="GUIReferenceInline">Chart &gt; Details :: <b>Position</b></span>.  You 
 can add your own, or edit the list.  Some built-in Chart Positions will remain.</p>
+<p>The <b>Custom chords</b> textarea adds your own Tonal.js chord names to this Song, one per line, such as
+<span class="menuExampleLine">maj7sus2, M7sus2 = 1P 2M 5P 7M</span>. See <a href="#tonalCustomChords">Tonal.js Custom Chords</a>.</p>
 <a name='divChartTab'></a>
 <h3>Chart &gt; Chart  Tab</h3>
 <p>A full LeadSheet chart appears here, based on the options in <span class="GUIReferenceInline">Chart &gt; Options</span>.</p>
@@ -5223,6 +5226,7 @@ Main:
     <li><a href="#noteTypes-tonalSourceSet">Using different note types with tonalSourceSet</a></li>
     <li><a href="#settingNoteRootTonal">Setting noteRoot for Tonal.js</a></li>
     <li><a href="#tonalChordNames">Tonal.js Chord Names</a></li>
+    <li><a href="#tonalCustomChords">Tonal.js Custom Chords</a></li>
     <li><a href="#tonalModeNames">Tonal.js Mode Names</a></li>
 </ul>
 <p>The TonalPicker is our widget that uses <a href="https://tonaljs.github.io/tonal/docs">Tonal.js</a> 
@@ -5607,6 +5611,42 @@ The Instrument toolbars can be hidden and shown with keyboard shortcut
 
 </pre>
 </p>
+
+<a name="tonalCustomChords"></a>
+<h3>Tonal.js Custom Chords</h3>
+
+<p>Tonal.js has no name for some chords. For example, the notes C D G B are named <b>GMadd4/C</b> or <b>Bmb6b9/C</b>, but not
+   <b>Cmaj7sus2</b>. You can add your own chord names, for the current Song only, in
+   <span class="GUIReferenceInline">Chart &gt; Options :: <b>Custom chords</b></span>. They are saved with the Song. Once added, a custom chord is
+   suggested by the <a href="#TonalPicker">TonalPicker</a> (including the all-chords list) and is accepted in <span class="GUIReferenceInline">Chart &gt; Input</span>, for all twelve roots.</p>
+
+<p>Write one chord per line: the chord's name, then any other names for it, separated by commas, then <b>=</b>, then the intervals from the root, separated by spaces:</p>
+<pre style="margin-left: 4em; border: 2px solid green; padding: 1em;">
+maj7sus2, M7sus2, &Delta;sus2 = 1P 2M 5P 7M
+</pre>
+<ul>
+    <li>The first name is the one <span class='productsmaller'>infinite-neck</span> prints (<b>Cmaj7sus2</b>); the others are also understood (<b>CM7sus2</b>).</li>
+    <li>The intervals must start with <b>1P</b>, the root, and there must be at least two. They are not notes: C D G B is <b>1P 2M 5P 7M</b> (count up from the root C).</li>
+    <li>Names must not contain spaces, commas, <b>=</b>, <b>/</b>, <b>&lt;</b>, <b>&gt;</b>, <b>&amp;</b> or quote marks, and must not begin with a letter Tonal.js would read as part of the root (a name starting with <b>b</b>, <b>#</b> or <b>x</b>).</li>
+    <li>A name that is already a chord, or a set of notes that already has a chord name, is refused. The red message under the box shows the existing chord in this same format, so you can see what it is called. Nothing is changed until every line is correct.</li>
+</ul>
+
+<p>Tonal.js interval names (you can also write <b>M2</b> for <b>2M</b>):</p>
+<table border='1' cellpadding='4' cellspacing='0'>
+<tr><th>Semitones</th><th>Simple Interval</th><th>Compound / Extension</th><th>Common Chord Usage</th></tr>
+<tr><td>0</td><td><b>1P</b> (Perfect Unison)</td><td>8P (Perfect Octave)</td><td>Root</td></tr>
+<tr><td>1</td><td><b>2m</b> (Minor 2nd)</td><td>9m (Minor 9th)</td><td>b9</td></tr>
+<tr><td>2</td><td><b>2M</b> (Major 2nd)</td><td>9M (Major 9th)</td><td>sus2, add9, 9</td></tr>
+<tr><td>3</td><td><b>3m</b> (Minor 3rd)</td><td>10m (Minor 10th) / 9A</td><td>m, dim, #9</td></tr>
+<tr><td>4</td><td><b>3M</b> (Major 3rd)</td><td>10M (Major 10th)</td><td>Major triads/chords</td></tr>
+<tr><td>5</td><td><b>4P</b> (Perfect 4th)</td><td>11P (Perfect 11th)</td><td>sus4, 11</td></tr>
+<tr><td>6</td><td><b>4A</b> (Aug 4th) / <b>5d</b> (Dim 5th)</td><td>11A (Aug 11th)</td><td>#11, b5, dim</td></tr>
+<tr><td>7</td><td><b>5P</b> (Perfect 5th)</td><td>12P (Perfect 12th)</td><td>Standard 5th</td></tr>
+<tr><td>8</td><td><b>5A</b> (Aug 5th) / <b>6m</b> (Minor 6th)</td><td>13m (Minor 13th)</td><td>aug, #5, b13</td></tr>
+<tr><td>9</td><td><b>6M</b> (Major 6th) / <b>7d</b> (Dim 7th)</td><td>13M (Major 13th)</td><td>6, dim7, 13</td></tr>
+<tr><td>10</td><td><b>7m</b> (Minor 7th)</td><td>14m (Minor 14th)</td><td>Dominant 7, m7</td></tr>
+<tr><td>11</td><td><b>7M</b> (Major 7th)</td><td>14M (Major 14th)</td><td>maj7</td></tr>
+</table>
 
 <a name="tonalModeNames"></a>
 <h3>Tonal.js Mode Names</h3>

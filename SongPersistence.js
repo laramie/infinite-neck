@@ -8,6 +8,7 @@ import { normalizeSongGates } from './templates/display-options/displayOptionsGa
 import { normalizeSongDisplayOptionsDefault } from './templates/display-options/displayOptionsMeta.js';
 import { isSongTutorialPersistable } from './Tutorial.js';
 import { isPrintTileID } from './printlayout.js';
+import { normalizeCustomChords } from './CustomChords.js';
 
 const DEFAULT_CHART_HEAD_NAMES = [
     Constants.SECTION_CHART_POSITION.HEAD,
@@ -341,6 +342,8 @@ export class SongPersistence {
             this.chartOptions[key] = this.chartOptions[key] === true;
         });
         this.chartOptions.globalCaption = typeof this.chartOptions.globalCaption === 'string' ? this.chartOptions.globalCaption : '';
+        // Sprint 161 it7: the Song's own Tonal.js chord types; installed into Tonal by Globals.setSong().
+        this.customChords = normalizeCustomChords(obj.customChords);
         this.pluginFiringOrder = normalizePluginFiringOrder(this.pluginFiringOrder);
         this.myTunings = normalizeMyTunings(this.myTunings);
         this.info = normalizeSongInfo(this.info);
@@ -418,7 +421,7 @@ export class SongPersistence {
                 return isSongTutorialPersistable(value) ? normalizeSongTutorial(value) : undefined;
             }
         }
-        if (key === 'functionSymbolSets' && Array.isArray(value) && value.length === 0) {
+        if ((key === 'functionSymbolSets' || key === 'customChords') && Array.isArray(value) && value.length === 0) {
             return undefined;
         }
         if (key === 'chartWidgetTemplates') {

@@ -603,10 +603,16 @@ export function createChartInputController(deps = {}) {
     focusField(chordField, selectAll);
   }
 
+  /** Sprint 161 it7: the chord catalog is built from Tonal's chord types, which change with the Song's custom chords. */
+  function refreshCatalogs() {
+    state.chordCatalog = buildChordSuggestionCatalog();
+  }
+
   return {
     ensurePanel,
     focusChordField,
     refreshFromSection,
+    refreshCatalogs,
     updateSuggestionsForField,
     getState: () => ({ ...state })
   };

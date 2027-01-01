@@ -7,6 +7,7 @@ import {
     getTonalForTable,
     describeTonalBass
 } from './TonalFunctions.js';
+import { formatCustomChordsText } from './CustomChords.js';
 
 import { 
     buildTonalPickerSet, 
@@ -849,6 +850,11 @@ export function printChartOptions(theSong) {
         + "<label class='songChartGlobalCaptionLabel' for='songChartGlobalCaptionTextarea'>Global Caption</label>"
         + `<textarea id='songChartGlobalCaptionTextarea' class='songChartGlobalCaptionTextarea' rows='4' aria-label='Global Caption'>${escapeHtmlAttribute(chartOptions.globalCaption)}</textarea>`
         + "</div>";
+    const customChordsEditor = "<div class='sectionPrinterChartOptionsCustomChords'>"
+        + "<label class='songCustomChordsLabel' for='songCustomChordsTextarea' title='Your own Tonal.js chord types for this Song.  See Help: Tonal.js Custom Chords.'>Custom chords</label>"
+        + `<textarea id='songCustomChordsTextarea' class='songCustomChordsTextarea' rows='5' spellcheck='false' aria-label='Custom chords' placeholder='maj7sus2, M7sus2 = 1P 2M 5P 7M'>${escapeHtmlAttribute(formatCustomChordsText(theSong?.customChords))}</textarea>`
+        + "<div class='songCustomChordsError' role='alert' hidden></div>"
+        + "</div>";
     return "<div id='sectionPrinterChartOptions'>"
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--left'>"
         + formatSongChartOptionCheckbox('chords', chartOptions.chords, 'Show chord line')
@@ -865,6 +871,7 @@ export function printChartOptions(theSong) {
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--right'>"
         + headNamesEditor
         + globalCaptionEditor
+        + customChordsEditor
         + "</div>"
         + "</div>";
 }

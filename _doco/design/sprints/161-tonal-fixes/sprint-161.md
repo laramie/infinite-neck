@@ -44,12 +44,17 @@ Purpose of this sprint is to:
     - See input: [design document](161-design.md), Iteration 6
     - See output report: [161-it6-implementation-report](161-it6-implementation-report.md)
 
+  - "Iteration 7": per-Song custom Tonal.js chords (`Song.customChords`), a textarea on Chart > Options (`maj7sus2, M7sus2 = 1P 2M 5P 7M`), validation with a red label, and a Help topic with the interval table. Helper, exclude list and Western-mode filter stay deferred.
+    - See input: [design document](161-design.md), Iteration 7, and [161-custom-chords-analysis](161-custom-chords-analysis.md)
+    - See output report: [161-it7-implementation-report](161-it7-implementation-report.md) (includes browser QA recipes)
+    - QA PASS recipes in `161-it7-implementation-report.md`
+
 ## Later sprint / deferrals (Sprint 161)
 
 Decided out of scope for this sprint, in the Iteration 4 discussion:
 
 - **Added and filtered chords**: a filter box and custom chords (`ChordType.add` is global and non-idempotent, see [161-it1-analysis](161-it1-analysis.md)), and making the hardcoded Western-mode filter visible on Chart > Options.
-  - **Custom chords (e.g. `Cmaj7sus2` = C D G B)**: analysis done, no code. Store as a formula (intervals plus names) in a new `Song.customChords` field, edited in a textarea, with an optional "From notes" helper later; one owner module resets and re-adds the Tonal chord dictionary per Song. See [161-custom-chords-analysis](161-custom-chords-analysis.md).
+  - **Custom chords (e.g. `Cmaj7sus2` = C D G B)**: done in Iteration 7 (textarea, per-Song, no helper). Analysis: [161-custom-chords-analysis](161-custom-chords-analysis.md). Still deferred: the "From notes" helper, the exclude-list box, the Western-mode filter, import from a template or Workbook.
 - **`Emb6/C` filter**: done in Iteration 6 as the "Hide mb6" checkbox (the `mb6` type only). The general list of substitutions and filters stays deferred, as part of the added/filtered boxes above.
 - **`assumePerfectFifth`**: done in Iteration 6 as the "Assume a perfect fifth" checkbox.
 - **Delta (Δ) display checkbox**: done in Iteration 6 (maj7 only, bare Δ, chart side only). A list of user-editable substitutions stays deferred.

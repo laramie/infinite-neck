@@ -451,7 +451,7 @@ Defer helper.  Rely on User to consult help file and follow grammar for now:
 maj7sus2, M7sus2, Δsus2 = 1P 2M 5P 7M
 ```
 
-Help file should echo the 12 pitch names allowed from Tonal.js (1P, 2M, etc ).
+Help file should echo the pitch/interval names allowed from Tonal.js (1P, 2M, etc ).
 Construct a help topic from this, or from Tonal.js itself: 
 ```
 Semitones	Simple Interval	Compound / Extension	Common Chord Usage

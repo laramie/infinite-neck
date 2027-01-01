@@ -64,6 +64,7 @@ import {
 	document_keyup
 } from './key-handlers.js';
 import { createChartInputController } from './ChartInput.js';
+import { parseCustomChordsText, formatCustomChordErrors, formatCustomChordsText, applyCustomChords } from './CustomChords.js';
 import {
 	beatsLooping,
 	restartLoopSections,
@@ -2519,6 +2520,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		getSong().resetRecording?.();
 		syncRecordingViews();
 		getSong().fixupCurrentIndexForLoadedSong();
+		chartInputController?.refreshCatalogs();   //Sprint 161 it7: Tonal's chord types now include this Song's custom chords
 		// Sprint 148 it3: the SELECT is built from built-ins + THIS Song's User sets; sectionChanged() below
 		// re-applies whichever set Section 1's stored DisplayOptions name.
 		FunctionSymbolsBuilder.onSongOpened();
@@ -3494,6 +3496,26 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		if (doSectionChanged){
 			sectionChanged();
 		}
+	}
+
+	/** Sprint 161 it7: Chart > Options "Custom chords" textarea.  All or nothing: any bad line leaves the Song as it was and shows
+	 *  the problems in the red label under the textarea.  Returns true when the text was accepted. */
+	export function linkToSongCustomChords(text) {
+		const { chords, errors } = parseCustomChordsText(text);
+		const errorLabel = $('.songCustomChordsError');
+		if (errors.length > 0) {
+			errorLabel.text(formatCustomChordErrors(errors).join('\n')).prop('hidden', false);
+			return false;
+		}
+		errorLabel.text('').prop('hidden', true);
+		if (formatCustomChordsText(chords) === formatCustomChordsText(getSong().customChords)) {
+			return true;
+		}
+		getSong().customChords = chords;
+		applyCustomChords(chords);
+		chartInputController?.refreshCatalogs();
+		sectionChanged();
+		return true;
 	}
 
 	export function linkToSongChartHeadNames(headNames) {
@@ -4691,6 +4713,9 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		bindDelegatedEvent('change blur', '.songChartHeadNamesTextarea', function() {
 			const headNames = SectionPrinter.parseChartHeadNamesTextarea($(this).val());
 			linkToSongChartHeadNames(headNames);
+		});
+		bindDelegatedEvent('change blur', '.songCustomChordsTextarea', function() {
+			linkToSongCustomChords($(this).val());
 		});
 		bindDelegatedEvent('change blur', '.songChartGlobalCaptionTextarea', function() {
 			const globalCaption = String($(this).val());

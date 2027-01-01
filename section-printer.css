@@ -209,20 +209,42 @@
 }
 
 .sectionPrinterChartOptionsHeadNames,
-.sectionPrinterChartOptionsGlobalCaption {
+.sectionPrinterChartOptionsGlobalCaption,
+.sectionPrinterChartOptionsCustomChords {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.4em;
 }
 
-.sectionPrinterChartOptionsGlobalCaption {
+.sectionPrinterChartOptionsGlobalCaption,
+.sectionPrinterChartOptionsCustomChords {
   margin-top: 0.8em;
 }
 
 .songChartHeadNamesLabel,
-.songChartGlobalCaptionLabel {
+.songChartGlobalCaptionLabel,
+.songCustomChordsLabel {
   font-weight: bold;
+}
+
+.songCustomChordsTextarea {
+  width: min(24em, 60vw);
+  min-width: 14em;
+  min-height: 7em;
+  resize: vertical;
+  font-family: monospace;
+}
+
+.songCustomChordsError {
+  color: #c00;
+  font-weight: bold;
+  max-width: min(24em, 60vw);
+  white-space: pre-wrap;
+}
+
+.songCustomChordsError[hidden] {
+  display: none;
 }
 
 .songChartGlobalCaptionTextarea {
