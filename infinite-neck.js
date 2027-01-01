@@ -433,6 +433,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			toggleDisplayOptionsShowMessages,
 			highlightOneNote,
 			leaveFullscreen,
+			linkToSongChartOption,
 			printSections,
 			printSectionsInput,
 			printSectionsNotes,
@@ -3485,6 +3486,9 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 		if (optionName === 'addTransposedRootToChord' && optionValue === true && getSong().chartOptions.stripTonalRoots !== true) {
 			optionValue = false;
 		}
+		if (optionName === 'tonalBassMode') {
+			optionValue = Constants.normalizeTonalBassMode(optionValue);
+		}
 		getSong().chartOptions[optionName] = optionValue;
 		let doSectionChanged = (arguments.length < 3) ? true : arguments[2];
 		if (doSectionChanged){
@@ -4680,6 +4684,9 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			if (optionName) {
 				linkToSongChartOption(optionName, $(this).val());
 			}
+		});
+		bindDelegatedEvent('change', '.songChartTonalBassModeSelect', function() {
+			linkToSongChartOption('tonalBassMode', $(this).val());
 		});
 		bindDelegatedEvent('change blur', '.songChartHeadNamesTextarea', function() {
 			const headNames = SectionPrinter.parseChartHeadNamesTextarea($(this).val());

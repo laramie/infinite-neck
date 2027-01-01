@@ -338,6 +338,9 @@ describe('key-handlers spacebar mapping', () => {
 			}),
 			highlightOneNote: jest.fn(),
 			leaveFullscreen: jest.fn(),
+			linkToSongChartOption: jest.fn((name, value) => {
+				song.chartOptions = { ...(song.chartOptions || {}), [name]: value };
+			}),
 			printSections: jest.fn(),
 			printSectionsNotes: jest.fn(),
 			printSectionsOptions: jest.fn(),
@@ -597,6 +600,25 @@ describe('key-handlers spacebar mapping', () => {
 		expect(song.tutorial).toEqual({ level: 'none' });
 		performCmdAction(item, { caption: '&lt;>' });
 		expect(song.tutorial.caption).toBe('<>');
+	});
+
+	test('setTonalBassMode sets Song.chartOptions.tonalBassMode, and getValue reflects it (Sprint 161 it4)', () => {
+		delete song.chartOptions;
+		expect(getValue('tonalBassMode')).toBe('root');
+
+		const lowest = performCmdAction({ action: 'setTonalBassMode', value: 'lowest' });
+		expect(lowest.result).toBe('tonal bass note: lowest');
+		expect(lowest.preserveMenuStack).toBe(true);
+		expect(song.chartOptions.tonalBassMode).toBe('lowest');
+		expect(getValue('tonalBassMode')).toBe('lowest');
+
+		performCmdAction({ action: 'setTonalBassMode', value: 'any' });
+		expect(getValue('tonalBassMode')).toBe('any');
+
+		//garbage normalizes to root
+		const bad = performCmdAction({ action: 'setTonalBassMode', value: 'bogus' });
+		expect(bad.result).toBe('tonal bass note: root');
+		expect(getValue('tonalBassMode')).toBe('root');
 	});
 
 	test('presentation submenu actions toggle mode and invoke Display Options save/clear without popping', () => {

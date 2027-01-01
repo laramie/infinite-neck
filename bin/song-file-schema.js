@@ -1,5 +1,5 @@
 import Ajv2020 from 'ajv/dist/2020.js';
-import { SECTION_CHART_CAPTION_WIDTH, SONG_CHART_BAR_CLASS } from '../Constants.js';
+import { SECTION_CHART_CAPTION_WIDTH, SONG_CHART_BAR_CLASS, TONAL_BASS_MODE_VALUES } from '../Constants.js';
 import { DISPLAY_OPTION_KEYS } from '../templates/display-options/displayOptionsMeta.js';
 
 const INTEGER_LIKE_PATTERN = '^-?\\d+$';
@@ -294,6 +294,7 @@ const chartOptionsSchema = {
         showNextLine: { type: 'boolean' },
         stripTonalRoots: { type: 'boolean' },
         addTransposedRootToChord: { type: 'boolean' },
+        tonalBassMode: { type: 'string', enum: [...TONAL_BASS_MODE_VALUES] },
         HEADNames: {
             type: 'array',
             items: { type: 'string' }

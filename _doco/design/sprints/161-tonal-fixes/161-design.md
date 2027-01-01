@@ -133,3 +133,279 @@ Optional, small CSS fix: let .spanTonal_chords_all wrap, with white-space: norma
 
 Please procede to coding Iteration 4 with the QA report, the guidance, and answers in this section.
 
+See output report: [161-it4-implementation-report](161-it4-implementation-report.md)
+
+## Iteration 4 QA testing report
+
+1. Chart Input: PASS
+
+2. PASS, but UI funny.  "roo*" truncation of "root" looks weird.  In next iteration we'll fix this and put some chrome around it in the Tonal picker.  Plain text looks unfinished.  Not for coding or fixing right now--we'll mock up a UI widget for it.
+
+3. PASS.
+
+4. PASS.
+
+5. PASS.  No root injected and scientific pitches displayed. `noteRoot:C bass:lowest» E3,G4,C5:`  (Yay!)  
+
+6. PASS. Chords listed: Cmaj7Emb6Emb6/CCmaj7/ECmaj7/GEmb6/GCmaj7/BEmb6/B
+
+7. PASS. Chords listed: CMEm#5Em#5/CCM/ECM/GEm#5/G
+
+8. PASS.
+
+9. PASS.
+
+10. PASS.
+
+11. PASS. /ctb Updates two open sections with "Chart > Notes" open, one section on SingleNote one section on NamedNote.
+
+12. Wrap may not be happening, or need to refresh correct stylesheet: 
+  - SingleNote; "any"; notes: C,E,G,B,D,A.
+  - chords: Cmaj13CM7add13D13sus4E7sus4#9b13Am11B7#5sus4b9#9D13sus4/CAm11/CCmaj13/DCM7add13/DAm11/DCmaj13/ECM7add13/ED13sus4/EAm11/ECmaj13/GCM7add13/GD13sus4/GAm11/GCmaj13/ACM7add13/AD13sus4/ACmaj13/BCM7add13/BD13sus4/BAm11/B`
+  - did not wrap.  
+  Here is the html: 
+```
+  <span class="TonalPickerAllChords"><span>Cmaj13</span><span>CM7add13</span><span>D13sus4</span><span>E7sus4#9b13</span><span>Am11</span><span>B7#5sus4b9#9</span><span>D13sus4/C</span><span>Am11/C</span><span>Cmaj13/D</span><span>CM7add13/D</span><span>Am11/D</span><span>Cmaj13/E</span><span>CM7add13/E</span><span>D13sus4/E</span><span>Am11/E</span><span>Cmaj13/G</span><span>CM7add13/G</span><span>D13sus4/G</span><span>Am11/G</span><span>Cmaj13/A</span><span>CM7add13/A</span><span>D13sus4/A</span><span>Cmaj13/B</span><span>CM7add13/B</span><span>D13sus4/B</span><span>Am11/B</span></span>
+```
+  Here is the inline style from the built-up index page of the app:
+```
+.spanTonalDetails,
+.TonalPickerHoriz,
+.captionRowTonalInfo {
+    padding: 0;
+    margin: 0;
+}
+.tonalPicker {
+    font-size: 90%;
+    display: block;
+    margin:0;
+    padding: 0;
+    white-space: normal;
+    border: 1px solid green;
+    background-color: #fbd094;
+}
+.tonalPicker-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    gap: 0.5em;
+    padding: 0.4em;
+}
+.spanTonal_modes, 
+.spanTonal_chords {
+    padding: 0.01em;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.spanTonal_modes{
+    padding-left: 0.4em;
+}
+
+.tonalPicker button {
+    flex: 0 0 auto;
+    padding-top: 0.3em;
+    padding-bottom: 0.3em;
+    padding-left: 0.4em;
+    padding-right: 0.4em;
+    border-radius: 1px;
+    border: 1px solid gray;
+    box-shadow: 2px 1px 4px black;
+    transition: all 0.1s ease;
+    
+}
+.tonalPicker button:active {
+    flex: 0 0 auto;
+    box-shadow: 2px 1px 3px rgb(31, 62, 0);
+    transform: translateY(3px); /* Move the button down slightly */
+}
+.tonalPicker button.AllChordsBtn {
+    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
+}
+.tonalPicker button.AllModesBtn {
+    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
+}
+.tonalPicker button.SaveToChartBtn {
+    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
+}
+.tonalSourceSelectLabel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 0.08em;
+    border: 1px solid rgba(59, 33, 10, 0.55);
+    background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(122,74,22,0.08) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 1px 1px 2px rgba(54, 29, 8, 0.18);
+}
+.tonalSourceSelectLabel[data-tonal-source-set="NamedNote"] {
+    border-radius: 0;
+}
+.tonalSourceSelectLabel[data-tonal-source-set="SingleNote"] {
+    border-radius: 1em 0 0 0;
+}
+.tonalSourceSelectLabel[data-tonal-source-set="TinyNote"] {
+    border-radius: 999px;
+}
+.tonalSourceSelect {
+    flex: 0 0 auto;
+    width: 2.85em;
+    min-width: 2.85em;
+    max-width: 2.85em;
+    padding: 0.18em 1em 0.18em 0.38em;
+    border: 1px solid #4b3524;
+    background: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%);
+    color: #2f1c0d;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(100, 56, 13, 0.16);
+    font-weight: 700;
+    font-size: 0.82em;
+    line-height: 1.1;
+    text-align: center;
+    text-align-last: center;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+.tonalSourceSelectLabel::after {
+    content: "▾";
+    position: absolute;
+    right: 0.34em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.64em;
+    color: #5a412b;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    pointer-events: none;
+}
+.tonalSourceSelect:hover {
+    background: linear-gradient(180deg, #fffdf6 0%, #f3d28c 100%);
+}
+.tonalSourceSelect:focus {
+    outline: 2px solid #2678a8;
+    outline-offset: 1px;
+}
+.tonalSourceSelect[data-tonal-source-set="NamedNote"] {
+    border-radius: 0;
+    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), linear-gradient(90deg, rgba(75,53,36,0.17) 0%, rgba(75,53,36,0.17) 100%);
+}
+.tonalSourceSelect[data-tonal-source-set="SingleNote"] {
+    border-radius: 0.95em 0 0 0;
+    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), radial-gradient(circle at 100% 0, rgba(75,53,36,0.14) 0 40%, transparent 41%);
+}
+.tonalSourceSelect[data-tonal-source-set="TinyNote"] {
+    border-radius: 999px;
+    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), radial-gradient(circle, rgba(75,53,36,0.14) 0 28%, transparent 29%);
+}
+.tonalSourceSelect option {
+    font-weight: 700;
+}
+
+
+ul.tonalMode-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: normal; /* allow normal wrapping in the list */
+}
+ul.tonalMode-list li {
+    font-size: 120%;
+    border: 1px dotted gray;
+    margin: 0;
+    margin-left: 1em;
+    padding: 0.3em;
+    line-height: 1.2;
+    white-space: nowrap; /* prevent wrapping and ignore template whitespace */
+}
+ul.tonalMode-list li a {
+    white-space: nowrap; /* also ensure link text doesn't wrap */
+    display: inline-block; /* optional, for more control */
+}
+ul.tonalMode-list li:nth-child(odd) {
+    background-color: #89f9ff;
+}
+
+ul.tonalMode-list li:nth-child(even) {
+    background-color: #09e7f3;
+}
+
+
+.TonalPickerAllChords {
+    white-space: normal;
+}
+.spanTonal_chords_all {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+.tonalBassMarker {
+    font-size: 70%;
+    font-style: italic;
+    padding: 0 0.3em;
+    cursor: help;
+}
+    
+.TonalPickerAllChords span:nth-child(odd) {
+    border: 1px solid black;
+    background-color: #fe9054;
+    padding-left: 0.4em;
+    padding-right: 0.4em;
+}
+.TonalPickerAllChords span:nth-child(even) {
+    border: 1px solid black;
+    background-color: #fd6765;
+    padding-right: 0.4em;
+    padding-left: 0.4em;
+}
+.TonalPickerAllChords span.selectedChord {
+    border: 1px solid black;
+    background-color: #e9fe45;
+    padding-right: 0.4em;
+    padding-left: 0.4em;
+    font-weight: bold;
+}
+
+.TonalPickerAllModes {
+}
+    
+.TonalPickerAllModes span:nth-child(odd) {
+    border: 1px solid black;
+    background-color: #fe9054;
+    padding-left: 0.4em;
+    padding-right: 0.4em;
+}
+.TonalPickerAllModes span:nth-child(even) {
+    border: 1px solid black;
+    background-color: #fd6765;
+    padding-right: 0.4em;
+    padding-left: 0.4em;
+}
+.TonalPickerAllModes span.selectedMode {
+    border: 1px solid black;
+    background-color: #e9fe45;
+    padding-right: 0.4em;
+    padding-left: 0.4em;
+    font-weight: bold;
+}
+
+```
+
+Note that TonalPickerAllChords has `whitespace: normal`
+
+# Iteration 5
+
+See `## Iteration 4 QA testing report` above.  One failure of wrap.  Please advise.
+
+For this next iteration, before coding we want to understand how we can:
+  - filter out "no5" with a checkbox so that string or choice just stops being displayed.  OK in the picklists if they need to be there.  It would be nice if `C,E,Bb` would simply allow the User to select a C7 chord.  Then it is also displayed that way.  But if the option is to select C7no5, but then on the chart C7no5 is shown C7 that is acceptable.
+  - visually filter/replace maj7 with Delta character.  Presumably a checkbox on the Chart>Options page, so that checking the box just makes the substitutions appear song-wide.
+  - similarly a checkbox for mb6 for now, later to possibly be replaced by a list of substitutions for all these.
+  - possibly a checkbox for not doing slash chords if straighforward and it works with how Tonal.js works, not just a string replace.
+
+Please produce a short analysis in 161-it5-analysis.md answering what our options are and a high-level sketch of the implementation and any questions.
+
+

@@ -723,6 +723,42 @@ export var gMenuFile =    {
           "action": "printSectionsLine"
         },
         {
+          "caption": "<b>t</b>onal options",
+          "trigger": "t",
+          "children": [
+            {
+              "caption": "<b>b</b>ass note [${tonalBassMode}]",
+              "trigger": "b",
+              "vars": [
+                "tonalBassMode"
+              ],
+              "children": [
+                {
+                  "caption": "<b>r</b>oot",
+                  "trigger": "r",
+                  "action": "setTonalBassMode",
+                  "value": "root",
+                  "preserveMenuStack": true
+                },
+                {
+                  "caption": "<b>l</b>owest",
+                  "trigger": "l",
+                  "action": "setTonalBassMode",
+                  "value": "lowest",
+                  "preserveMenuStack": true
+                },
+                {
+                  "caption": "<b>a</b>ny",
+                  "trigger": "a",
+                  "action": "setTonalBassMode",
+                  "value": "any",
+                  "preserveMenuStack": true
+                }
+              ]
+            }
+          ]
+        },
+        {
           "caption": "<b>h</b>ide charts",
           "trigger": "h",
           "action": "hideFullscreenAllCharts"

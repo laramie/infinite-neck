@@ -13,12 +13,25 @@ const { Key } = globalThis.Tonal?.Key
 const { Note: TonalNote } = globalThis.Tonal?.Note
     ? globalThis.Tonal
     : await import('tonal');
+const { Midi } = globalThis.Tonal?.Midi
+    ? globalThis.Tonal
+    : await import('tonal');
 
 export const TonalSourceSet = Object.freeze({
     NAMEDNOTE: 'NamedNote',
     SINGLENOTE: 'SingleNote',
     TINYNOTE: 'TinyNote'
 });
+
+const BASS = Constants.TONAL_BASS_MODE;
+
+/** Sprint 161 it4: the Tonal detection settings in effect for a Song.  One place reads `Song.chartOptions`, so the five
+ *  getTonalForTable call sites (pickers, Section Printer, headless dump) need no new argument.
+ *  `overrides` (for tests, or a future per-table value) wins over the Song. */
+export function getTonalDetectOptions(theSong, overrides = {}) {
+    const requested = overrides?.tonalBassMode !== undefined ? overrides.tonalBassMode : theSong?.chartOptions?.tonalBassMode;
+    return { tonalBassMode: Constants.normalizeTonalBassMode(requested) };
+}
 
 export function getChord(chordNameString){
     return Chord.get(chordNameString);
@@ -41,10 +54,12 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     const applyWesternFilter = options.filterWesternScales !== false;
     let rootKey = toTonalSafeNoteName(Constants.noteIDToTonalName(section.rootID));
     result.rootKey = rootKey;
+    result.rootKeySource = 'Key';
     let sectionNoteRootResult = section.getNoteRoot(tablename);//search order: tablename has a Note with `"colorClass": "noteRoot"`, then any other table in section (order: namedNotes, playedNotes, then recordedNotes), and pass back the "noteName" and the tablename, or null if nobody had it.
     if (sectionNoteRootResult){
         rootKey = toTonalSafeNoteName(sectionNoteRootResult.noteName);
         result.rootKey = rootKey;
+        result.rootKeySource = 'noteRoot';
         result.noteRootTablename = sectionNoteRootResult.tablename; 
     }
     let tableSectionNotes = section.sectionNotesByTable?.[tablename] || null;
@@ -57,6 +72,7 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
         if (leadKey && leadKey !== rootKey) {
             rootKey = leadKey;
             result.rootKey = rootKey;
+            result.rootKeySource = 'LeadKey';
         }
     }
     
@@ -65,8 +81,19 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     if (result.rootKey && !noteNamesForDetection.includes(result.rootKey)) {
         noteNamesForDetection.unshift(result.rootKey);
     }
+    // Modes always use the Key-injected pitch classes (a mode needs a tonic), whatever the bass mode.
     let normalizedNamedNotes = normalizeChord(noteNamesForDetection, rootKey);
-    let chords = Chord.detect(normalizedNamedNotes);
+    const requestedBassMode = getTonalDetectOptions(theSong, options).tonalBassMode;
+    const chordDetection = detectChordsForBassMode({
+        requestedBassMode,
+        tonalSourceSet,
+        tableSectionNotes,
+        rootKey,
+        hasNoteRoot: !!sectionNoteRootResult,
+        namedNotes,
+        normalizedNamedNotes
+    });
+    let chords = chordDetection.chords;
     result.normalizedNamedNotes = normalizedNamedNotes;
     result.scale = [];
     if (Array.isArray(result.normalizedNamedNotes) && result.normalizedNamedNotes.length > 0) {
@@ -77,7 +104,140 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     result.chord = tableSectionNotes ? tableSectionNotes.chord : "";
     result.mode = tableSectionNotes ? tableSectionNotes.mode : "";
     result.tonalSourceSet = tonalSourceSet;
+    result.tonalBassMode = chordDetection.effectiveBassMode;
+    result.tonalBassModeRequested = requestedBassMode;
+    result.tonalBassModeNote = chordDetection.note;
+    result.chordDetectNotes = chordDetection.notes;
     return result;
+}
+
+/** What Chord.detect is given, and which reading of each bass mode applies.  Returns { chords, effectiveBassMode, note, notes }:
+ *  `notes` is exactly what was sent to Chord.detect (for ANY, the pitch classes it rotated), `note` explains a fallback or an override.
+ *
+ *  ROOT    today's behaviour: pitch classes, Key (or noteRoot / LeadKey) injected and rotated first.
+ *  LOWEST  no injection: played notes as MIDI-pitched names (C3, E4 ...), lowest first.  Needs a MIDI number on every played
+ *          note of the source set; NamedNote has none, so it falls back to ANY.  A placed noteRoot is given a pitch just below the
+ *          lowest played note, so it is still the bass.
+ *  ANY     no injection: each note is tried as the bass, results merged with root-position readings first.  A placed noteRoot
+ *          still forces the bass (it behaves as ROOT). */
+function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSectionNotes, rootKey, hasNoteRoot, namedNotes, normalizedNamedNotes }) {
+    const asRoot = (note = '') => ({
+        chords: Chord.detect(normalizedNamedNotes),
+        effectiveBassMode: BASS.ROOT,
+        note,
+        notes: normalizedNamedNotes
+    });
+    if (requestedBassMode === BASS.ROOT) {
+        return asRoot();
+    }
+
+    let note = '';
+    if (requestedBassMode === BASS.LOWEST) {
+        const pitched = collectPlayedPitchesByStyle(tableSectionNotes, styleNumForSourceSet(tonalSourceSet));
+        if (pitched) {
+            return detectLowest(pitched, rootKey, hasNoteRoot);
+        }
+        note = tonalSourceSet === TonalSourceSet.NAMEDNOTE
+            ? 'lowest needs MIDI pitch; named notes have none, so every note was tried as the bass'
+            : 'some played notes have no MIDI number, so every note was tried as the bass';
+    }
+
+    // BASS.ANY (requested, or the fallback from LOWEST)
+    if (hasNoteRoot) {
+        return asRoot('noteRoot forces the bass');
+    }
+    const pitchClasses = normalizeChord(namedNotes, rootKey);
+    return {
+        chords: detectWithEveryBass(pitchClasses),
+        effectiveBassMode: BASS.ANY,
+        note,
+        notes: pitchClasses
+    };
+}
+
+function styleNumForSourceSet(tonalSourceSet) {
+    if (tonalSourceSet === TonalSourceSet.SINGLENOTE) {
+        return Note.STYLENUM_SINGLE;
+    }
+    if (tonalSourceSet === TonalSourceSet.TINYNOTE) {
+        return Note.STYLENUM_TINY;
+    }
+    return null;
+}
+
+/** The played notes of one style as MIDI numbers, or null when there are none or any lacks a usable number. */
+function collectPlayedPitchesByStyle(sectionNotes, styleNum) {
+    if (styleNum === null) {
+        return null;
+    }
+    const midinums = [];
+    for (const noteObj of (sectionNotes?.playedNotes || [])) {
+        if (!noteObj || noteObj.styleNum !== styleNum || !noteObj.noteName) {
+            continue;
+        }
+        const midinum = Number.parseInt(noteObj.midinum, 10);
+        if (!Number.isInteger(midinum) || midinum < 0 || midinum > 127) {
+            return null;
+        }
+        midinums.push(midinum);
+    }
+    return midinums.length > 0 ? midinums : null;
+}
+
+function detectLowest(midinums, rootKey, hasNoteRoot) {
+    // One entry per pitch class, at its lowest pitch (duplicates of a class at other octaves do not change the chord).
+    const lowestByClass = new Map();
+    midinums.forEach((midinum) => {
+        const pitchClass = midinum % 12;
+        if (!lowestByClass.has(pitchClass) || midinum < lowestByClass.get(pitchClass)) {
+            lowestByClass.set(pitchClass, midinum);
+        }
+    });
+    let note = '';
+    const rootChroma = hasNoteRoot && rootKey ? TonalNote.get(rootKey).chroma : null;
+    if (Number.isInteger(rootChroma)) {
+        const lowestMidinum = Math.min(...lowestByClass.values());
+        const below = (((lowestMidinum - rootChroma) % 12) + 12) % 12;  // 0 means the lowest played note already is the root
+        if (below > 0 && lowestMidinum - below >= 0) {
+            lowestByClass.set(rootChroma, lowestMidinum - below);
+            note = 'noteRoot was placed just below the lowest played pitch, so it is the bass';
+        }
+    }
+    const names = [...lowestByClass.values()]
+        .sort((left, right) => left - right)
+        .map((midinum) => Midi.midiToNoteName(midinum));
+    return {
+        chords: Chord.detect(names),
+        effectiveBassMode: BASS.LOWEST,
+        note,
+        notes: names
+    };
+}
+
+/** Chord.detect once per candidate bass; root-position readings (no slash) first, then slash chords, no duplicates. */
+function detectWithEveryBass(pitchClasses) {
+    const merged = [];
+    pitchClasses.forEach((_, index) => {
+        const rotated = pitchClasses.slice(index).concat(pitchClasses.slice(0, index));
+        merged.push(...Chord.detect(rotated));
+    });
+    const unique = [...new Set(merged)];
+    return unique.filter((name) => !name.includes('/')).concat(unique.filter((name) => name.includes('/')));
+}
+
+/** What to tell the User about the bass mode behind a getTonalForTable result (Section Printer line, Tonal picker tooltip).
+ *  `isDefault` is true when plain ROOT behaviour is in effect, so callers can show a marker only when it is not. */
+export function describeTonalBass(tonalResult = {}) {
+    const requested = Constants.normalizeTonalBassMode(tonalResult.tonalBassModeRequested);
+    const effective = Constants.normalizeTonalBassMode(tonalResult.tonalBassMode);
+    const text = effective === requested ? `bass:${effective}` : `bass:${requested}\u2192${effective}`;
+    const title = [
+        `Tonal bass note: ${requested}`,
+        effective === requested ? '' : `in effect: ${effective}`,
+        tonalResult.tonalBassModeNote || '',
+        tonalResult.rootKey ? `modes use ${tonalResult.rootKeySource || 'Key'} ${tonalResult.rootKey}` : ''
+    ].filter(Boolean).join('; ');
+    return { text, title, effective, requested, isDefault: requested === BASS.ROOT && effective === BASS.ROOT };
 }
 
 export function getEffectiveTonalSourceSet(sectionNotes){

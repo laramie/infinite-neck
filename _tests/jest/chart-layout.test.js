@@ -56,6 +56,7 @@ describe('chart layout rendering', () => {
             showNextLine: false,
             stripTonalRoots: false,
             addTransposedRootToChord: false,
+            tonalBassMode: Constants.TONAL_BASS_MODE.ROOT,
             HEADNames: ['HEAD', 'BRIDGE', 'CHORUS', 'SOLO', 'CODA'],
             barClass: Constants.SONG_CHART_BAR_CLASS.BOX,
             chartSpacing: 'relaxed',

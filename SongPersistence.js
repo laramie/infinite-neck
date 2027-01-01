@@ -281,6 +281,7 @@ const songDefaults = {
         showNextLine: false,
         stripTonalRoots: false,
         addTransposedRootToChord: false,
+        tonalBassMode: Constants.TONAL_BASS_MODE.ROOT,
         HEADNames: [...DEFAULT_CHART_HEAD_NAMES],
         barClass: Constants.SONG_CHART_BAR_CLASS.BOX,
         chartSpacing: 'relaxed',
@@ -332,6 +333,7 @@ export class SongPersistence {
             ...incomingChartOptions
         };
         this.chartOptions.HEADNames = normalizeChartHeadNames(this.chartOptions.HEADNames);
+        this.chartOptions.tonalBassMode = Constants.normalizeTonalBassMode(this.chartOptions.tonalBassMode);
         this.chartOptions.globalCaption = typeof this.chartOptions.globalCaption === 'string' ? this.chartOptions.globalCaption : '';
         this.pluginFiringOrder = normalizePluginFiringOrder(this.pluginFiringOrder);
         this.myTunings = normalizeMyTunings(this.myTunings);

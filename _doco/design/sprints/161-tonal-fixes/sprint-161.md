@@ -31,8 +31,19 @@ Purpose of this sprint is to:
     - See output report: [161-it3-implementation-report](161-it3-implementation-report.md) (includes the critique of the Iteration 4 ideas and new questions, section 7)
     - See parallel report with the Iteration 4 scope simplified (no `assumePerfectFifth` option, `no5` and `mb6` accepted, filter and custom chords deferred): [161-it3-implementation-report-simpler](161-it3-implementation-report-simpler.md)
 
-  - "Iteration 4" (planned, not coded): Tonal options on Chart > Options (`assumePerfectFifth`, and so on), and a `/ct` command-line chooser.
+  - "Iteration 4": One Tonal option, the Tonal Bass Note (root / lowest / any), per Song, on Chart > Options under "Tonal.js: Suggestions", plus a `/ctb` chooser. Also the Chart Input `no5` chord fix (QA recipe 10), and a CSS wrap fix for the all-chords list.
     - See input: [design document](161-design.md), Iteration 4
-    - Waiting on: answers to the questions in [161-it3-implementation-report](161-it3-implementation-report.md) section 7.4 and [161-it1-analysis](161-it1-analysis.md) Q1 to Q8.
+    - See output report: [161-it4-implementation-report](161-it4-implementation-report.md)
+
+## Later sprint / deferrals (Sprint 161)
+
+Decided out of scope for this sprint, in the Iteration 4 discussion:
+
+- **Added and filtered chords**: a filter box and custom chords (`ChordType.add` is global and non-idempotent, see [161-it1-analysis](161-it1-analysis.md)), and making the hardcoded Western-mode filter visible on Chart > Options.
+- **`Emb6/C` filter**: a view filter that hides the extra `mb6` reading. For now `mb6` chords are allowed and left as is.
+- **`assumePerfectFifth`**: not an option. `no5` forms work out of the box (suggested in Chart Input since it4). If wanted later, it is a possible *view filter*.
+- **Delta (Δ) display checkbox**: Δ is a display layer, not coded. Not part of the Tonal Bass Note select.
+- **Per-table or per-Section bass note**: the setting is per Song only.
+- **Tutorial / Workbook**: strict mode may not reach the new option; left alone.
 
 

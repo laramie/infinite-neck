@@ -258,6 +258,27 @@
   min-width: 7em;
 }
 
+.songChartOptionsGroup {
+  margin: 0.4em 0;
+  padding: 0.3em 0.6em;
+  border: 1px solid gray;
+}
+
+.songChartOptionsGroup legend {
+  font-size: 85%;
+  font-weight: bold;
+  padding: 0 0.4em;
+}
+
+.songChartTonalBassModeSelect {
+  min-width: 7em;
+}
+
+.tonalBassNote {
+  font-style: italic;
+  margin-left: 0.4em;
+}
+
 #sectionPrinterChart {
   display: block;
   max-width: 100%;

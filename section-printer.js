@@ -4,7 +4,8 @@ import {
     toInt
 } from './utils.js';    
 import {
-    getTonalForTable
+    getTonalForTable,
+    describeTonalBass
 } from './TonalFunctions.js';
 
 import { 
@@ -162,6 +163,7 @@ function getEffectiveSongChartOptions(theSong) {
         showNextLine: chartOptions.showNextLine === true,
         stripTonalRoots: chartOptions.stripTonalRoots === true,
         addTransposedRootToChord: chartOptions.stripTonalRoots === true && chartOptions.addTransposedRootToChord === true,
+        tonalBassMode: Constants.normalizeTonalBassMode(chartOptions.tonalBassMode),
         HEADNames: chartHeadNames,
         barClass: CHART_BAR_CLASS_VALUES.includes(chartOptions.barClass)
             ? chartOptions.barClass
@@ -449,6 +451,30 @@ function formatSongChartFontsizeSelectControl(optionName, currentValue, labelTex
     return `<select class='songChartFontsizeSelect' data-chart-option='${optionName}' aria-label='${labelText}'>`
         + formatSelectOptions(CHART_FONT_SIZE_VALUES, currentValue)
         + `</select>`;
+}
+
+/** Sprint 161 it4: what Chord.detect is told is the bass.  Keep the captions short; the titles carry the detail. */
+const TONAL_BASS_MODE_CHOICES = Object.freeze([
+    { value: Constants.TONAL_BASS_MODE.ROOT, caption: 'root', title: 'root: the Section Key (or LeadKey, or a placed noteRoot) is added and is the bass.  The default.' },
+    { value: Constants.TONAL_BASS_MODE.LOWEST, caption: 'lowest', title: 'lowest: no root is added; the lowest played pitch is the bass (honest slash chords).  Needs played Single or Tiny notes; named notes have no pitch, so every note is tried as the bass.' },
+    { value: Constants.TONAL_BASS_MODE.ANY, caption: 'any', title: 'any: no root is added; every note is tried as the bass, root-position chords first.' }
+]);
+
+function formatTonalSuggestionsGroup(chartOptions) {
+    const options = TONAL_BASS_MODE_CHOICES.map((choice) => {
+        const selected = chartOptions.tonalBassMode === choice.value ? ' selected' : '';
+        return `<option value='${choice.value}' title='${escapeHtmlAttribute(choice.title)}'${selected}>${choice.caption}</option>`;
+    }).join('');
+    return "<fieldset class='songChartOptionsGroup songChartTonalSuggestions'>"
+        + "<legend>Tonal.js: Suggestions</legend>"
+        + "<label class='songChartOptionsControl' title='Which note Tonal.js is told is the bass when it suggests chords.  Modes always use the Key.  A placed noteRoot always wins.'>Bass note "
+        + `<select class='songChartTonalBassModeSelect' data-chart-option='tonalBassMode' aria-label='Tonal bass note'>${options}</select></label>`
+        + "</fieldset>";
+}
+
+function formatTonalBassNoteLabel(tonalResult) {
+    const bass = describeTonalBass(tonalResult);
+    return `<small class='tonalBassNote' title='${escapeHtmlAttribute(bass.title)}'>${escapeHtmlAttribute(bass.text)}</small>`;
 }
 
 function formatSongChartSpacingSelectControl(currentValue) {
@@ -803,6 +829,7 @@ export function printChartOptions(theSong) {
         + formatSongChartOptionCheckbox('showNextLine', chartOptions.showNextLine, 'Show Next Line')
         + formatSongChartOptionCheckbox('stripTonalRoots', chartOptions.stripTonalRoots, 'Strip Tonal roots (view only)')
         + formatSongChartOptionCheckbox('addTransposedRootToChord', chartOptions.addTransposedRootToChord, 'Add transposed root to chord', !chartOptions.stripTonalRoots)
+        + formatTonalSuggestionsGroup(chartOptions)
         + selectTable
         + "</div>"
         + "<div class='sectionPrinterChartOptionsColumn sectionPrinterChartOptionsColumn--right'>"
@@ -1016,15 +1043,16 @@ export function printSectionsNotes(theSong, theSections){
             result += "<td><div class='SPN_RN'>" + (formatRecordedNotes(sn.recordedNotes) || "&nbsp;") + "</div></td>";
             
             let tonalResult = getTonalForTable(theSong, section, tableID);
-            let chartChordsNotes = tonalResult.normalizedNamedNotes.join(',');
+            let chartChordsNotes = tonalResult.chordDetectNotes.join(',');
             let tonalPickerSet = buildTonalPickerSet("SectionPrinterTonal", TonalPickerOrientation.VERTICAL, 
                                                         tableID, idx, 
                                                         tonalResult.chords, section.chartChord, 
                                                         tonalResult.scale,  section.chartMode,
-                                                        tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet);
+                                                        tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet, describeTonalBass(tonalResult));
             let noteRooTblNm =  tonalResult.noteRootTablename ? `:Player: ${tonalResult.noteRootTablename.slice(Constants.TABLE_ID_PREFIX.length)}` : ''; 
             result += "<td><div class='SPN_CC'>" 
-                            +(tonalResult.rootKey ? `<b>noteRoot${noteRooTblNm}:${tonalResult.rootKey}</b>&raquo;<br>` : '')
+                            +(tonalResult.rootKey ? `<b>noteRoot${noteRooTblNm}:${tonalResult.rootKey}</b> ` : '')
+                            +formatTonalBassNoteLabel(tonalResult)+'&raquo;<br>'
                             +chartChordsNotes+':'
                             +tonalPickerSet
                             +"</div></td>";

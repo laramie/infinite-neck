@@ -96,6 +96,7 @@ import {
 	tutorialCaptionFromInput
 } from './Tutorial.js';
 import { getSanitizedPlainText } from './html-sanitizer.js';
+import { normalizeTonalBassMode } from './Constants.js';
 import * as Calculators from './calculators.js';
 import {
 	hasAnyFloatingDockables
@@ -202,6 +203,7 @@ function printSectionsLine(...args) { return requireProvider('printSectionsLine'
 function sectionChanged(...args) { return requireProvider('sectionChanged')(...args); }
 function setPresentationMode(...args) { return requireProvider('setPresentationMode')(...args); }
 function setTutorialMode(...args) { return requireProvider('setTutorialMode')(...args); }
+function linkToSongChartOption(...args) { return requireProvider('linkToSongChartOption')(...args); }
 function setNamedNoteOpacity(...args) { return requireProvider('setNamedNoteOpacity')(...args); }
 function setSingleNoteOpacity(...args) { return requireProvider('setSingleNoteOpacity')(...args); }
 function setTinyNoteOpacity(...args) { return requireProvider('setTinyNoteOpacity')(...args); }
@@ -1395,6 +1397,13 @@ export function performCmdAction(menuItem, args){
 			actionResult.result = `presentation mode: ${!!getSong()?.presentationMode}`;
 			actionResult.preserveMenuStack = true;
 			break;
+		case "setTonalBassMode": {
+			const bassMode = normalizeTonalBassMode(menuItem.value || argByInputID);
+			linkToSongChartOption('tonalBassMode', bassMode);
+			actionResult.result = `tonal bass note: ${bassMode}`;
+			actionResult.preserveMenuStack = true;
+			break;
+		}
 		case "setTutorialMode": {
 			const mode = setTutorialMode(menuItem.value || argByInputID || 'none');
 			actionResult.result = `tutorial mode: ${mode}`;
@@ -2177,6 +2186,9 @@ export function getValue(what){
 	}
 	if (what === 'presentationModeState'){
 		return !!getSong()?.presentationMode;
+	}
+	if (what === 'tonalBassMode'){
+		return normalizeTonalBassMode(getSong()?.chartOptions?.tonalBassMode);
 	}
 	if (what === 'tutorialModeState'){
 		return normalizeTutorialMode(getSong()?.tutorial?.level);

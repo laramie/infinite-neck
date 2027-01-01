@@ -30,6 +30,23 @@ export const SONG_CHART_BAR_CLASS = Object.freeze({
     LEADSHEET: 'LeadSheet'
 });
 
+/** Sprint 161 it4: which note is told to Chord.detect as the bass (Song.chartOptions.tonalBassMode).
+ *  ROOT: the Section Key / TinyNote LeadKey / placed noteRoot is injected and is the bass (the original behaviour).
+ *  LOWEST: no injection; the lowest actual played pitch is the bass (needs MIDI pitch, so NamedNote sources fall back to ANY).
+ *  ANY: no injection; every note is tried as the bass, root-position readings first. */
+export const TONAL_BASS_MODE = Object.freeze({
+    ROOT: 'root',
+    LOWEST: 'lowest',
+    ANY: 'any'
+});
+
+export const TONAL_BASS_MODE_VALUES = Object.freeze(Object.values(TONAL_BASS_MODE));
+
+/** Anything that is not one of the three known values is the default, ROOT. */
+export function normalizeTonalBassMode(value) {
+    return TONAL_BASS_MODE_VALUES.includes(value) ? value : TONAL_BASS_MODE.ROOT;
+}
+
 export function calcFretLengths() {
     var L0 = 1;
     const MAGIC_RATIO = 0.9438743;

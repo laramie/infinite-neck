@@ -175,6 +175,18 @@ ul.tonalMode-list li:nth-child(even) {
 
 
 .TonalPickerAllChords {
+    white-space: normal;
+}
+.spanTonal_chords_all {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+.tonalBassMarker {
+    font-size: 70%;
+    font-style: italic;
+    padding: 0 0.3em;
+    cursor: help;
 }
     
 .TonalPickerAllChords span:nth-child(odd) {
@@ -381,12 +393,22 @@ function formatTonalSourceSetOptions(tonalSourceSet) {
     }).join('');
 }
 
-function formatTonalSourceSetSelect(ownerID, tableID, sectionIdx, tonalSourceSet){
+function formatTonalSourceSetSelect(ownerID, tableID, sectionIdx, tonalSourceSet, tonalBass = null){
     const selectId = getTonalSourceSelectId(ownerID, tableID, sectionIdx);
-    return `<label class="tonalSourceSelectLabel" for="${selectId}" data-tonal-source-set="${tonalSourceSet}" title="${tonalSourceSet}">`
-        + `<select class="tonalSourceSelect" id="${selectId}" data-tonal-source-set="${tonalSourceSet}" aria-label="Tonal source set" title="${tonalSourceSet}" onchange="changeTonalSourceSet('${ownerID}', '${tableID}', ${sectionIdx}, this.value)">`
+    // Sprint 161 it4: the Song's Tonal bass note goes in the tooltip, and a small marker shows only when it is not the default.
+    const bassTitle = tonalBass?.title ? `\n${tonalBass.title}` : '';
+    const labelTitle = escapeAttr(`${tonalSourceSet}${bassTitle}`);
+    const marker = tonalBass && !tonalBass.isDefault
+        ? `<span class="tonalBassMarker" title="${escapeAttr(tonalBass.title)}">${escapeAttr(tonalBass.effective === tonalBass.requested ? tonalBass.effective.slice(0, 3) : `${tonalBass.effective.slice(0, 3)}*`)}</span>`
+        : '';
+    return `<label class="tonalSourceSelectLabel" for="${selectId}" data-tonal-source-set="${tonalSourceSet}" title="${labelTitle}">`
+        + `<select class="tonalSourceSelect" id="${selectId}" data-tonal-source-set="${tonalSourceSet}" aria-label="Tonal source set" title="${labelTitle}" onchange="changeTonalSourceSet('${ownerID}', '${tableID}', ${sectionIdx}, this.value)">`
         + formatTonalSourceSetOptions(tonalSourceSet)
-        + `</select></label>`;
+        + `</select></label>${marker}`;
+}
+
+function escapeAttr(value){
+    return `${value ?? ''}`.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 
@@ -431,10 +453,10 @@ export const TonalPickerOrientation = Object.freeze({
  *  @param orientation is one of TonalPickerOrientation.VERTICAL or TonalPickerOrientation.HORIZONTAL .
  *  @param ownerID is a string to differntiate multiple picker sets on one page, it is not used to find the owner. 
  */
-export function buildTonalPickerSet(ownerID, orientation, tableID, sectionIdx, chordValueArray, chardChordCurrentValue, modeValueArray, modeCurrentValue, tableChordCurrentValue, tableModeCurrentValue, tonalSourceSet = TonalSourceSet.NAMEDNOTE){
+export function buildTonalPickerSet(ownerID, orientation, tableID, sectionIdx, chordValueArray, chardChordCurrentValue, modeValueArray, modeCurrentValue, tableChordCurrentValue, tableModeCurrentValue, tonalSourceSet = TonalSourceSet.NAMEDNOTE, tonalBass = null){
     let chordPicker = buildTonalPicker(ownerID, tableID, sectionIdx, "chords", chordValueArray, chardChordCurrentValue, tableChordCurrentValue);
     let modePicker =  buildTonalPicker(ownerID, tableID, sectionIdx, "modes",  modeValueArray,  modeCurrentValue, tableModeCurrentValue);
-    let tonalSourceSelect = formatTonalSourceSetSelect(ownerID, tableID, sectionIdx, tonalSourceSet);
+    let tonalSourceSelect = formatTonalSourceSetSelect(ownerID, tableID, sectionIdx, tonalSourceSet, tonalBass);
     
     let tbl;
     if  (orientation === TonalPickerOrientation.HORIZONTAL){

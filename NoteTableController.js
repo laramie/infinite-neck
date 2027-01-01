@@ -37,7 +37,8 @@ import {
 } from './section-recorder.js';
 import * as TuningsLibrary from './TuningsLibrary.js';
 import {
-    getTonalForTable
+    getTonalForTable,
+    describeTonalBass
 } from './TonalFunctions.js';
 import EventBus from './event-bus.js';
 import { 
@@ -537,7 +538,7 @@ export function colorNote(cell, options = {}) {
                                                  res.tableID, idx, 
                                                  tonalResult.chords, theCurrentSection.chartChord, 
                                                  tonalResult.scale,  theCurrentSection.chartMode,
-                                                 tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet);
+                                                 tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet, describeTonalBass(tonalResult));
         
         $('#'+res.tableID+'_captionRowTonalInfo').html(tonalPickerSet); //"_captionRowTonalInfo" from TableBuilder
         updatePrintSections(); //infinite-neck, rather than updateSectionStatus, which is too heavy.
@@ -1197,7 +1198,7 @@ export function replayTable(replayOptions){
                                                  replayOptions.listenToTablename, idx, 
                                                  tonalResult.chords, currSection.chartChord, 
                                                  tonalResult.scale,  currSection.chartMode,
-                                                 tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet);
+                                                 tonalResult.chord, tonalResult.mode, tonalResult.tonalSourceSet, describeTonalBass(tonalResult));
         $('#'+replayOptions.listenToTablename+'_captionRowTonalInfo').html(tonalPickerSet);
     }
 

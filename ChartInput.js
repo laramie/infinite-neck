@@ -167,7 +167,17 @@ function buildNewSectionSuggestion(rawValue = '') {
   return [makeEntry(command.value, [command.display], command)];
 }
 
-export function buildChordSuggestionCatalog({ chordTypes = ChordType.symbols().sort(), noteNamesFlat = Constants.NOTE_NAMES_ARRAY, noteNamesSharp = Constants.NOTE_NAMES_ARRAY_SHARPS } = {}) {
+/** Tonal's own chord-type symbols, plus a `<symbol>no5` spelling for every type that has a perfect fifth to omit.
+ *  Chord.detect (6.20.2) names chords with an omitted fifth that way (`Cmaj7no5`) and Chord.get parses them, but they are
+ *  not in ChordType.symbols(), so without this they would be suggested by the Tonal picker yet absent from Chart Input. */
+export function getDefaultChordTypeSymbols() {
+  const no5Symbols = ChordType.all()
+    .filter((chordType) => chordType.aliases?.[0] && chordType.intervals.includes('5P') && chordType.intervals.length > 2)
+    .map((chordType) => `${chordType.aliases[0]}no5`);
+  return uniqueValues([...ChordType.symbols(), ...no5Symbols]).sort();
+}
+
+export function buildChordSuggestionCatalog({ chordTypes = getDefaultChordTypeSymbols(), noteNamesFlat = Constants.NOTE_NAMES_ARRAY, noteNamesSharp = Constants.NOTE_NAMES_ARRAY_SHARPS } = {}) {
   const noteNames = uniqueValues([...noteNamesFlat, ...noteNamesSharp]);
   const chordSuffixes = uniqueValues(chordTypes.map(normalizeText)).sort();
   const entries = [makeEntry(CHART_INPUT_NONE, ['clear'])];

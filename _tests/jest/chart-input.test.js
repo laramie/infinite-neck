@@ -6,8 +6,25 @@ import {
   cycleSuggestion,
   filterChartInputSuggestions,
   formatSuggestionColumns,
+  getDefaultChordTypeSymbols,
   parseNewSectionCommand
 } from '../../ChartInput.js';
+
+describe('Chart Input default chord catalog includes no5 forms (Sprint 161 it4)', () => {
+  test('getDefaultChordTypeSymbols adds a no5 form for every type that has a perfect fifth', () => {
+    const symbols = getDefaultChordTypeSymbols();
+
+    expect(symbols).toEqual(expect.arrayContaining(['maj7', 'maj7no5', 'm7no5', 'M']));
+    expect(symbols).not.toContain('5no5');
+  });
+
+  test('typing Cma suggests Cmaj7 and typing Cmaj7no5 in full finds it', () => {
+    const catalog = buildChordSuggestionCatalog();
+
+    expect(filterChartInputSuggestions('Cma', catalog, 'chord').map((entry) => entry.value)).toContain('Cmaj7');
+    expect(filterChartInputSuggestions('Cmaj7no5', catalog, 'chord').map((entry) => entry.value)).toContain('Cmaj7no5');
+  });
+});
 
 describe('Chart Input suggestion helpers', () => {
   test('panel markup includes current chart chord and mode spans', () => {
