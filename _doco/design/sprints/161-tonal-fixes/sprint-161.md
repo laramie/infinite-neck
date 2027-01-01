@@ -49,6 +49,10 @@ Purpose of this sprint is to:
     - See output report: [161-it7-implementation-report](161-it7-implementation-report.md) (includes browser QA recipes)
     - QA PASS recipes in `161-it7-implementation-report.md`
 
+  - "Iteration 8" (analysis only): the tonalBassWidget, a circle button (R / L / A) after the tonalSourceSelect that opens a pop-up to choose the Tonal Bass Note and the two suggestion checkboxes, replacing the `roo*` / `low` / `any` marker text.
+    - See input: [design document](161-design.md), Iteration 8
+    - See analysis: [161-it8-analysis](161-it8-analysis.md) (focus/closing, CSS placement, naming, questions)
+
 ## Later sprint / deferrals (Sprint 161)
 
 Decided out of scope for this sprint, in the Iteration 4 discussion:

@@ -548,6 +548,35 @@ Please address focus/closing issues.
 Please address best spots for CSS code.  Eschew inline styling.
 Address if naming convention needs tweaking.
 
+## Design Team decisions
+
+Ditch the gradient on the new closed button.  We want this button tiny.
+Ditch display of '*' e.g. 'R*'.  We want the circle button to always be one character.
+When NamedNotes, selecting Lowest does flip to Any, which is a global change.  Just make sure it ends up in the text in the pop-up explaining it.
+
+## analysis section 12. Questions - ANSWERS
+
+1. **Lowest on a Named table** (section 5): (a) write `any` as specified, Song-wide; or (b) keep writing `lowest` and only show the fallback? Recommended: (a).
+ANSWER: (a)
+
+2. **Closed button letter**: show the mode in effect with `*` on a fallback (recommended), or always the requested mode with the fallback only in the tooltip?
+ANSWER: Show the mode in effect, ditch the asterisk (*).
+
+3. **CSS**: (B) move the picker CSS to `tonal-picker.css` first (recommended), or (A) add only the new rules to the JS string?
+ANSWER: (B)
+
+4. **Rows as buttons** (not radio inputs) for the three bass rows, because of arrow-key and re-click behaviour: OK?
+ANSWER: OK. 
+
+5. **Remove** the Section Printer `bass:root` label and `.tonalBassNote` once the button is in that cell: OK?
+ANSWER: OK
+
+6. **Outside click / focus loss** stays out of scope (Escape, X, a row, the circle again, and a Section change close it): OK?
+ANSWER: OK
+
+7. **Note count** is `chordDetectNotes.length` (includes the injected Key in Root mode), with the note names in its tooltip: is that the number you meant?
+ANSWER: YES.
+
 
 
 
