@@ -122,6 +122,13 @@ So we accept all recommendations from `6. Recommendations`
 
 10. **Backlog note:** shall I record the deferred items in section 6 (item 6) in [sprint-161.md](sprint-161.md) as a "Later sprint" line so they are not lost?  Please create a section in the sprint document `sprint-161.md`, near the Iterations area.
 
+## wrapping
+
+In the chat, we discussed how to keep the tonal picker tidy.  Accept the recommendation: 
+```
+Optional, small CSS fix: let .spanTonal_chords_all wrap, with white-space: normal on it and its child, or flex-wrap: wrap on the row.
+```
+
 ## Request
 
 Please procede to coding Iteration 4 with the QA report, the guidance, and answers in this section.
