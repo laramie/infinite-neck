@@ -488,4 +488,66 @@ Question 3: A collision with a built-in name: always an error? ANSWER: yes.  val
 
 Question 4: Should custom chords appear in the picker's all-chords list, with a marker?  ANSWER: yes, but we don't think a marker is needed at this time.
 
+# Iteration 8
+
+Purpose of this sprint is to replace the simple text display of roo*,low,any.  This will be called tonalBassWidget.  It goes in the same spots just after the tonalSourceSelect.
+
+## Features of a tonalBassWidget
+
+When closed:
+  - displays as a button with rounded corners so the whole button is a circle
+    - black 2px border
+    - text: R,L,A  for Root,Lowest,Any
+    - tooltip Root,Lowest,Any
+    - styled in CSS stylesheet for easy editing, close to logially similar buttons such as the tonalSourceSelect
+    - background color same as tonalSourceSelect
+
+When clicked:
+  - opens pop-up floating div/span
+
+In pop-up:
+  - top row:
+    - | <b>R</b>oot | Single | 5 | X |
+    - these are: current selection | style of selection set:
+Named,Single,Tiny | number of notes that count towards sending to
+Tonal.js | X = close button
+  - when X is clicked, pop-up closes
+  - When next three rows are clicked, selection is made, Chart>Options
+is updated, pop-up closes
+  - rows:
+    - "Root note is bass (default)"
+    - "Lowest pitch is bass"
+    - "Any notes are tried as bass"
+  - when NamedNotes, "Lowest pitch is bass" is strikethrough,
+selecting it selects Any.
+  - below these rows, are two more rows with a checkbox each, which do *not* close pop-up:
+    - Assume Perfect Fifth
+    - Hide mb6 chords
+  - next row is "help" which is a link to the helpfile topic, similar
+to others, pops up different helpfile topic.
+
+Losing focus to close is probably not worth it because it doesn't
+really get focus.  Emphasis will be on clicking one of the three rows
+or the X, so we don't need a bunch of handlers.  If it is easy to make
+the three rows styled radio buttons, then they would get focus, and
+we'd consider the cost.
+
+Bottom row is wrapping text that explains what the tooltip explains today. Something at the top of this text should be the words in bold: "global tonal bass note".
+
+Generally pop-up appears below button left bottom corner, but
+respects viewport and shifts up/left as necessary.
+
+Immediately updates global option in Chart>Options and whatever
+value command-line gets, and songfile field.
+
+## Request
+
+Analysis of this design goes in 161-it8-analysis.md
+
+Please address focus/closing issues.
+Please address best spots for CSS code.  Eschew inline styling.
+Address if naming convention needs tweaking.
+
+
+
 
