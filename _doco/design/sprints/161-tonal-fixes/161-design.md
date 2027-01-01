@@ -72,11 +72,57 @@ Take a look at Iteration 4 specs for now, to ensure there is no other preliminar
 
 # Iteration 4
 
-We will answer questions before this Iteration is coded.
 
-We will plan to have: 
-  - options on Chart > Options, e.g. in `#sectionPrinterChartOptions` after addTransposedRootToChord *rather than* as proposed inside the `/fpo` somewhere.  This way, it will not invoke the plugin at all, but makes sense for the Chart.  It will affect the Tonal widgets, but is an obvious UI place for it, and can be stored in the song adjacent to where these other Chart options are stored.
-  - We definitely want the feature pointed to (Q6  Pass `{ assumePerfectFifth: true }` to `Chord.detect` so chords with an omitted fifth (`C E B`) are found? ). This is half of our missing/added chords wishlist.
-  - We will want a command-line chooser for these options in `/ct` for `c)hart -> t)onal options` so that macros can set them.  We don't need edit or CRUD, just selection.  We don't need command-line options for the existing options, except for "Strip Tonal roots (view only)" and "Add transposed root to chords" for macro use.  The others are all part of GUI flow.
-  - In the implementation report (follow the pattern) for Iteration 3, please include a section critiquing these Iteraion 4 ideas, and make and suggestion or propose further questions.
+## Browser QA Report
+
+| # | Recipe | Expected |
+|---|---|---|---|
+| 1 | PASS | Console: `Tonal.ChordType.all().length` | `115` |
+| 2 | PASS | Console: `Tonal.Chord.detect(['C','E','G','B'])` | `["Cmaj7","Emb6/C"]` |
+| 3 | PASS | Network tab | Only `tonal-6.20.2.min.js` loads; no 6.4.3 file, no CDN request. |
+| 4 | PASS | Key Eb, named notes Eb G Bb D, no `noteRoot`, `/fpoa` | `Ebmaj7` first, then `Gmb6/Eb`; first mode starts `Eb`; no `Ebmaj7/Bb`. |
+| 5 | PASS | Same notes, `noteRoot` G | `Ebmaj7/G` is offered. |
+| 6 | PASS | Sharp-spelled Key (Db), major-seventh notes | Chord named from `Db`; no empty tonic in the mode list. |
+| 7 | PASS | TinyNote with LeadKey D, notes D F# A Db | `Dmaj7` first. |
+| 8 | PASS | `/fpoa` accept first chord | Writes `Cmaj7` (not the `mb6` reading) to the chart chord. |
+| 9 | PASS | **New:** Key C, named notes C E B (no fifth), `/fpoa` | `Cmaj7no5` is listed. This is the accepted behaviour now (section 3); there is no option to switch it. |
+| 10 | FAIL: Cma includes Cmaj7, but Camj7no5 is absent even if typed in fully | Chart > Input: type `Cma`, then `Cmaj7no5` | Autocomplete shows the larger 6.20.2 catalog; both accepted. |
+| 11 | PASS | Chart > Chart with a `Cmaj7` chord; toggle "Strip Tonal roots (view only)" and "Add transposed root" | Strips to `maj7`; root reappears with Add on. |
+| 12 | PASS with `All-Chords-flashcard.json` in song library | Open an older Song, step through Sections | No console errors; chords and modes display. |
+
+## Decisions
+
+Defer for now: Emb6/C filter should be grouped with the chords to be added (custom chords)  We will have a box for added, and a box for filtered.  There is currently a hardcoded filter for western modes etc.  So these should become visible to User UI in a later sprint, on "Chart > Options".  For this iteration, stay simple and allow the Emb6/C flat-6-type chords.  We want to be mostly compatible with Tonal.js. 
+
+Not clear if we can find example for `*no5` that require `{ assumePerfectFifth: true }`.   It seems to work out of the box, which is so far good and sufficient.  We can defer this for now as a separate option. Refer it to the deferal section in the sprint doc, since it will be some kind of view filter. Therefore Section 4 (Q8) is A.: "Leave as is."
+
+So we just have an acceptance of the proposal in `161-it3-implementation-report-simpler.md` "4. What is left in Iteration 4" :: Tonal Bass Note SELECT, Delta display CHECKBOX.  Group under `Tonal.js: Suggestions`.
+
+So we accept all recommendations from `6. Recommendations`
+
+## Answers to  7. Questions
+
+1. **Conflicting wording in [161-design.md](161-design.md).** Confirmed and deleted.
+
+2. **Iteration 4 scope:** is the bass note (`root` / `lowest` / `any`) the one option for this iteration, as recommended? If you would rather not do it yet, the `/ct` chooser has nothing to select and Iteration 4 should be re-planned. ANSWER: yes, do this option.
+
+3. **Is Delta display in or out** of Iteration 4? Recommended out. ANSWER: Out.  Document in deferral list.
+
+4. **Q1 from Iteration 1:** one three-way setting, or two independent toggles? Recommended one setting.  ANSWER: one three-way setting.
+
+5. **Mode suggestions (Q3):** does the bass setting affect chords only? Recommended yes; `Scale.detect` keeps the Key as tonic.  ANSWER: yes.
+
+6. **Granularity (Q4):** per Song only for now? Recommended yes.  ANSWER: yes.
+
+7. **Sharp spelling (Q7):** keep suggestions flat-spelled in this iteration? Recommended yes.  ANSWER: yes.
+
+8. **Tutorial / Workbook Songs:** should the bass setting be locked in strict Tutorial mode, as some other Song options may be, or is it just data? I did not check this.  ANSWER: not sure.  Leave it alone.  We can set it in wizard mode and save it with the songfile.  OK if User in strict mode can't access it.
+
+9. **Diagnostics:** do you want the active bass setting printed on the Section Printer `noteRoot:` line (recommended), and a tooltip on the picker?  ANSWER:  yes and yes.
+
+10. **Backlog note:** shall I record the deferred items in section 6 (item 6) in [sprint-161.md](sprint-161.md) as a "Later sprint" line so they are not lost?  Please create a section in the sprint document `sprint-161.md`, near the Iterations area.
+
+## Request
+
+Please procede to coding Iteration 4 with the QA report, the guidance, and answers in this section.
 

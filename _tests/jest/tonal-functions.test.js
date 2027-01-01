@@ -103,7 +103,7 @@ describe('TonalFunctions tonal source selection', () => {
         const result = getTonalForTable(createSongMock('C'), section, tableID);
 
         expect(result.normalizedNamedNotes).toEqual(['C', 'E', 'G', 'B']);
-        expect(result.chords).toEqual(['Cmaj7']);
+        expect(result.chords).toEqual(['Cmaj7', 'Emb6/C']);
         expect(result.scale).toEqual(['C major', 'C lydian', 'C augmented', 'C double harmonic major']);
     });
 
@@ -162,7 +162,7 @@ describe('TonalFunctions tonal source selection', () => {
 
         expect(result.tonalSourceSet).toBe(TonalSourceSet.TINYNOTE);
         expect(result.normalizedNamedNotes).toEqual(['C', 'E', 'G', 'B']);
-        expect(result.chords).toEqual(['Cmaj7']);
+        expect(result.chords).toEqual(['Cmaj7', 'Emb6/C']);  //Tonal 6.20.2 adds the inversion reading
         expect(result.scale).toEqual(['C major', 'C lydian', 'C augmented', 'C double harmonic major']);
     });
 
@@ -261,8 +261,8 @@ describe('TonalFunctions tonal source selection', () => {
         expect(result.rootKey).toBe('D');  // Should use LeadKey (D) not Key (C)
         // Notes sorted by NOTE_NAMES_ARRAY and rotated to start with D
         expect(result.normalizedNamedNotes).toEqual(['D', 'F#', 'A', 'Db']);
-        // Tonal detects this as Dmaj7 (D-F#-A-C#, where Db=C#)
-        expect(result.chords).toEqual(['Dmaj7']);
+        // Tonal detects this as Dmaj7 (D-F#-A-C#, where Db=C#); 6.20.2 adds the F#mb6/D reading
+        expect(result.chords).toEqual(['Dmaj7', 'F#mb6/D']);
     });
 
     test('AutoColor uses numeric rootIDLead zero for TinyNote color lookup', () => {
@@ -324,7 +324,7 @@ describe('TonalFunctions tonal source selection', () => {
         expect(result.tonalSourceSet).toBe(TonalSourceSet.TINYNOTE);
         expect(result.rootKey).toBe('C');  // Should remain C (no change when equal)
         expect(result.normalizedNamedNotes).toEqual(['C', 'E', 'G', 'B']);
-        expect(result.chords).toEqual(['Cmaj7']);
+        expect(result.chords).toEqual(['Cmaj7', 'Emb6/C']);
     });
 });
 
@@ -355,7 +355,8 @@ describe('TonalFunctions root name is raw ASCII, never display HTML (sprint 161)
 
         expect(result.rootKey).toBe('Eb');
         expect(result.normalizedNamedNotes).toEqual(['Eb', 'G', 'Bb', 'D']);
-        expect(result.chords).toEqual(['Ebmaj7']);
+        expect(result.chords).toEqual(['Ebmaj7', 'Gmb6/Eb']);
+        expect(result.chords).not.toContain('Ebmaj7/Bb');
         expect(result.scale[0]).toBe('Eb major');
     });
 
@@ -369,7 +370,7 @@ describe('TonalFunctions root name is raw ASCII, never display HTML (sprint 161)
 
         expect(result.rootKey).toBe('Db');
         expect(result.normalizedNamedNotes).toEqual(['Db', 'F', 'Ab', 'C']);
-        expect(result.chords).toEqual(['Dbmaj7']);
+        expect(result.chords).toEqual(['Dbmaj7', 'Fmb6/Db']);
         expect(result.scale[0]).toBe('Db major');
     });
 
@@ -395,7 +396,7 @@ describe('TonalFunctions root name is raw ASCII, never display HTML (sprint 161)
         const result = getTonalForTable(createDisplaySong(section), section, tableID);
 
         expect(result.rootKey).toBe('D');
-        expect(result.chords).toEqual(['Dmaj7']);
+        expect(result.chords).toEqual(['Dmaj7', 'F#mb6/D']);
 
         section.rootIDLead = '6';  // LeadKey Eb
         const flatLead = getTonalForTable(createDisplaySong(section), section, tableID);
@@ -413,7 +414,7 @@ describe('TonalFunctions root name is raw ASCII, never display HTML (sprint 161)
         const result = getTonalForTable(createDisplaySong(section), section, tableID);
 
         expect(result.rootKey).toBe('Eb');
-        expect(result.chords).toEqual(['Ebmaj7']);
+        expect(result.chords).toEqual(['Ebmaj7', 'Gmb6/Eb']);
     });
 
     test('an explicit noteRoot is still honoured over the Key', () => {

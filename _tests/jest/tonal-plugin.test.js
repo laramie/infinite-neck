@@ -209,7 +209,7 @@ describe('TonalPlugin', () => {
     expect(result.result).toBe('accepted chord 1: Cmaj7');
     expect(section.chartChord).toBe('');
     expect(section.getSectionNotes('tblP46_1').chord).toBe('Cmaj7');
-    expect(plugin.resolveValue('chordSummary', { song })).toBe("[<span class='commandCheckmark'>&check;</span>Cmaj7]");
+    expect(plugin.resolveValue('chordSummary', { song })).toBe("[<span class='commandCheckmark'>&check;</span>Cmaj7, Emb6/C]");  //Tonal 6.20.2 adds the inversion reading
     expect(acceptFirstChordNode.caption).toContain("<span class='commandCheckmark'>&check;</span><em>Cmaj7</em>");
     expect(acceptFirstChordNode.caption).not.toContain("<span class='commandCheckmark'>&check;</span></em>");
   });
