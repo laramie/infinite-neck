@@ -296,11 +296,6 @@
   min-width: 7em;
 }
 
-.tonalBassNote {
-  font-style: italic;
-  margin-left: 0.4em;
-}
-
 #sectionPrinterChart {
   display: block;
   max-width: 100%;

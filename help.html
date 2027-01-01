@@ -1210,6 +1210,7 @@
                         <li><a href="#settingNoteRootTonal">Setting noteRoot for Tonal.js</a></li>
                         <li><a href="#tonalChordNames">Tonal.js Chord Names</a></li>
                         <li><a href="#tonalCustomChords">Tonal.js Custom Chords</a></li>
+                        <li><a href="#tonalBassNote">Tonal.js Bass Note</a></li>
                         <li><a href="#tonalModeNames">Tonal.js Mode Names</a></li>
                     </ul>
                 <li><a href="#options">Options</a></li>
@@ -5227,6 +5228,7 @@ Main:
     <li><a href="#settingNoteRootTonal">Setting noteRoot for Tonal.js</a></li>
     <li><a href="#tonalChordNames">Tonal.js Chord Names</a></li>
     <li><a href="#tonalCustomChords">Tonal.js Custom Chords</a></li>
+    <li><a href="#tonalBassNote">Tonal.js Bass Note</a></li>
     <li><a href="#tonalModeNames">Tonal.js Mode Names</a></li>
 </ul>
 <p>The TonalPicker is our widget that uses <a href="https://tonaljs.github.io/tonal/docs">Tonal.js</a> 
@@ -5647,6 +5649,29 @@ maj7sus2, M7sus2, &Delta;sus2 = 1P 2M 5P 7M
 <tr><td>10</td><td><b>7m</b> (Minor 7th)</td><td>14m (Minor 14th)</td><td>Dominant 7, m7</td></tr>
 <tr><td>11</td><td><b>7M</b> (Major 7th)</td><td>14M (Major 14th)</td><td>maj7</td></tr>
 </table>
+
+<a name="tonalBassNote"></a>
+<h3>Tonal.js Bass Note</h3>
+
+<p>The <b>global tonal bass note</b> tells Tonal.js which note is the bass when it suggests chord names in the <a href="#TonalPicker">TonalPicker</a>.
+   It is one setting for the whole Song: changing it changes every Instrument's picker. It is saved with the Song, and is the same setting as
+   <span class="GUIReferenceInline">Chart &gt; Options :: Tonal.js: Suggestions :: <b>Bass note</b></span>.</p>
+
+<p>Next to each Tonal source select (<b>N</b>amed, <b>S</b>ingle, <b>T</b>iny) is a small circle showing the Song-wide choice: <b>R</b>, <b>L</b> or <b>A</b>. It is the same on every table. Click it to open the pop-up:</p>
+<ul>
+    <li><b>Root</b> (default): the Section Key (or LeadKey, or a placed noteRoot) is added and is the bass. Chords that do not start on the Key are slash chords.</li>
+    <li><b>Lowest</b>: nothing is added; the lowest played pitch is the bass, so slash chords are honest. It needs played Single or Tiny notes, because Named notes have no pitch.
+        On a Named table there is nothing to switch to, so that table uses <b>Any</b> instead: its circle shows a <span style="color:#d00000;text-decoration:line-through;"><b>L</b></span> in red with a line through it, and the pop-up text says so. The choice itself stays Lowest everywhere else (Chart &gt; Options, the other circles, the Song).</li>
+    <li><b>Any</b>: nothing is added; every note is tried as the bass, root-position chords first.</li>
+</ul>
+<p>The top row of the pop-up shows the Song-wide choice, the source set of that table, and how many notes are sent to Tonal.js (hover for their names). If this table cannot use the choice (Lowest on a table with no pitched notes, or a placed noteRoot forcing Root), the letter is red and struck through, and the text at the bottom says what the table uses instead.
+   Clicking a mode row chooses it and closes the pop-up; <b>X</b>, <b>Esc</b>, clicking the circle again, or changing Section also close it.
+   The two check boxes do not close it:</p>
+<ul>
+    <li><b>Assume Perfect Fifth</b>: C, E, Bb suggests C7 instead of C7no5.</li>
+    <li><b>Hide mb6 chords</b>: drops chords such as Emb6/C.</li>
+</ul>
+<p>Modes always use the Key as their tonic, whatever the bass note. See <a href="#tonalChordNames">Tonal.js Chord Names</a> and <a href="#tonalCustomChords">Tonal.js Custom Chords</a>.</p>
 
 <a name="tonalModeNames"></a>
 <h3>Tonal.js Mode Names</h3>

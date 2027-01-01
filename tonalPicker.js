@@ -7,254 +7,9 @@ import {
     linkToSectionChangedTonal
 } from './infinite-neck.js';
 import { TonalSourceSet } from './TonalFunctions.js';
+import { formatTonalBassButton } from './tonalBassWidget.js';
 
-const CSS_TEXT = `
-.spanTonalDetails,
-.TonalPickerHoriz,
-.captionRowTonalInfo {
-    padding: 0;
-    margin: 0;
-}
-.tonalPicker {
-    font-size: 90%;
-    display: block;
-    margin:0;
-    padding: 0;
-    white-space: normal;
-    border: 1px solid green;
-    background-color: #fbd094;
-}
-.tonalPicker-row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    white-space: nowrap;
-    gap: 0.5em;
-    padding: 0.4em;
-}
-.spanTonal_modes, 
-.spanTonal_chords {
-    padding: 0.01em;
-    flex: 1 1 auto;
-    min-width: 6em; /* the wide all-chords list shrinks first; without a floor the current value collapses to "<" */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.spanTonal_modes{
-    padding-left: 0.4em;
-}
-
-.tonalPicker button {
-    flex: 0 0 auto;
-    padding-top: 0.3em;
-    padding-bottom: 0.3em;
-    padding-left: 0.4em;
-    padding-right: 0.4em;
-    border-radius: 1px;
-    border: 1px solid gray;
-    box-shadow: 2px 1px 4px black;
-    transition: all 0.1s ease;
-    
-}
-.tonalPicker button:active {
-    flex: 0 0 auto;
-    box-shadow: 2px 1px 3px rgb(31, 62, 0);
-    transform: translateY(3px); /* Move the button down slightly */
-}
-.tonalPicker button.AllChordsBtn {
-    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
-}
-.tonalPicker button.AllModesBtn {
-    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
-}
-.tonalPicker button.SaveToChartBtn {
-    padding-top: 0;padding-bottom: 0;font-size:120%;padding-left: 0.4em;padding-right: 0.4em;
-}
-.tonalSourceSelectLabel {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    padding: 0.08em;
-    border: 1px solid rgba(59, 33, 10, 0.55);
-    background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(122,74,22,0.08) 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 1px 1px 2px rgba(54, 29, 8, 0.18);
-}
-.tonalSourceSelectLabel[data-tonal-source-set="NamedNote"] {
-    border-radius: 0;
-}
-.tonalSourceSelectLabel[data-tonal-source-set="SingleNote"] {
-    border-radius: 1em 0 0 0;
-}
-.tonalSourceSelectLabel[data-tonal-source-set="TinyNote"] {
-    border-radius: 999px;
-}
-.tonalSourceSelect {
-    flex: 0 0 auto;
-    width: 2.85em;
-    min-width: 2.85em;
-    max-width: 2.85em;
-    padding: 0.18em 1em 0.18em 0.38em;
-    border: 1px solid #4b3524;
-    background: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%);
-    color: #2f1c0d;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(100, 56, 13, 0.16);
-    font-weight: 700;
-    font-size: 0.82em;
-    line-height: 1.1;
-    text-align: center;
-    text-align-last: center;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-}
-.tonalSourceSelectLabel::after {
-    content: "▾";
-    position: absolute;
-    right: 0.34em;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.64em;
-    color: #5a412b;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
-    pointer-events: none;
-}
-.tonalSourceSelect:hover {
-    background: linear-gradient(180deg, #fffdf6 0%, #f3d28c 100%);
-}
-.tonalSourceSelect:focus {
-    outline: 2px solid #2678a8;
-    outline-offset: 1px;
-}
-.tonalSourceSelect[data-tonal-source-set="NamedNote"] {
-    border-radius: 0;
-    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), linear-gradient(90deg, rgba(75,53,36,0.17) 0%, rgba(75,53,36,0.17) 100%);
-}
-.tonalSourceSelect[data-tonal-source-set="SingleNote"] {
-    border-radius: 0.95em 0 0 0;
-    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), radial-gradient(circle at 100% 0, rgba(75,53,36,0.14) 0 40%, transparent 41%);
-}
-.tonalSourceSelect[data-tonal-source-set="TinyNote"] {
-    border-radius: 999px;
-    background-image: linear-gradient(180deg, #fff8ec 0%, #efc97f 100%), radial-gradient(circle, rgba(75,53,36,0.14) 0 28%, transparent 29%);
-}
-.tonalSourceSelect option {
-    font-weight: 700;
-}
-
-
-ul.tonalMode-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    white-space: normal; /* allow normal wrapping in the list */
-}
-ul.tonalMode-list li {
-    font-size: 120%;
-    border: 1px dotted gray;
-    margin: 0;
-    margin-left: 1em;
-    padding: 0.3em;
-    line-height: 1.2;
-    white-space: nowrap; /* prevent wrapping and ignore template whitespace */
-}
-ul.tonalMode-list li a {
-    white-space: nowrap; /* also ensure link text doesn't wrap */
-    display: inline-block; /* optional, for more control */
-}
-ul.tonalMode-list li:nth-child(odd) {
-    background-color: #89f9ff;
-}
-
-ul.tonalMode-list li:nth-child(even) {
-    background-color: #09e7f3;
-}
-
-
-/* The chord spans have no whitespace between them, so there is no line-break opportunity; flex-wrap wraps them regardless. */
-.TonalPickerAllChords {
-    display: flex;
-    flex-flow: row wrap;
-    gap: 0.15em;
-    white-space: normal;
-}
-.spanTonal_chords_all {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 32em; /* a table caption cell sizes to its content; without a cap the list would just widen the table */
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-}
-.tonalBassMarker {
-    font-size: 70%;
-    font-style: italic;
-    padding: 0 0.3em;
-    cursor: help;
-}
-    
-.TonalPickerAllChords span:nth-child(odd) {
-    border: 1px solid black;
-    background-color: #fe9054;
-    padding-left: 0.4em;
-    padding-right: 0.4em;
-}
-.TonalPickerAllChords span:nth-child(even) {
-    border: 1px solid black;
-    background-color: #fd6765;
-    padding-right: 0.4em;
-    padding-left: 0.4em;
-}
-.TonalPickerAllChords span.selectedChord {
-    border: 1px solid black;
-    background-color: #e9fe45;
-    padding-right: 0.4em;
-    padding-left: 0.4em;
-    font-weight: bold;
-}
-
-.TonalPickerAllModes {
-}
-    
-.TonalPickerAllModes span:nth-child(odd) {
-    border: 1px solid black;
-    background-color: #fe9054;
-    padding-left: 0.4em;
-    padding-right: 0.4em;
-}
-.TonalPickerAllModes span:nth-child(even) {
-    border: 1px solid black;
-    background-color: #fd6765;
-    padding-right: 0.4em;
-    padding-left: 0.4em;
-}
-.TonalPickerAllModes span.selectedMode {
-    border: 1px solid black;
-    background-color: #e9fe45;
-    padding-right: 0.4em;
-    padding-left: 0.4em;
-    font-weight: bold;
-}
-
-`;
-
-const TONAL_PICKER_STYLE_ID = "tonalPicker";
 const TONAL_PICKER_ALL_MODES_INLINE_LIMIT = 6;
-
-function registerCSS(){
-    let jHeadElement = $('head');
-    // Check if a style tag with this id already exists
-    if (jHeadElement.find('style#'+TONAL_PICKER_STYLE_ID).length === 0) {
-        let jStyle = $("<style>");
-        jStyle.attr("id", TONAL_PICKER_STYLE_ID);
-        jStyle.text(CSS_TEXT);
-        jHeadElement.append(jStyle);
-    }
-}
 
 
 function format_saveToChartButton(ownerID, tableID, sectionIdx, dest){
@@ -403,16 +158,13 @@ function formatTonalSourceSetOptions(tonalSourceSet) {
 
 function formatTonalSourceSetSelect(ownerID, tableID, sectionIdx, tonalSourceSet, tonalBass = null){
     const selectId = getTonalSourceSelectId(ownerID, tableID, sectionIdx);
-    // Sprint 161 it4: the Song's Tonal bass note goes in the tooltip, and a small marker shows only when it is not the default.
-    const bassTitle = tonalBass?.title ? `\n${tonalBass.title}` : '';
-    const labelTitle = escapeAttr(`${tonalSourceSet}${bassTitle}`);
-    const marker = tonalBass && !tonalBass.isDefault
-        ? `<span class="tonalBassMarker" title="${escapeAttr(tonalBass.title)}">${escapeAttr(tonalBass.effective === tonalBass.requested ? tonalBass.effective.slice(0, 3) : `${tonalBass.effective.slice(0, 3)}*`)}</span>`
-        : '';
+    const labelTitle = escapeAttr(tonalSourceSet);
+    // Sprint 161 it8: the Song's Tonal bass note is a circle button (R/L/A) that opens the tonalBassWidget pop-up.
+    const bassButton = formatTonalBassButton(ownerID, tableID, sectionIdx, tonalBass, tonalSourceSet);
     return `<label class="tonalSourceSelectLabel" for="${selectId}" data-tonal-source-set="${tonalSourceSet}" title="${labelTitle}">`
         + `<select class="tonalSourceSelect" id="${selectId}" data-tonal-source-set="${tonalSourceSet}" aria-label="Tonal source set" title="${labelTitle}" onchange="changeTonalSourceSet('${ownerID}', '${tableID}', ${sectionIdx}, this.value)">`
         + formatTonalSourceSetOptions(tonalSourceSet)
-        + `</select></label>${marker}`;
+        + `</select></label>${bassButton}`;
 }
 
 function escapeAttr(value){
@@ -422,7 +174,6 @@ function escapeAttr(value){
 
 // dest is either "mode" or "chord".
 export function buildTonalPicker(ownerID, tableID, sectionIdx, dest, valueArray, chartCurrentValue, tableCurrentValue){
-    registerCSS();
     let valueArrayString = JSON.stringify(valueArray);
     let chartCurrentValueString = JSON.stringify(chartCurrentValue || "");
     let displayCurrentValue = formatTonalCurrentValue(chartCurrentValue, tableCurrentValue);

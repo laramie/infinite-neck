@@ -65,6 +65,7 @@ import {
 } from './key-handlers.js';
 import { createChartInputController } from './ChartInput.js';
 import { parseCustomChordsText, formatCustomChordErrors, formatCustomChordsText, applyCustomChords } from './CustomChords.js';
+import { closeTonalBassPopup, installTonalBassWidget } from './tonalBassWidget.js';
 import {
 	beatsLooping,
 	restartLoopSections,
@@ -4598,6 +4599,9 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 			}
 		}
 		
+		// Sprint 161 it8: the Tonal bass note circle button and its shared pop-up (own document-level click/change listeners).
+		installTonalBassWidget({ setOption: linkToSongChartOption });
+
 		bindDelegatedEvent('click', '.graveyard-raise-link', function(e) {
 			e.preventDefault();
 			const index = toInt($(this).data('grave-index'), -1);
@@ -5606,6 +5610,7 @@ EventBus.on('UpdateSectionStatus', function(event, data) {
   updateSectionsStatus();
 });
 EventBus.on('SectionChanged', function(event, data) {
+  closeTonalBassPopup();
   sectionChanged();
 });
 EventBus.on('FunctionSymbols:changed', function() {

@@ -49,9 +49,10 @@ Purpose of this sprint is to:
     - See output report: [161-it7-implementation-report](161-it7-implementation-report.md) (includes browser QA recipes)
     - QA PASS recipes in `161-it7-implementation-report.md`
 
-  - "Iteration 8" (analysis only): the tonalBassWidget, a circle button (R / L / A) after the tonalSourceSelect that opens a pop-up to choose the Tonal Bass Note and the two suggestion checkboxes, replacing the `roo*` / `low` / `any` marker text.
+  - "Iteration 8": the tonalBassWidget, a circle button (R / L / A) after the tonalSourceSelect that opens a pop-up to choose the Tonal Bass Note and the two suggestion checkboxes, replacing the `roo*` / `low` / `any` marker text. Coded, Jest green; browser QA pending.
     - See input: [design document](161-design.md), Iteration 8
     - See analysis: [161-it8-analysis](161-it8-analysis.md) (focus/closing, CSS placement, naming, questions)
+    - See output report: [161-it8-implementation-report](161-it8-implementation-report.md) (includes browser QA recipes)
 
 ## Later sprint / deferrals (Sprint 161)
 

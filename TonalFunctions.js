@@ -139,6 +139,8 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     }
     let chords = detectSettings.assumePerfectFifth ? filterNo5Suggestions(chordDetection.chords) : chordDetection.chords;
     result.tonalFilters = tonalFilters;
+    result.tonalAssumePerfectFifth = detectSettings.assumePerfectFifth;
+    result.tonalHide_mb6 = detectSettings.hide_mb6;
     result.normalizedNamedNotes = normalizedNamedNotes;
     result.scale = [];
     if (Array.isArray(result.normalizedNamedNotes) && result.normalizedNamedNotes.length > 0) {
@@ -270,20 +272,35 @@ function detectWithEveryBass(pitchClasses, tonalOptions = {}) {
     return unique.filter((name) => !name.includes('/')).concat(unique.filter((name) => name.includes('/')));
 }
 
-/** What to tell the User about the bass mode behind a getTonalForTable result (Section Printer line, Tonal picker tooltip).
- *  `isDefault` is true when plain ROOT behaviour is in effect, so callers can show a marker only when it is not. */
+/** What to tell the User about the bass mode behind a getTonalForTable result (Tonal bass pop-up, button tooltip).
+ *  `isDefault` is true when plain ROOT behaviour is in effect.  The extras feed the pop-up: `noteCount` / `notes` are what Chord.detect
+ *  was given, `fallbackNote` explains an override, `filters` / the two booleans are the Song's suggestion filters in effect,
+ *  `modesNote` says which Key the modes use. */
 export function describeTonalBass(tonalResult = {}) {
     const requested = Constants.normalizeTonalBassMode(tonalResult.tonalBassModeRequested);
     const effective = Constants.normalizeTonalBassMode(tonalResult.tonalBassMode);
     const text = effective === requested ? `bass:${effective}` : `bass:${requested}\u2192${effective}`;
+    const notes = Array.isArray(tonalResult.chordDetectNotes) ? tonalResult.chordDetectNotes.slice() : [];
+    const filters = Array.isArray(tonalResult.tonalFilters) ? tonalResult.tonalFilters.slice() : [];
+    const modesNote = tonalResult.rootKey ? `modes use ${tonalResult.rootKeySource || 'Key'} ${tonalResult.rootKey}` : '';
     const title = [
         `Tonal bass note: ${requested}`,
         effective === requested ? '' : `in effect: ${effective}`,
         tonalResult.tonalBassModeNote || '',
-        tonalResult.tonalFilters?.length ? `filters: ${tonalResult.tonalFilters.join(', ')}` : '',
-        tonalResult.rootKey ? `modes use ${tonalResult.rootKeySource || 'Key'} ${tonalResult.rootKey}` : ''
+        filters.length ? `filters: ${filters.join(', ')}` : '',
+        modesNote
     ].filter(Boolean).join('; ');
-    return { text, title, effective, requested, isDefault: requested === BASS.ROOT && effective === BASS.ROOT };
+    return {
+        text, title, effective, requested,
+        isDefault: requested === BASS.ROOT && effective === BASS.ROOT,
+        noteCount: notes.length,
+        notes,
+        fallbackNote: tonalResult.tonalBassModeNote || '',
+        filters,
+        assumePerfectFifth: tonalResult.tonalAssumePerfectFifth === true,
+        hide_mb6: tonalResult.tonalHide_mb6 === true,
+        modesNote
+    };
 }
 
 export function getEffectiveTonalSourceSet(sectionNotes){

@@ -473,17 +473,10 @@ function formatSongChartFontsizeSelectControl(optionName, currentValue, labelTex
         + `</select>`;
 }
 
-/** Sprint 161 it4: what Chord.detect is told is the bass.  Keep the captions short; the titles carry the detail. */
-const TONAL_BASS_MODE_CHOICES = Object.freeze([
-    { value: Constants.TONAL_BASS_MODE.ROOT, caption: 'root', title: 'root: the Section Key (or LeadKey, or a placed noteRoot) is added and is the bass.  The default.' },
-    { value: Constants.TONAL_BASS_MODE.LOWEST, caption: 'lowest', title: 'lowest: no root is added; the lowest played pitch is the bass (honest slash chords).  Needs played Single or Tiny notes; named notes have no pitch, so every note is tried as the bass.' },
-    { value: Constants.TONAL_BASS_MODE.ANY, caption: 'any', title: 'any: no root is added; every note is tried as the bass, root-position chords first.' }
-]);
-
 function formatTonalSuggestionsGroup(chartOptions) {
-    const options = TONAL_BASS_MODE_CHOICES.map((choice) => {
+    const options = Constants.TONAL_BASS_MODE_CHOICES.map((choice) => {
         const selected = chartOptions.tonalBassMode === choice.value ? ' selected' : '';
-        return `<option value='${choice.value}' title='${escapeHtmlAttribute(choice.title)}'${selected}>${choice.caption}</option>`;
+        return `<option value='${choice.value}' title='${escapeHtmlAttribute(choice.description)}'${selected}>${choice.caption}</option>`;
     }).join('');
     return "<fieldset class='songChartOptionsGroup songChartTonalSuggestions'>"
         + "<legend>Tonal.js: Suggestions</legend>"
@@ -500,11 +493,6 @@ function formatChartDisplayGroup(chartOptions) {
         + "<legend>Chart: display</legend>"
         + formatSongChartOptionCheckbox('chartDeltaForMaj7', chartOptions.chartDeltaForMaj7, 'Show maj7 as \u0394 (view only)')
         + "</fieldset>";
-}
-
-function formatTonalBassNoteLabel(tonalResult) {
-    const bass = describeTonalBass(tonalResult);
-    return `<small class='tonalBassNote' title='${escapeHtmlAttribute(bass.title)}'>${escapeHtmlAttribute(bass.text)}</small>`;
 }
 
 function formatSongChartSpacingSelectControl(currentValue) {
@@ -1089,7 +1077,7 @@ export function printSectionsNotes(theSong, theSections){
             let noteRooTblNm =  tonalResult.noteRootTablename ? `:Player: ${tonalResult.noteRootTablename.slice(Constants.TABLE_ID_PREFIX.length)}` : ''; 
             result += "<td><div class='SPN_CC'>" 
                             +(tonalResult.rootKey ? `<b>noteRoot${noteRooTblNm}:${tonalResult.rootKey}</b> ` : '')
-                            +formatTonalBassNoteLabel(tonalResult)+'&raquo;<br>'
+                            +'&raquo;<br>'
                             +chartChordsNotes+':'
                             +tonalPickerSet
                             +"</div></td>";

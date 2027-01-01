@@ -97,6 +97,7 @@ import {
 } from './Tutorial.js';
 import { getSanitizedPlainText } from './html-sanitizer.js';
 import { normalizeTonalBassMode } from './Constants.js';
+import { closeTonalBassPopup } from './tonalBassWidget.js';
 import * as Calculators from './calculators.js';
 import {
 	hasAnyFloatingDockables
@@ -457,6 +458,7 @@ function document_keyup(evt) {
 		return;
 	}
     if (evt.keyCode == 27) {  // ESC key
+        closeTonalBassPopup();
         if (evt.shiftKey) {
             // SHIFT+ESC toggles between floated-all and floated-none, using the same
             // action dispatch as the /vwd (dock all) and /vwr (re-float all) menu

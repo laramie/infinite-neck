@@ -42,6 +42,17 @@ export const TONAL_BASS_MODE = Object.freeze({
 
 export const TONAL_BASS_MODE_VALUES = Object.freeze(Object.values(TONAL_BASS_MODE));
 
+/** Sprint 161 it8: one place for the words the User sees for each bass mode (Chart>Options select, Tonal bass pop-up).
+ *  `letter` is the one-character circle button, `caption` the short select text, `rowText` the pop-up row, `description` the tooltip. */
+export const TONAL_BASS_MODE_CHOICES = Object.freeze([
+    Object.freeze({ value: TONAL_BASS_MODE.ROOT, letter: 'R', caption: 'root', rowText: 'Root note is bass (default)',
+        description: 'root: the Section Key (or LeadKey, or a placed noteRoot) is added and is the bass.  The default.' }),
+    Object.freeze({ value: TONAL_BASS_MODE.LOWEST, letter: 'L', caption: 'lowest', rowText: 'Lowest pitch is bass',
+        description: 'lowest: no root is added; the lowest played pitch is the bass (honest slash chords).  Needs played Single or Tiny notes; named notes have no pitch, so every note is tried as the bass.' }),
+    Object.freeze({ value: TONAL_BASS_MODE.ANY, letter: 'A', caption: 'any', rowText: 'Any notes are tried as bass',
+        description: 'any: no root is added; every note is tried as the bass, root-position chords first.' })
+]);
+
 /** Anything that is not one of the three known values is the default, ROOT. */
 export function normalizeTonalBassMode(value) {
     return TONAL_BASS_MODE_VALUES.includes(value) ? value : TONAL_BASS_MODE.ROOT;
