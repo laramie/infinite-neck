@@ -86,12 +86,12 @@ const REASON_FACTS = Object.freeze({
 /** The pop-up's bullets: each one a single fact about the current state.  Static explanations live in help.html, not here. */
 function buildFacts({ tonalBass, overridden, effective, sourceLabel, notes }) {
     const facts = [];
-    if (overridden) {
-        facts.push(`This table uses ${choiceFor(effective).caption} instead.`);
-    }
     const reasonFact = REASON_FACTS[tonalBass?.reason];
     if (reasonFact) {
         facts.push(reasonFact(sourceLabel));
+    }
+    if (overridden) {
+        facts.push(`This table uses [${choiceFor(effective).caption}] instead.`);
     }
     if (tonalBass?.filters?.includes('mb6 shown (only reading)')) {
         facts.push('mb6 is shown because it is the only reading.');

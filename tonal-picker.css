@@ -228,7 +228,7 @@ ul.tonalMode-list li:nth-child(even) {
     --tonal-control-bg: #f5dba5;        /* solid version of the tonalSourceSelect gradient */
     --tonal-control-bg-hover: #fbe9c0;
     --tonal-control-fg: #2f1c0d;
-    --tonal-control-border: #000;
+    --tonal-control-border: #381603;
     --tonal-bass-letter-fg: #000;
     --tonal-overridden-fg: #d00000;
 }
@@ -240,13 +240,15 @@ ul.tonalMode-list li:nth-child(even) {
     vertical-align: middle;
     width: 1.9em;
     height: 1.9em;
-    margin: 0 0 0 0.3em;
-    padding: 0.2em;
-    border: 2px solid var(--tonal-control-border);
+    margin: 0 0.3em 0 0.3em;
+    padding: 0 0 0 0;
+    border: 3px solid var(--tonal-control-border);
     border-radius: 50%;
     background: var(--tonal-control-bg);
+    box-shadow: 5px 2px 4px rgb(42, 30, 12);
     color: var(--tonal-bass-letter-fg);
-    font-size: 0.8em;
+    font-family: 'EB Garamond';
+    font-size: 1.0em;
     font-weight: 700;
     line-height: 1;
     text-align: center;
