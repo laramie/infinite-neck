@@ -202,6 +202,53 @@ describe('getTonalForTable bass modes', () => {
     });
 });
 
+describe('tonalBassModeReason (why a table does not use the requested mode)', () => {
+    test('Named: named-source; Single or Tiny with no played notes: no-played-notes; a note without midinum: missing-midi', () => {
+        const named = createSection(new SectionNotes({ namedNotes: namedNotes(['E', 'G', 'C']) }));
+        expect(getTonalForTable(songWith('lowest'), named, tableID).tonalBassModeReason).toBe('named-source');
+
+        [TonalSourceSet.SINGLENOTE, TonalSourceSet.TINYNOTE].forEach((source) => {
+            const empty = createSection(new SectionNotes({ tonalSourceSet: source }));
+            const result = getTonalForTable(songWith('lowest'), empty, tableID);
+            expect(result.tonalBassMode).toBe('any');
+            expect(result.tonalBassModeReason).toBe('no-played-notes');
+            expect(result.tonalBassModeNote).toMatch(/no played notes/);
+        });
+
+        const noMidi = createSection(new SectionNotes({
+            tonalSourceSet: TonalSourceSet.SINGLENOTE,
+            playedNotes: [played('C', 60, Note.STYLENUM_SINGLE), { ...played('E', 64, Note.STYLENUM_SINGLE), midinum: '' }]
+        }));
+        expect(getTonalForTable(songWith('lowest'), noMidi, tableID).tonalBassModeReason).toBe('missing-midi');
+    });
+
+    test('no reason when the table follows the request; noteRoot reasons are coded', () => {
+        const tiny = createSection(new SectionNotes({
+            tonalSourceSet: TonalSourceSet.TINYNOTE,
+            playedNotes: [played('C', 48, Note.STYLENUM_TINY), played('E', 52, Note.STYLENUM_TINY), played('G', 55, Note.STYLENUM_TINY)]
+        }));
+        expect(getTonalForTable(songWith('lowest'), tiny, tableID).tonalBassModeReason).toBe('');
+        expect(getTonalForTable(songWith('root'), tiny, tableID).tonalBassModeReason).toBe('');
+
+        const rootTable = 'BASS_1';
+        const forced = createSection(new SectionNotes({ namedNotes: namedNotes(['E', 'G', 'C']) }));
+        forced.sectionNotesByTable[rootTable] = new SectionNotes({ namedNotes: namedNotes(['E'], 'E') });
+        expect(getTonalForTable(songWith('any'), forced, tableID).tonalBassModeReason).toBe('noteRoot-forces');
+
+        const below = createSection(new SectionNotes({
+            tonalSourceSet: TonalSourceSet.SINGLENOTE,
+            playedNotes: [played('E', 52, Note.STYLENUM_SINGLE), played('G', 55, Note.STYLENUM_SINGLE), played('C', 60, Note.STYLENUM_SINGLE)]
+        }));
+        below.sectionNotesByTable[rootTable] = new SectionNotes({ namedNotes: namedNotes(['C'], 'C') });
+        expect(getTonalForTable(songWith('lowest'), below, tableID).tonalBassModeReason).toBe('noteRoot-below');
+    });
+
+    test('describeTonalBass carries the reason', () => {
+        expect(describeTonalBass({ tonalBassModeReason: 'no-played-notes' }).reason).toBe('no-played-notes');
+        expect(describeTonalBass({}).reason).toBe('');
+    });
+});
+
 describe('describeTonalBass', () => {
     test('defaults to root and is the default; explains a fallback in the title', () => {
         expect(describeTonalBass({}).isDefault).toBe(true);

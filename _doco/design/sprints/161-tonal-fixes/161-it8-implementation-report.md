@@ -9,7 +9,7 @@ A one-letter circle button after each Tonal source select shows the **Song-wide 
 ```
 | Root | Single | 5 | X |
   Root note is bass (default)
-  Lowest pitch is bass            (struck through on a Named table; choosing it selects Any)
+  Lowest pitch is bass            (no longer marked in the list; see Change 3-4)
   Any notes are tried as bass
   [ ] Assume Perfect Fifth
   [ ] Hide mb6 chords
@@ -50,7 +50,7 @@ Full Jest: 105 suites, 1673 tests pass (`node --experimental-vm-modules node_mod
 ## Browser QA recipes (not yet run)
 
 1. Open a Song with named notes C E G on a table. Next to the N/S/T select there is a small circle with **R**: 2px black border, solid background, no gradient, no asterisk. Hover: the tooltip begins `Tonal bass note: root`.
-2. Click it. The pop-up opens under the button's bottom-left corner: `Root | Named | 3 | X`. Hover the 3: `Notes sent to Tonal.js: C, E, G`. "Lowest pitch is bass" is struck through. The bold **global tonal bass note** starts the text, and it says Lowest is unavailable on Named tables.
+2. Click it. The pop-up opens under the button's bottom-left corner: `Root | Named | 3 | X`. Hover the 3: `Notes sent to Tonal.js: C, E, G`. The bold **global tonal bass note** starts the fact bullets (see Change 4).
 3. Click "Any notes are tried as bass". The pop-up closes; every Instrument's circle shows **A**; Chart > Options > Bass note shows `any`; `/ctb` reports `any`; the suggestions now include `CM/E`. Save, reopen: still `any`.
 4. Choose "Lowest" on the Named table: it stores `any` (same as step 3). Switch the table to Single (S) with played notes: choose Lowest: circle **L**, slash chords honest.
 5. With Lowest requested on a Named table (set via Chart > Options, or from a Single table): the circle shows **L** (same as every table), the row "Lowest" is marked current, and the text says `This table uses any instead. ...`.
@@ -74,9 +74,19 @@ Browser QA: Named table + Lowest row: strikethrough, click: all circles and Char
 
 ## Change 3 after third QA: strike the table, do not switch the Song (replaces Change 2)
 
-Decision: the choice is global and is never switched behind the User's back. Choosing a row writes that value, as before (Lowest on a Named table writes `lowest`). `resolveTonalBassModeForSource`, the flip in `linkToSectionTableTonalSourceSet`, and the struck-through "unavailable" row are removed. Instead a table whose effective mode differs from the stored choice (`model.overridden`: Lowest on a Named table, or on a Single/Tiny table with no usable pitched notes; Any forced to Root by a placed noteRoot) is marked: its circle gets `tonalBassBtn--overridden` (red `#d00000` letter with a red 2px strikethrough; the normal letter is black `#000`), and the pop-up top row gets `tonalBassPopupMode--overridden`. The tooltip says `in effect: any`, aria-label says `; this table uses any`, and the pop-up text says `This table uses any instead. Named notes have no pitch. ...`. The colors are variables `--tonal-overridden-fg` and `--tonal-bass-letter-fg` in [tonal-picker.css](../../../../tonal-picker.css).
+Decision: the choice is global and is never switched behind the User's back. Choosing a row writes that value, as before (Lowest on a Named table writes `lowest`). `resolveTonalBassModeForSource`, the flip in `linkToSectionTableTonalSourceSet`, and the struck-through "unavailable" row are removed. Instead a table whose effective mode differs from the stored choice (`model.overridden`: Lowest on a Named table, or on a Single/Tiny table with no usable pitched notes; Any forced to Root by a placed noteRoot) is marked: its circle gets `tonalBassBtn--overridden` (red `#d00000` letter; the normal letter is black `#000`; Change 4 removed the strikethrough), and the pop-up top row gets `tonalBassPopupMode--overridden`. The tooltip says `in effect: any`, aria-label says `; this table uses any`, and the pop-up text says `This table uses any instead. Named notes have no pitch. ...`. The colors are variables `--tonal-overridden-fg` and `--tonal-bass-letter-fg` in [tonal-picker.css](../../../../tonal-picker.css).
 
-Browser QA: Song-wide Lowest with one Named and one Single table (with played Single notes): the Named circle is a red struck **L**, the Single circle a black **L**. Click Lowest on the Named table: nothing else changes, Chart > Options stays Lowest. Switch the Single table to N: its L turns red and struck; back to S: black. A Tiny table with no Tiny notes yet shows the red strike until the first Tiny note. Any or Root: never struck (except Any with a noteRoot).
+Browser QA: Song-wide Lowest with one Named and one Single table (with played Single notes): the Named circle is a red **L**, the Single circle a black **L**. Click Lowest on the Named table: nothing else changes, Chart > Options stays Lowest. Switch the Single table to N: its L turns red; back to S: black. A Tiny table with no Tiny notes yet shows red until the first Tiny note. Any or Root: never red (except Any with a noteRoot).
+
+## Change 4 after fourth QA: red only, padding, facts as bullets
+
+- Circle and pop-up top row: red only, no `line-through`. The circle is `inline-flex`, centered, with `padding:0.2em`, so the letter is no longer squished top-left ([tonal-picker.css](../../../../tonal-picker.css)).
+- The pop-up text is a bold **global tonal bass note** heading plus a bullet list (`ul.tonalBassPopupFacts`) of single, state-dependent facts only. Static explanations (mode descriptions, "Song-wide") are removed from it and live in the `tonalBassNote` topic of [help.html](../../../../help.html). The small "help" link row is kept.
+- Facts, in order, each only when it applies: `This table uses X instead.`; the reason (`Named notes have no pitch.`, `This table has no Single|Tiny notes.`, `Some Single|Tiny notes have no MIDI number.`, `A placed noteRoot forces the bass.`, `The placed noteRoot is put just below the lowest pitch, so it is the bass.`); `mb6 is shown because it is the only reading.`; `Modes use Key C.`; `Notes sent to Tonal.js: ...` / `No notes are sent to Tonal.js.`
+- Reasons come from `detectChordsForBassMode` in [TonalFunctions.js](../../../../TonalFunctions.js) as `result.tonalBassModeReason` (`named-source`, `no-played-notes`, `missing-midi`, `noteRoot-forces`, `noteRoot-below`, or empty); `describeTonalBass` returns it as `reason`.
+- Tests: [tonal-bass-widget.test.js](../../../../_tests/jest/tonal-bass-widget.test.js), [tonal-bass-mode.test.js](../../../../_tests/jest/tonal-bass-mode.test.js). Full Jest green.
+
+Browser QA: Tiny table with no Tiny notes + Lowest: red **L**, bullets `This table uses any instead.` / `This table has no Tiny notes.` / `No notes are sent to Tonal.js.` Add a Tiny note: black **L**, and the first two bullets disappear. Named table + Lowest: red **L**, `Named notes have no pitch.` Letters sit centered in the circle.
 
 ## Notes
 

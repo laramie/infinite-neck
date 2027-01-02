@@ -5661,10 +5661,19 @@ maj7sus2, M7sus2, &Delta;sus2 = 1P 2M 5P 7M
 <ul>
     <li><b>Root</b> (default): the Section Key (or LeadKey, or a placed noteRoot) is added and is the bass. Chords that do not start on the Key are slash chords.</li>
     <li><b>Lowest</b>: nothing is added; the lowest played pitch is the bass, so slash chords are honest. It needs played Single or Tiny notes, because Named notes have no pitch.
-        On a Named table there is nothing to switch to, so that table uses <b>Any</b> instead: its circle shows a <span style="color:#d00000;text-decoration:line-through;"><b>L</b></span> in red with a line through it, and the pop-up text says so. The choice itself stays Lowest everywhere else (Chart &gt; Options, the other circles, the Song).</li>
+        On a Named table there is nothing to switch to, so that table uses <b>Any</b> instead: its circle letter is <span style="color:#d00000;"><b>L</b></span> in red. The choice itself stays Lowest everywhere else (Chart &gt; Options, the other circles, the Song). A Single or Tiny table with no notes of that kind yet, or with a note that has no MIDI number, is red the same way.</li>
     <li><b>Any</b>: nothing is added; every note is tried as the bass, root-position chords first.</li>
 </ul>
-<p>The top row of the pop-up shows the Song-wide choice, the source set of that table, and how many notes are sent to Tonal.js (hover for their names). If this table cannot use the choice (Lowest on a table with no pitched notes, or a placed noteRoot forcing Root), the letter is red and struck through, and the text at the bottom says what the table uses instead.
+<p>The top row of the pop-up shows the Song-wide choice, the source set of that table, and how many notes are sent to Tonal.js (hover for their names). If this table cannot use the choice (for example Lowest on a Named table, or on a Single or Tiny table with no notes, or a placed noteRoot forcing Root), the letter is red.
+   Under the bold <b>global tonal bass note</b> heading the pop-up lists facts about <i>this table</i>, one per bullet, and only those that apply:</p>
+<ul>
+    <li><i>This table uses any instead.</i> The table is not following the Song-wide choice (the letter is red).</li>
+    <li>Why: <i>Named notes have no pitch</i>; <i>This table has no Single notes</i> (or Tiny); <i>Some Single notes have no MIDI number</i>; <i>A placed noteRoot forces the bass</i>; or <i>The placed noteRoot is put just below the lowest pitch, so it is the bass</i>.</li>
+    <li><i>mb6 is shown because it is the only reading.</i> <b>Hide mb6 chords</b> never leaves a table with no chord at all.</li>
+    <li><i>Modes use Key C</i> (or LeadKey, or noteRoot): the tonic the modes are worked out from.</li>
+    <li><i>Notes sent to Tonal.js: C, E, G</i>: exactly what Tonal.js was given. With Lowest these are pitched names such as C3, E3; with Root the Key is added.</li>
+</ul>
+<p>Hover a mode row to read what it means, and the circle to read the same facts in one line.
    Clicking a mode row chooses it and closes the pop-up; <b>X</b>, <b>Esc</b>, clicking the circle again, or changing Section also close it.
    The two check boxes do not close it:</p>
 <ul>

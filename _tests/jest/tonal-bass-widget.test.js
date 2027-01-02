@@ -113,9 +113,9 @@ describe('buildTonalBassWidgetModel', () => {
         expect(formatTonalBassPopupHtml(model)).not.toContain('--unavailable');
     });
 
-    test('requested lowest that fell back to any: the letter is the Song-wide choice, the table is overridden, the text says what it uses', () => {
+    test('requested lowest that fell back to any: the letter is the Song-wide choice, the table is overridden, the facts say why', () => {
         const model = buildTonalBassWidgetModel(
-            bass({ tonalBassModeRequested: 'lowest', tonalBassMode: 'any', tonalBassModeNote: 'no pitch' }),
+            bass({ tonalBassModeRequested: 'lowest', tonalBassMode: 'any', tonalBassModeReason: 'named-source' }),
             TonalSourceSet.NAMEDNOTE
         );
         expect(model.letter).toBe('L');
@@ -124,7 +124,37 @@ describe('buildTonalBassWidgetModel', () => {
         expect(model.effective).toBe('any');
         expect(model.overridden).toBe(true);
         expect(model.choices.find((choice) => choice.current).value).toBe('lowest');
-        expect(model.textLines.join(' ')).toContain('This table uses any instead. Named notes have no pitch. no pitch');
+        expect(model.facts.slice(0, 2)).toEqual(['This table uses any instead.', 'Named notes have no pitch.']);
+    });
+
+    test('Single or Tiny with no notes: the red circle has a fact saying so', () => {
+        [[TonalSourceSet.SINGLENOTE, 'Single'], [TonalSourceSet.TINYNOTE, 'Tiny']].forEach(([source, label]) => {
+            const model = buildTonalBassWidgetModel(
+                bass({ tonalBassModeRequested: 'lowest', tonalBassMode: 'any', tonalBassModeReason: 'no-played-notes', chordDetectNotes: [] }),
+                source
+            );
+            expect(model.overridden).toBe(true);
+            expect(model.facts).toEqual(['This table uses any instead.', `This table has no ${label} notes.`, 'No notes are sent to Tonal.js.']);
+        });
+    });
+
+    test('each reason code is one fact', () => {
+        const factsFor = (reason, extra = {}) => buildTonalBassWidgetModel(bass({ tonalBassModeReason: reason, ...extra }), TonalSourceSet.SINGLENOTE).facts;
+        expect(factsFor('missing-midi')).toContain('Some Single notes have no MIDI number.');
+        expect(factsFor('noteRoot-forces', { tonalBassModeRequested: 'any', tonalBassMode: 'root' })).toEqual(
+            expect.arrayContaining(['This table uses root instead.', 'A placed noteRoot forces the bass.'])
+        );
+        expect(factsFor('noteRoot-below')).toContain('The placed noteRoot is put just below the lowest pitch, so it is the bass.');
+    });
+
+    test('facts are only state: nothing when the table follows the choice, except the notes and the modes Key', () => {
+        expect(buildTonalBassWidgetModel(bass(), TonalSourceSet.SINGLENOTE).facts).toEqual(['Notes sent to Tonal.js: C, E, G.']);
+        const withKey = buildTonalBassWidgetModel(bass({ rootKey: 'C', rootKeySource: 'LeadKey' }), TonalSourceSet.SINGLENOTE).facts;
+        expect(withKey).toEqual(['Modes use LeadKey C.', 'Notes sent to Tonal.js: C, E, G.']);
+        expect(buildTonalBassWidgetModel(bass({ tonalFilters: ['mb6 shown (only reading)'] }), TonalSourceSet.SINGLENOTE).facts)
+            .toContain('mb6 is shown because it is the only reading.');
+        const onOff = buildTonalBassWidgetModel(bass({ tonalFilters: ['assume perfect fifth', 'mb6 hidden'] }), TonalSourceSet.SINGLENOTE).facts;
+        expect(onOff).toEqual(['Notes sent to Tonal.js: C, E, G.']);
     });
 
     test('checkbox state follows the Song settings', () => {
@@ -234,9 +264,19 @@ describe('formatTonalBassPopupHtml', () => {
         expect(html).toMatch(/class='tonalBassPopupCount' title="Notes sent to Tonal.js: C, E, G">3</);
     });
 
+    test('the facts are a bullet list under the bold heading, and there is no static help text', () => {
+        expect(html).toMatch(/<div class='tonalBassPopupText'><b>global tonal bass note<\/b><ul class='tonalBassPopupFacts'><li>/);
+        expect(html).toContain('<li>Modes use Key C.</li>');
+        expect(html).toContain('<li>Notes sent to Tonal.js: C, E, G.</li>');
+        const textBlock = html.slice(html.indexOf("<div class='tonalBassPopupText'>"));
+        expect(textBlock).not.toContain('Song-wide');
+        expect(textBlock).not.toContain('root: the Section Key');
+        expect(html.match(/<li>/g)).toHaveLength(2);
+    });
+
     test('text escapes markup', () => {
         const nasty = formatTonalBassPopupHtml(buildTonalBassWidgetModel(
-            bass({ tonalBassModeNote: '<img src=x onerror=alert(1)>' , tonalBassModeRequested: 'any', tonalBassMode: 'any' }),
+            bass({ chordDetectNotes: ['<img src=x onerror=alert(1)>'] }),
             TonalSourceSet.SINGLENOTE
         ));
         expect(nasty).not.toContain('<img');
@@ -304,7 +344,8 @@ describe('stylesheet and wiring files', () => {
         expect(css).toContain('.tonalSourceSelect');
         expect(css).toContain('.tonalBassBtn');
         expect(css).toContain('.tonalBassPopup');
-        expect(css).toMatch(/\.tonalBassBtn--overridden[^{]*\{[^}]*line-through/);
+        expect(css).toMatch(/\.tonalBassBtn--overridden[^{]*\{[^}]*color: var\(--tonal-overridden-fg\)/);
+        expect(css).not.toContain('line-through');
         expect(css).toContain('--tonal-overridden-fg: #d00000');
         expect(css).toContain('--tonal-bass-letter-fg: #000');
         expect(css).not.toContain('--unavailable');

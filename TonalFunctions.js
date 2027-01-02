@@ -154,12 +154,14 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
     result.tonalBassMode = chordDetection.effectiveBassMode;
     result.tonalBassModeRequested = requestedBassMode;
     result.tonalBassModeNote = chordDetection.note;
+    result.tonalBassModeReason = chordDetection.reason;
     result.chordDetectNotes = chordDetection.notes;
     return result;
 }
 
-/** What Chord.detect is given, and which reading of each bass mode applies.  Returns { chords, effectiveBassMode, note, notes }:
- *  `notes` is exactly what was sent to Chord.detect (for ANY, the pitch classes it rotated), `note` explains a fallback or an override.
+/** What Chord.detect is given, and which reading of each bass mode applies.  Returns { chords, effectiveBassMode, note, reason, notes }:
+ *  `notes` is exactly what was sent to Chord.detect (for ANY, the pitch classes it rotated), `note` explains a fallback or an override,
+ *  `reason` is the same as a code for the GUI: 'named-source' | 'no-played-notes' | 'missing-midi' | 'noteRoot-forces' | 'noteRoot-below' | ''.
  *
  *  ROOT    today's behaviour: pitch classes, Key (or noteRoot / LeadKey) injected and rotated first.
  *  LOWEST  no injection: played notes as MIDI-pitched names (C3, E4 ...), lowest first.  Needs a MIDI number on every played
@@ -168,10 +170,11 @@ export function getTonalForTable(theSong, section, tablename, options = {}){
  *  ANY     no injection: each note is tried as the bass, results merged with root-position readings first.  A placed noteRoot
  *          still forces the bass (it behaves as ROOT). */
 function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSectionNotes, rootKey, hasNoteRoot, namedNotes, normalizedNamedNotes, tonalOptions = {} }) {
-    const asRoot = (note = '') => ({
+    const asRoot = (note = '', reason = '') => ({
         chords: Chord.detect(normalizedNamedNotes, tonalOptions),
         effectiveBassMode: BASS.ROOT,
         note,
+        reason,
         notes: normalizedNamedNotes
     });
     if (requestedBassMode === BASS.ROOT) {
@@ -179,25 +182,35 @@ function detectChordsForBassMode({ requestedBassMode, tonalSourceSet, tableSecti
     }
 
     let note = '';
+    let reason = '';
     if (requestedBassMode === BASS.LOWEST) {
-        const pitched = collectPlayedPitchesByStyle(tableSectionNotes, styleNumForSourceSet(tonalSourceSet));
+        const styleNum = styleNumForSourceSet(tonalSourceSet);
+        const pitched = collectPlayedPitchesByStyle(tableSectionNotes, styleNum);
         if (pitched) {
             return detectLowest(pitched, rootKey, hasNoteRoot, tonalOptions);
         }
-        note = tonalSourceSet === TonalSourceSet.NAMEDNOTE
-            ? 'lowest needs MIDI pitch; named notes have none, so every note was tried as the bass'
-            : 'some played notes have no MIDI number, so every note was tried as the bass';
+        if (tonalSourceSet === TonalSourceSet.NAMEDNOTE) {
+            note = 'lowest needs MIDI pitch; named notes have none, so every note was tried as the bass';
+            reason = 'named-source';
+        } else if (countPlayedNotesByStyle(tableSectionNotes, styleNum) === 0) {
+            note = 'there are no played notes of this source set, so every note was tried as the bass';
+            reason = 'no-played-notes';
+        } else {
+            note = 'some played notes have no MIDI number, so every note was tried as the bass';
+            reason = 'missing-midi';
+        }
     }
 
     // BASS.ANY (requested, or the fallback from LOWEST)
     if (hasNoteRoot) {
-        return asRoot('noteRoot forces the bass');
+        return asRoot('noteRoot forces the bass', 'noteRoot-forces');
     }
     const pitchClasses = normalizeChord(namedNotes, rootKey);
     return {
         chords: detectWithEveryBass(pitchClasses, tonalOptions),
         effectiveBassMode: BASS.ANY,
         note,
+        reason,
         notes: pitchClasses
     };
 }
@@ -210,6 +223,11 @@ function styleNumForSourceSet(tonalSourceSet) {
         return Note.STYLENUM_TINY;
     }
     return null;
+}
+
+/** How many played notes of one style the table has (with a note name), whether or not they have MIDI numbers. */
+function countPlayedNotesByStyle(sectionNotes, styleNum) {
+    return (sectionNotes?.playedNotes || []).filter((noteObj) => noteObj && noteObj.styleNum === styleNum && noteObj.noteName).length;
 }
 
 /** The played notes of one style as MIDI numbers, or null when there are none or any lacks a usable number. */
@@ -257,6 +275,7 @@ function detectLowest(midinums, rootKey, hasNoteRoot, tonalOptions = {}) {
         chords: Chord.detect(names, tonalOptions),
         effectiveBassMode: BASS.LOWEST,
         note,
+        reason: note ? 'noteRoot-below' : '',
         notes: names
     };
 }
@@ -296,6 +315,7 @@ export function describeTonalBass(tonalResult = {}) {
         noteCount: notes.length,
         notes,
         fallbackNote: tonalResult.tonalBassModeNote || '',
+        reason: tonalResult.tonalBassModeReason || '',
         filters,
         assumePerfectFifth: tonalResult.tonalAssumePerfectFifth === true,
         hide_mb6: tonalResult.tonalHide_mb6 === true,

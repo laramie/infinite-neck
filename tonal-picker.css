@@ -234,12 +234,14 @@ ul.tonalMode-list li:nth-child(even) {
 }
 .tonalBassBtn {
     box-sizing: border-box;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
-    width: 1.5em;
-    height: 1.5em;
+    width: 1.9em;
+    height: 1.9em;
     margin: 0 0 0 0.3em;
-    padding: 0;
+    padding: 0.2em;
     border: 2px solid var(--tonal-control-border);
     border-radius: 50%;
     background: var(--tonal-control-bg);
@@ -253,13 +255,10 @@ ul.tonalMode-list li:nth-child(even) {
 .tonalBassBtn:hover {
     background: var(--tonal-control-bg-hover);
 }
-/* This table cannot follow the Song-wide choice (e.g. Lowest on a Named table): red strikethrough letter. */
+/* This table cannot follow the Song-wide choice (e.g. Lowest on a Named table): red letter. */
 .tonalBassBtn--overridden,
 .tonalBassPopupMode--overridden {
     color: var(--tonal-overridden-fg);
-    text-decoration: line-through;
-    text-decoration-color: var(--tonal-overridden-fg);
-    text-decoration-thickness: 2px;
 }
 .tonalBassBtn[aria-expanded="true"] {
     background: var(--tonal-control-bg-hover);
@@ -356,5 +355,13 @@ ul.tonalMode-list li:nth-child(even) {
     font-size: 0.85em;
     line-height: 1.3;
     white-space: normal;
+}
+.tonalBassPopupFacts {
+    margin: 0.2em 0 0;
+    padding-left: 1.4em;
+    list-style: disc;
+}
+.tonalBassPopupFacts li {
+    margin: 0.1em 0;
 }
 

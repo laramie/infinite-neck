@@ -577,6 +577,12 @@ ANSWER: OK
 7. **Note count** is `chordDetectNotes.length` (includes the injected Key in Root mode), with the note names in its tooltip: is that the number you meant?
 ANSWER: YES.
 
+# Iteration 9
+
+Alongside `/ctb` add `a)ssume perfect 5th` and `h)ide mb6 chords` as siblings of `b)ass note`.  They are toggles, so show the values: `a)ssume perfect 5th [true]`.
+
+Replicate this menu (we believe it can live in `/fpo` without Enabling the plugin) inside `/fpo` so it is like `/fpob -> b)ass note [lowest]` and so on.  Recall that `.` and `,` and Next and refresh etc. at this level change Section, so these menus need to be refreshed accordingly.
+
 
 
 

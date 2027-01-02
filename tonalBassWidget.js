@@ -40,7 +40,6 @@ function choiceFor(mode) {
 export function buildTonalBassWidgetModel(tonalBass, tonalSourceSet = TonalSourceSet.NAMEDNOTE) {
     const requested = Constants.normalizeTonalBassMode(tonalBass?.requested);
     const effective = Constants.normalizeTonalBassMode(tonalBass?.effective ?? requested);
-    const namedSource = tonalSourceSet === TonalSourceSet.NAMEDNOTE;
     const choices = Constants.TONAL_BASS_MODE_CHOICES.map((choice) => ({
         value: choice.value,
         rowText: choice.rowText,
@@ -56,18 +55,8 @@ export function buildTonalBassWidgetModel(tonalBass, tonalSourceSet = TonalSourc
 
     // The choice is Song-wide; a table that cannot follow it (Lowest without pitched notes, or a forced noteRoot) is marked, not switched.
     const overridden = requested !== effective;
-    const textLines = [choiceFor(requested).description];
-    if (overridden) {
-        textLines.push(`This table uses ${choiceFor(effective).caption} instead.${namedSource && requested === Constants.TONAL_BASS_MODE.LOWEST ? ' Named notes have no pitch.' : ''} ${tonalBass?.fallbackNote || ''}`.replace(/\s+/g, ' ').trim());
-    } else if (tonalBass?.fallbackNote) {
-        textLines.push(capitalize(tonalBass.fallbackNote) + '.');
-    }
-    if (tonalBass?.filters?.length) {
-        textLines.push(`Filters: ${tonalBass.filters.join(', ')}.`);
-    }
-    if (tonalBass?.modesNote) {
-        textLines.push(`${capitalize(tonalBass.modesNote)}.`);
-    }
+    const sourceLabel = SOURCE_SET_LABELS[tonalSourceSet] || SOURCE_SET_LABELS[TonalSourceSet.NAMEDNOTE];
+    const facts = buildFacts({ tonalBass, overridden, effective, sourceLabel, notes });
 
     return {
         requested,
@@ -76,15 +65,42 @@ export function buildTonalBassWidgetModel(tonalBass, tonalSourceSet = TonalSourc
         letter: choiceFor(requested).letter,
         modeCaption: capitalize(choiceFor(requested).caption),
         sourceSet: tonalSourceSet,
-        sourceLabel: SOURCE_SET_LABELS[tonalSourceSet] || SOURCE_SET_LABELS[TonalSourceSet.NAMEDNOTE],
+        sourceLabel,
         noteCount: Number.isInteger(tonalBass?.noteCount) ? tonalBass.noteCount : notes.length,
         notes,
         choices,
         checkboxes,
         textLead: 'global tonal bass note',
-        textIntro: "Song-wide: every Instrument's Tonal picker, Chart > Options, /ctb and the song file use it.",
-        textLines
+        facts
     };
+}
+
+const REASON_FACTS = Object.freeze({
+    'named-source': () => 'Named notes have no pitch.',
+    'no-played-notes': (sourceLabel) => `This table has no ${sourceLabel} notes.`,
+    'missing-midi': (sourceLabel) => `Some ${sourceLabel} notes have no MIDI number.`,
+    'noteRoot-forces': () => 'A placed noteRoot forces the bass.',
+    'noteRoot-below': () => 'The placed noteRoot is put just below the lowest pitch, so it is the bass.'
+});
+
+/** The pop-up's bullets: each one a single fact about the current state.  Static explanations live in help.html, not here. */
+function buildFacts({ tonalBass, overridden, effective, sourceLabel, notes }) {
+    const facts = [];
+    if (overridden) {
+        facts.push(`This table uses ${choiceFor(effective).caption} instead.`);
+    }
+    const reasonFact = REASON_FACTS[tonalBass?.reason];
+    if (reasonFact) {
+        facts.push(reasonFact(sourceLabel));
+    }
+    if (tonalBass?.filters?.includes('mb6 shown (only reading)')) {
+        facts.push('mb6 is shown because it is the only reading.');
+    }
+    if (tonalBass?.modesNote) {
+        facts.push(`${capitalize(tonalBass.modesNote)}.`);
+    }
+    facts.push(notes.length > 0 ? `Notes sent to Tonal.js: ${notes.join(', ')}.` : 'No notes are sent to Tonal.js.');
+    return facts;
 }
 
 /** The closed circle button.  Empty string when there is no bass information (the picker is then built without one). */
@@ -114,12 +130,13 @@ export function formatTonalBassPopupSummary(model) {
         + '</div>';
 }
 
-/** Bottom row: the wrapping explanation, starting with the bold "global tonal bass note". */
+/** Bottom block: the bold "global tonal bass note" heading, then one bullet per fact. */
 export function formatTonalBassPopupText(model) {
     return "<div class='tonalBassPopupText'>"
-        + `<b>${escapeHtml(model.textLead)}</b>: ${escapeHtml(model.textIntro)} `
-        + model.textLines.map((line) => escapeHtml(line)).join(' ')
-        + '</div>';
+        + `<b>${escapeHtml(model.textLead)}</b>`
+        + "<ul class='tonalBassPopupFacts'>"
+        + model.facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')
+        + '</ul></div>';
 }
 
 export function formatTonalBassPopupHtml(model) {
