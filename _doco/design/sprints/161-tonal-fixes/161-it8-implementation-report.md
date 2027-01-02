@@ -14,7 +14,8 @@ A one-letter circle button after each Tonal source select shows the **Song-wide 
   [ ] Assume Perfect Fifth
   [ ] Hide mb6 chords
   help
-  global tonal bass note: Song-wide ... (mode explanation, fallback reason, filters, modes Key)
+  global tonal bass note
+    - bullets: state-dependent facts only (see Change 4)
 ```
 
 It replaces the old `roo*` / `low` / `any` marker text and the `bass:root` label in the Section Printer.
@@ -34,7 +35,7 @@ It replaces the old `roo*` / `low` / `any` marker text and the `bass:root` label
 
 ## Decisions (from the Q&A in 161-design.md)
 
-- Q1: choosing Lowest on a Named table writes `any`. Q2: the circle shows the Song-wide choice, never an asterisk (changed after QA, see below); the pop-up text says what a table uses when it cannot follow the choice.
+- Q1: choosing Lowest on a Named table writes `any` (**superseded by Change 3**: it writes `lowest`, and the table is marked red). Q2: the circle shows the Song-wide choice, never an asterisk (changed after QA, see below); the pop-up text says what a table uses when it cannot follow the choice.
 - Q3: the picker CSS moved out of `tonalPicker.js` into `tonal-picker.css`. It was copied verbatim, except `.tonalBassMarker`, which was dropped. The file is linked after `print.css`, the place the old injected `<style>` ended up in `<head>`, so cascade order is unchanged.
 - Q4: mode rows are `<button>`s. The two checkboxes are native inputs with their own class (`tonalBassPopupOptionInput`), not `songChartOptionsCheckbox`, so the Chart > Options handler does not fire twice.
 - Q5: removed the Section Printer `bass:root` label. Q6: no outside-click or focus-loss closing.
@@ -45,15 +46,15 @@ It replaces the old `roo*` / `low` / `any` marker text and the `bass:root` label
 
 ## Verification
 
-Full Jest: 105 suites, 1673 tests pass (`node --experimental-vm-modules node_modules/.bin/jest _tests/jest/ --runInBand`). Jest covers model, markup, position math, and file wiring only; the DOM behaviour is for the browser recipes below.
+Full Jest after Change 4: 105 suites, 1684 tests pass (`node --experimental-vm-modules node_modules/.bin/jest _tests/jest/ --runInBand`). Tests in the widget file are now more than the 31 listed above (facts, reason codes, red-only CSS); reason-code tests are in [tonal-bass-mode.test.js](../../../../_tests/jest/tonal-bass-mode.test.js). Jest covers model, markup, position math, and file wiring only; the DOM behaviour is for the browser recipes below.
 
 ## Browser QA recipes (not yet run)
 
 1. Open a Song with named notes C E G on a table. Next to the N/S/T select there is a small circle with **R**: 2px black border, solid background, no gradient, no asterisk. Hover: the tooltip begins `Tonal bass note: root`.
 2. Click it. The pop-up opens under the button's bottom-left corner: `Root | Named | 3 | X`. Hover the 3: `Notes sent to Tonal.js: C, E, G`. The bold **global tonal bass note** starts the fact bullets (see Change 4).
-3. Click "Any notes are tried as bass". The pop-up closes; every Instrument's circle shows **A**; Chart > Options > Bass note shows `any`; `/ctb` reports `any`; the suggestions now include `CM/E`. Save, reopen: still `any`.
-4. Choose "Lowest" on the Named table: it stores `any` (same as step 3). Switch the table to Single (S) with played notes: choose Lowest: circle **L**, slash chords honest.
-5. With Lowest requested on a Named table (set via Chart > Options, or from a Single table): the circle shows **L** (same as every table), the row "Lowest" is marked current, and the text says `This table uses any instead. ...`.
+3. (Choosing rows is as written here; the Named-table flip of Change 2 no longer exists.) Click "Any notes are tried as bass". The pop-up closes; every Instrument's circle shows **A**; Chart > Options > Bass note shows `any`; `/ctb` reports `any`; the suggestions now include `CM/E`. Save, reopen: still `any`.
+4. Choose "Lowest" on the Named table: it stores `lowest`; the circle is a red **L** and the bullets say `This table uses any instead.` / `Named notes have no pitch.` Switch the table to Single (S) with played notes: the **L** turns black, slash chords honest.
+5. With Lowest requested on a Named table (set via Chart > Options, or from a Single table): the circle shows a red **L**, the row "Lowest" is marked current, and the first bullet says `This table uses any instead.`
 6. Open the pop-up and tick "Assume Perfect Fifth": it stays open, the top row and text update, the suggestions change, Chart > Options shows the box ticked. Untick it. Same for "Hide mb6 chords". Tick one in Chart > Options with the pop-up open, then open the pop-up again: the box is ticked.
 7. Close with each of: X, Escape, clicking the circle again, changing Section (PageDown or a Section button). Clicking elsewhere does **not** close it.
 8. Open it on a button near the bottom of the window (pop-up flips above) and near the right edge (shifts left). Resize the window very short: the pop-up scrolls inside itself.
@@ -66,7 +67,7 @@ Full Jest: 105 suites, 1673 tests pass (`node --experimental-vm-modules node_mod
 
 Report: the circle "lingers / does not always follow the selection", e.g. Tiny + Lowest showed **A**. A check with real Songs (Tiny notes with MIDI numbers, Lowest requested) gave Lowest on a Tiny table, so the **A** came from a table that cannot use Lowest (Named, or no pitched notes) and showed the fallback. Decision: the circle and the pop-up top row show the stored, Song-wide choice, identical on every table. A table that cannot follow it is explained in the pop-up text (`This table uses any instead. ...`) and the button tooltip (`in effect: any`). The "Lowest on a Named table writes `any`" rule (Q1) is unchanged. Changed: `buildTonalBassWidgetModel` (`letter`, `modeCaption`), `formatTonalBassButton` (`data-tonal-bass-mode`, `aria-label`), the help topic, one test updated and one added.
 
-## Change 2 after second QA: one global rule
+## Change 2 after second QA: one global rule (obsolete, replaced by Change 3)
 
 Mental model from the design team: Lowest is refused on a Named table, and the refusal is a change to the **global** choice, so Chart > Options, every circle and the Song all become Any at once. The button stays clickable; the UI just switches it to Any. `Constants.resolveTonalBassModeForSource(mode, tonalSourceSet)` is that rule. It is applied when (a) a Lowest row is clicked on a Named table (writes `any`), and (b) a table's source set is set to Named while the choice is Lowest (`linkToSectionTableTonalSourceSet` in infinite-neck.js writes `any`, with no extra redraw; the caller redraws). The circle shows the stored choice (Change 1). Not covered: Chart > Options or `/ctb` setting Lowest has no table to judge by, so it is accepted; a Named table then shows the fallback text in its pop-up.
 
