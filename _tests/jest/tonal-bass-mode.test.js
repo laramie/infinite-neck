@@ -2,7 +2,7 @@ import { Note } from '../../Note.js';
 import { Section } from '../../Section.js';
 import { SectionNotes } from '../../SectionNotes.js';
 import { Song } from '../../Song.js';
-import { getTonalForTable, getTonalDetectOptions, describeTonalBass, TonalSourceSet } from '../../TonalFunctions.js';
+import { getTonalForTable, getTonalDetectOptions, describeTonalBass, TonalSourceSet, formatTonalBassMenuValue, getTonalBassMenuValue, getFirstTonalTableID, getTonalToggleMenuValue } from '../../TonalFunctions.js';
 import * as Constants from '../../Constants.js';
 import { songFileV2Schema } from '../../bin/song-file-schema.js';
 import { printChartOptions } from '../../section-printer.js';
@@ -292,5 +292,57 @@ describe('Chart Options "Tonal.js: Suggestions" group', () => {
     test('selects the Song value', () => {
         expect(optionsHtmlFor({ tonalBassMode: 'lowest' })).toMatch(/<option value='lowest'[^>]* selected>/);
         expect(optionsHtmlFor({ tonalBassMode: 'any' })).toMatch(/<option value='any'[^>]* selected>/);
+    });
+});
+
+describe('Sprint 161 it9: command-menu values', () => {
+    const songFor = (tonalBassMode, extra = {}) => ({
+        chartOptions: { tonalBassMode, ...extra },
+        myTunings: [{ baseID: 'P46_1' }, { baseID: 'P40_2' }],
+        wirings: []
+    });
+
+    test('formatTonalBassMenuValue shows requested, or requested>effective (HTML-safe)', () => {
+        expect(formatTonalBassMenuValue('lowest', 'lowest')).toBe('lowest');
+        expect(formatTonalBassMenuValue('lowest')).toBe('lowest');
+        expect(formatTonalBassMenuValue('lowest', 'any')).toBe('lowest&gt;any');
+        expect(formatTonalBassMenuValue('any', 'root')).toBe('any&gt;root');
+        expect(formatTonalBassMenuValue('bogus', undefined)).toBe('root');
+    });
+
+    test('getTonalBassMenuValue is the Song choice without a table, and the mode in effect with one', () => {
+        const named = createSection(new SectionNotes({ namedNotes: namedNotes(['C', 'E', 'G']) }));
+        const single = createSection(new SectionNotes({
+            tonalSourceSet: TonalSourceSet.SINGLENOTE,
+            playedNotes: [played('E', 52, Note.STYLENUM_SINGLE), played('G', 55, Note.STYLENUM_SINGLE)]
+        }));
+        const noNotes = createSection(new SectionNotes({ tonalSourceSet: TonalSourceSet.TINYNOTE }));
+
+        expect(getTonalBassMenuValue(songFor('lowest'), null, '')).toBe('lowest');
+        expect(getTonalBassMenuValue(songFor('lowest'), named, '')).toBe('lowest');
+        expect(getTonalBassMenuValue(songFor('root'), named, tableID)).toBe('root');
+        expect(getTonalBassMenuValue(songFor('any'), named, tableID)).toBe('any');
+        expect(getTonalBassMenuValue(songFor('lowest'), named, tableID)).toBe('lowest&gt;any');
+        expect(getTonalBassMenuValue(songFor('lowest'), single, tableID)).toBe('lowest');
+        expect(getTonalBassMenuValue(songFor('lowest'), noNotes, tableID)).toBe('lowest&gt;any');
+    });
+
+    test('a placed noteRoot forces Any to Root', () => {
+        const rooted = createSection(new SectionNotes({ namedNotes: namedNotes(['C', 'E', 'G'], 'C') }));
+        expect(getTonalBassMenuValue(songFor('any'), rooted, tableID)).toBe('any&gt;root');
+    });
+
+    test('getFirstTonalTableID skips wired display tables and is empty with no Instrument', () => {
+        expect(getFirstTonalTableID(songFor('root'))).toBe('tblP46_1');
+        expect(getFirstTonalTableID({ ...songFor('root'), wirings: [{ tablename: 'tblP46_1' }] })).toBe('tblP40_2');
+        expect(getFirstTonalTableID({ myTunings: [] })).toBe('');
+        expect(getFirstTonalTableID(undefined)).toBe('');
+    });
+
+    test('getTonalToggleMenuValue is true only for an explicit true', () => {
+        expect(getTonalToggleMenuValue(undefined, 'tonalHide_mb6')).toBe('false');
+        expect(getTonalToggleMenuValue({ chartOptions: {} }, 'tonalHide_mb6')).toBe('false');
+        expect(getTonalToggleMenuValue({ chartOptions: { tonalHide_mb6: true } }, 'tonalHide_mb6')).toBe('true');
+        expect(getTonalToggleMenuValue({ chartOptions: { tonalHide_mb6: 'true' } }, 'tonalHide_mb6')).toBe('false');
     });
 });

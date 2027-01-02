@@ -621,6 +621,35 @@ describe('key-handlers spacebar mapping', () => {
 		expect(getValue('tonalBassMode')).toBe('root');
 	});
 
+	test('Sprint 161 it9: toggleTonalChartOption flips one of the two Tonal checkboxes and getValue reflects it', () => {
+		delete song.chartOptions;
+		expect(getValue('tonalAssumePerfectFifth')).toBe('false');
+		expect(getValue('tonalHide_mb6')).toBe('false');
+
+		const on = performCmdAction({ action: 'toggleTonalChartOption', value: 'tonalAssumePerfectFifth' });
+		expect(on.result).toBe('assume perfect 5th: true');
+		expect(on.preserveMenuStack).toBe(true);
+		expect(song.chartOptions.tonalAssumePerfectFifth).toBe(true);
+		expect(getValue('tonalAssumePerfectFifth')).toBe('true');
+		expect(getValue('tonalHide_mb6')).toBe('false');
+
+		expect(performCmdAction({ action: 'toggleTonalChartOption', value: 'tonalAssumePerfectFifth' }).result).toBe('assume perfect 5th: false');
+		expect(performCmdAction({ action: 'toggleTonalChartOption', value: 'tonalHide_mb6' }).result).toBe('hide mb6 chords: true');
+		expect(getValue('tonalHide_mb6')).toBe('true');
+
+		//only the two known options can be toggled
+		const bad = performCmdAction({ action: 'toggleTonalChartOption', value: 'barClass' });
+		expect(bad.result).toBe('unknown tonal option: barClass');
+		expect(song.chartOptions.barClass).toBeUndefined();
+	});
+
+	test('Sprint 161 it9: tonalBassModeInEffect is the Song choice when the Song has no Instrument', () => {
+		delete song.chartOptions;
+		expect(getValue('tonalBassModeInEffect')).toBe('root');
+		performCmdAction({ action: 'setTonalBassMode', value: 'lowest' });
+		expect(getValue('tonalBassModeInEffect')).toBe('lowest');
+	});
+
 	test('presentation submenu actions toggle mode and invoke Display Options save/clear without popping', () => {
 		song.presentationMode = false;
 		song.displayOptionsSaveState = 'unsaved';

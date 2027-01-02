@@ -59,13 +59,14 @@ Purpose of this sprint is to:
       - The circle is centered and padded (`inline-flex`, `padding:0.2em`).
       - The pop-up text is only a bullet list of single, state-dependent facts (`This table uses any instead.`, the reason, `mb6 is shown because it is the only reading.`, `Modes use Key C.`, `Notes sent to Tonal.js: ...`). The reason comes from `tonalBassModeReason` (`named-source`, `no-played-notes`, `missing-midi`, `noteRoot-forces`, `noteRoot-below`) set by `detectChordsForBassMode`; a Single/Tiny table with no notes gets `This table has no Tiny notes.` All static explanation lives in the Help topic `#tonalBassNote`; the small "help" link stays in the pop-up.
 
-  - "Iteration 9": menu parity for the Tonal options. Not started (design only).
+  - "Iteration 9": menu parity for the Tonal options. Coded, Jest green (105 suites, 1693 tests); browser QA pending.
     - Next to `b)ass note [...]` under the `c)hart > t)onal options` menu (`/ctb`, in [menu.js](../../../../menu.js)), add the two toggles as siblings: `a)ssume perfect 5th [true]` and `h)ide mb6 chords [false]`, showing the values.
     - Replicate the three lines inside the `/fpo` menu (believed to work without Enabling the plugin; the `s)ource note type [tiny]` line is in [plugins/tonal/TonalPlugin.js](../../../../plugins/tonal/TonalPlugin.js)), after `s)ource note type`, as `/fpob -> b)ass note [lowest]`, `/fpoa...`, `/fpoh...`. The new lines consume three menu lines.
     - `.`, `,`, Next, refresh and so on change the Section, so both menus must refresh their bracketed values then.
     - Show the value *in effect*, since the Instrument is known: at the bass note level `b)ass note [lowest>any]` when the requested mode differs from what the current table uses (the `requested` / `effective` pair of `describeTonalBass` in [TonalFunctions.js](../../../../TonalFunctions.js) and `buildTonalBassWidgetModel` in [tonalBassWidget.js](../../../../tonalBassWidget.js) already provide it).
     - See input: [design document](161-design.md), Iteration 9
-    - Output report: to be written as 161-it9-implementation-report.md
+    - Output report: [161-it9-implementation-report](161-it9-implementation-report.md) (includes browser QA recipes)
+    - As built: `/ctb`, `/cta`, `/cth` in menu.js, and `/fpoab`, `/fpoa5`, `/fpoa6` in the Tonal plugin accept menu (`a` and `h` are taken there by auto write and help, so the toggles use `5` and `6`), placed after the `A` (apply to all sections) line. The in-effect value is computed for the plugin's target Instrument, and for the first Instrument in `/ctb`.
 
 ## Later sprint / deferrals (Sprint 161)
 

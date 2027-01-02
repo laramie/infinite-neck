@@ -45,10 +45,15 @@ jest.unstable_mockModule('../../infinite-neck.js', () => ({
   },
   linkToSectionChangedTonal() {
     mockRuntime.sectionChangedCalls += 1;
+  },
+  linkToSongChartOption(optionName, optionValue) {
+    mockRuntime.song.chartOptions = { ...(mockRuntime.song.chartOptions || {}), [optionName]: optionValue };
+    mockRuntime.sectionChangedCalls += 1;
   }
 }));
 
 const { SectionNotes } = await import('../../SectionNotes.js');
+const { Note } = await import('../../Note.js');
 const { TonalPlugin } = await import('../../plugins/tonal/TonalPlugin.js');
 const { getTonalSuggestionState, TonalAutoWrite } = await import('../../tonalPicker-functions.js');
 
@@ -134,6 +139,9 @@ describe('TonalPlugin', () => {
       'autoWrite',
       'sourceNoteType',
       'applySourceNoteTypeToAllSections',
+      'bassNote',
+      'assumePerfectFifth',
+      'hideMb6',
       'prevSection',
       'nextSection',
       'acceptChordModeAndNext',
@@ -146,6 +154,80 @@ describe('TonalPlugin', () => {
     ]);
     expect(acceptNode.children.find((child) => child.name === 'acceptFirstChord').caption).toContain('<b>C</b>hord <em>Cmaj7</em>');
     expect(plugin.resolveValue('targetTable', { song })).toBe('P46_1');
+  });
+
+  test('Sprint 161 it9: bass note, assume perfect 5th and hide mb6 lines sit in /fpoa with values, and the bass value shows the mode in effect', () => {
+    const section = createSection({
+      tblP46_1: new SectionNotes({
+        namedNotes: createNamedNotes(['C', 'E', 'G', 'B'])
+      })
+    });
+    const song = createSong([section]);
+    mockRuntime.song = song;
+
+    const plugin = new TonalPlugin();
+    plugin.setManager({ song });
+
+    const findNode = (name) => plugin.getVisibleMenuChildren().find((child) => child.name === 'accept').children.find((child) => child.name === name);
+
+    expect(findNode('bassNote').caption).toBe('<b>b</b>ass note [${plugin:tonal:bassNote}]');
+    expect(findNode('bassNote').children.map((child) => [child.trigger, child.actionName])).toEqual([
+      ['r', 'setTonalBassMode:root'],
+      ['l', 'setTonalBassMode:lowest'],
+      ['a', 'setTonalBassMode:any']
+    ]);
+    expect(findNode('assumePerfectFifth').caption).toBe('assume perfect <b>5</b>th [${plugin:tonal:assumePerfectFifth}]');
+    expect(findNode('hideMb6').caption).toBe('hide mb<b>6</b> chords [${plugin:tonal:hideMb6}]');
+    expect(['bassNote', 'assumePerfectFifth', 'hideMb6'].map((name) => findNode(name).trigger)).toEqual(['b', '5', '6']);
+
+    expect(plugin.resolveValue('bassNote', { song })).toBe('root');
+    expect(plugin.resolveValue('assumePerfectFifth', { song })).toBe('false');
+    expect(plugin.resolveValue('hideMb6', { song })).toBe('false');
+
+    expect(plugin.invokeAction('setTonalBassMode:lowest', { song }).result).toBe('tonal bass note: lowest');
+    expect(song.chartOptions.tonalBassMode).toBe('lowest');
+    //Named notes have no pitch, so the target table uses any
+    expect(plugin.resolveValue('bassNote', { song })).toBe('lowest&gt;any');
+
+    plugin.invokeAction('setTonalBassMode:any', { song });
+    expect(plugin.resolveValue('bassNote', { song })).toBe('any');
+
+    expect(plugin.invokeAction('toggleTonalOption:tonalAssumePerfectFifth', { song }).result).toBe('assume perfect 5th: true');
+    expect(plugin.resolveValue('assumePerfectFifth', { song })).toBe('true');
+    expect(plugin.invokeAction('toggleTonalOption:tonalAssumePerfectFifth', { song }).result).toBe('assume perfect 5th: false');
+    expect(plugin.invokeAction('toggleTonalOption:tonalHide_mb6', { song }).result).toBe('hide mb6 chords: true');
+    expect(plugin.resolveValue('hideMb6', { song })).toBe('true');
+    expect(plugin.invokeAction('toggleTonalOption:notAnOption', { song }).result).toBe('Unknown tonal option: notAnOption');
+    expect(song.chartOptions.notAnOption).toBeUndefined();
+  });
+
+  test('Sprint 161 it9: the bass note value follows the Section', () => {
+    const namedSection = createSection({
+      tblP46_1: new SectionNotes({ namedNotes: createNamedNotes(['C', 'E', 'G']) })
+    });
+    const rootSection = createSection({
+      tblP46_1: new SectionNotes({
+        tonalSourceSet: TonalSourceSet.SINGLENOTE,
+        playedNotes: [
+          { noteName: 'D', styleNum: Note.STYLENUM_SINGLE, midinum: '50', row: '0', col: '0', colorClass: 'noteTransparent' },
+          { noteName: 'F', styleNum: Note.STYLENUM_SINGLE, midinum: '53', row: '0', col: '0', colorClass: 'noteTransparent' },
+          { noteName: 'A', styleNum: Note.STYLENUM_SINGLE, midinum: '57', row: '0', col: '0', colorClass: 'noteTransparent' }
+        ]
+      })
+    }, '5');
+    const song = createSong([namedSection, rootSection]);
+    song.chartOptions = { tonalBassMode: 'lowest' };
+    mockRuntime.song = song;
+
+    const plugin = new TonalPlugin();
+    plugin.setManager({ song });
+
+    expect(plugin.resolveValue('bassNote', { song })).toBe('lowest&gt;any');
+    plugin.invokeAction('nextSection', { song });
+    //the Single table has pitched played notes, so Lowest is in effect
+    expect(plugin.resolveValue('bassNote', { song })).toBe('lowest');
+    plugin.invokeAction('prevSection', { song });
+    expect(plugin.resolveValue('bassNote', { song })).toBe('lowest&gt;any');
   });
 
   test('empty first chord suggestion shows none without a checkmark', () => {

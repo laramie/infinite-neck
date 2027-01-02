@@ -727,10 +727,10 @@ export var gMenuFile =    {
           "trigger": "t",
           "children": [
             {
-              "caption": "<b>b</b>ass note [${tonalBassMode}]",
+              "caption": "<b>b</b>ass note [${tonalBassModeInEffect}]",
               "trigger": "b",
               "vars": [
-                "tonalBassMode"
+                "tonalBassModeInEffect"
               ],
               "children": [
                 {
@@ -755,6 +755,26 @@ export var gMenuFile =    {
                   "preserveMenuStack": true
                 }
               ]
+            },
+            {
+              "caption": "<b>a</b>ssume perfect 5th [${tonalAssumePerfectFifth}]",
+              "trigger": "a",
+              "vars": [
+                "tonalAssumePerfectFifth"
+              ],
+              "action": "toggleTonalChartOption",
+              "value": "tonalAssumePerfectFifth",
+              "preserveMenuStack": true
+            },
+            {
+              "caption": "<b>h</b>ide mb6 chords [${tonalHide_mb6}]",
+              "trigger": "h",
+              "vars": [
+                "tonalHide_mb6"
+              ],
+              "action": "toggleTonalChartOption",
+              "value": "tonalHide_mb6",
+              "preserveMenuStack": true
             }
           ]
         },

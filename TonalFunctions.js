@@ -323,6 +323,45 @@ export function describeTonalBass(tonalResult = {}) {
     };
 }
 
+/** Sprint 161 it9: a bass mode for a command-menu caption.  `lowest` when the table follows the Song's choice, `lowest&gt;any` (HTML-safe,
+ *  captions are HTML) when the table uses another mode. */
+export function formatTonalBassMenuValue(requested, effective = requested) {
+    const requestedMode = Constants.normalizeTonalBassMode(requested);
+    const effectiveMode = Constants.normalizeTonalBassMode(effective);
+    return requestedMode === effectiveMode ? requestedMode : `${requestedMode}&gt;${effectiveMode}`;
+}
+
+/** Sprint 161 it9: the table ID (`tbl...`) of the first Instrument that Tonal works on, or '' when the Song has none.
+ *  Display-only wired tables are skipped, as the Tonal plugin does. */
+export function getFirstTonalTableID(theSong) {
+    const wiredTables = new Set((theSong?.wirings || []).map((wiring) => wiring?.tablename).filter(Boolean));
+    const tuning = (theSong?.myTunings || []).find((candidate) => candidate && candidate.baseID
+        && !wiredTables.has(`${Constants.TABLE_ID_PREFIX}${candidate.baseID}`));
+    return tuning ? `${Constants.TABLE_ID_PREFIX}${tuning.baseID}` : '';
+}
+
+/** Sprint 161 it9: the bass mode for a menu caption.  With a Section and a table the value is the one in effect for that table
+ *  (`lowest&gt;any`); without them it is the Song's choice. */
+export function getTonalBassMenuValue(theSong, section, tablename) {
+    const requested = getTonalDetectOptions(theSong).tonalBassMode;
+    if (!section || !tablename) {
+        return requested;
+    }
+    const tonalBass = describeTonalBass(getTonalForTable(theSong, section, tablename));
+    return formatTonalBassMenuValue(tonalBass.requested, tonalBass.effective);
+}
+
+/** Sprint 161 it9: the Song's two Tonal checkboxes that the command menus toggle, with the words used in results. */
+export const TONAL_TOGGLE_OPTIONS = Object.freeze({
+    tonalAssumePerfectFifth: 'assume perfect 5th',
+    tonalHide_mb6: 'hide mb6 chords'
+});
+
+/** Sprint 161 it9: `true` / `false` for one of the Song's Tonal checkboxes (`tonalAssumePerfectFifth`, `tonalHide_mb6`), for menu captions. */
+export function getTonalToggleMenuValue(theSong, optionName) {
+    return `${theSong?.chartOptions?.[optionName] === true}`;
+}
+
 export function getEffectiveTonalSourceSet(sectionNotes){
     const tonalSourceSet = sectionNotes?.tonalSourceSet || "";
     switch (tonalSourceSet) {

@@ -15,16 +15,19 @@ import {
   TonalAutoWrite
 } from '../../tonalPicker-functions.js';
 import { TonalSourceSet,
+         TONAL_TOGGLE_OPTIONS,
          getChord,
          getMode,
-         getKeySignatureInfo    
+         getKeySignatureInfo,
+         getTonalBassMenuValue,
+         getTonalToggleMenuValue
 } from '../../TonalFunctions.js';
 
 const { Note: TonalNote } = globalThis.Tonal?.Note
     ? globalThis.Tonal
     : await import('tonal');
 
-import { linkToSectionChangedTonal, linkToSectionTableTonalSourceSet } from '../../infinite-neck.js';
+import { linkToSectionChangedTonal, linkToSectionTableTonalSourceSet, linkToSongChartOption } from '../../infinite-neck.js';
 import { modeNotesFromStoredMode, parseScaleBestEffort } from  '../chart/chart-tonal-resolver.js';
 import { buildInstrumentPickOptions } from '../../pick-triggers.js';
 
@@ -172,6 +175,16 @@ export class TonalPlugin {
     if (fieldName === 'sourceNoteType') {
       return this.getCurrentSourceNoteTypeLabel(song);
     }
+    if (fieldName === 'bassNote') {
+      this.refreshDynamicPropertyOptions(song);
+      return getTonalBassMenuValue(song, this.getCurrentSection(song), this.getSelectedTargetTableID());
+    }
+    if (fieldName === 'assumePerfectFifth') {
+      return getTonalToggleMenuValue(song, 'tonalAssumePerfectFifth');
+    }
+    if (fieldName === 'hideMb6') {
+      return getTonalToggleMenuValue(song, 'tonalHide_mb6');
+    }
     return undefined;
   }
 
@@ -286,6 +299,9 @@ export class TonalPlugin {
         this.getProperty('autoWrite').getMenuNodeSpec(this),
         this.buildSourceNoteTypeNode(),
         this.buildApplySourceNoteTypeToAllSectionsNode(),
+        this.buildBassNoteNode(),
+        this.buildTonalToggleNode('assumePerfectFifth', 'assume perfect 5th', '5', 'tonalAssumePerfectFifth'),
+        this.buildTonalToggleNode('hideMb6', 'hide mb6 chords', '6', 'tonalHide_mb6'),
         this.buildActionNode('prevSection', ', previous section', ',', false),
         this.buildActionNode('nextSection', '. next section', '.', false),
         this.buildActionNode('acceptChordModeAndNext', 'Next :: accept Chord and Mode', 'N', false),
@@ -328,6 +344,43 @@ export class TonalPlugin {
       action: 'pluginAction:invoke',
       pluginId: this.id,
       actionName: 'applySourceNoteTypeToAllSections',
+      popOnBang: false
+    });
+  }
+
+  /** Sprint 161 it9: /fpoab.  The same Song-wide Tonal bass note as /ctb; the bracketed value is the one in effect for the target Instrument. */
+  buildBassNoteNode() {
+    const token = `plugin:${this.id}:bassNote`;
+    const children = Constants.TONAL_BASS_MODE_CHOICES.map((choice) => new MenuItemProxy(this, {
+      name: `bassNote:${choice.value}`,
+      caption: buildCaption(choice.caption, choice.letter.toLowerCase()),
+      trigger: choice.letter.toLowerCase(),
+      action: 'pluginAction:invoke',
+      pluginId: this.id,
+      actionName: `setTonalBassMode:${choice.value}`,
+      popOnBang: false
+    }));
+
+    return new MenuItemProxy(this, {
+      name: 'bassNote',
+      caption: `${buildCaption('bass note', 'b')} [${buildValueReference(token)}]`,
+      trigger: 'b',
+      vars: [token],
+      children
+    });
+  }
+
+  /** Sprint 161 it9: a Song-wide Tonal checkbox as a toggle line.  `a` (auto write) and `h` (help) are taken in this menu, so the triggers are `5` and `6`. */
+  buildTonalToggleNode(name, label, trigger, optionName) {
+    const token = `plugin:${this.id}:${name}`;
+    return new MenuItemProxy(this, {
+      name,
+      caption: `${buildCaption(label, trigger)} [${buildValueReference(token)}]`,
+      trigger,
+      vars: [token],
+      action: 'pluginAction:invoke',
+      pluginId: this.id,
+      actionName: `toggleTonalOption:${optionName}`,
       popOnBang: false
     });
   }
@@ -440,6 +493,21 @@ export class TonalPlugin {
         if (actionName.startsWith('setSourceNoteType:')) {
           const [, sourceNoteTypeLabel] = actionName.split(':');
           return this.setSourceNoteTypeForCurrentSection(song, sourceNoteTypeLabel);
+        }
+        if (actionName.startsWith('setTonalBassMode:')) {
+          const [, rawMode] = actionName.split(':');
+          const bassMode = Constants.normalizeTonalBassMode(rawMode);
+          linkToSongChartOption('tonalBassMode', bassMode);
+          return { result: `tonal bass note: ${bassMode}` };
+        }
+        if (actionName.startsWith('toggleTonalOption:')) {
+          const [, optionName] = actionName.split(':');
+          if (!Object.hasOwn(TONAL_TOGGLE_OPTIONS, optionName)) {
+            return { result: `Unknown tonal option: ${optionName}` };
+          }
+          const newValue = song?.chartOptions?.[optionName] !== true;
+          linkToSongChartOption(optionName, newValue);
+          return { result: `${TONAL_TOGGLE_OPTIONS[optionName]}: ${newValue}` };
         }
         if (actionName.startsWith('acceptChordIndex:')) {
           const [, rawIndex, overflowFlag] = actionName.split(':');
@@ -708,6 +776,8 @@ Fast section-by-section approval for Tonal suggestions.
 - /fpoa keeps instrument, write policy, navigation, and accept actions on stable keys
 - /fpoas selects tonal source note type [named|single|tiny] for the current section/table
 - /fpoaA applies the current section source note type to all sections for that table
+- /fpoab chooses the Song-wide Tonal bass note [root|lowest|any], same as /ctb; the bracket shows the mode in effect for the target instrument, e.g. [lowest>any]
+- /fpoa5 toggles assume perfect 5th, /fpoa6 toggles hide mb6 chords (both Song-wide, same as /cta and /cth)
 - C accepts the first chord suggestion and stays in /fpoa
 - M accepts the first mode suggestion and stays in /fpoa
 - N accepts first chord+mode then advances to next section

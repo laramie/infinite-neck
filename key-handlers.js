@@ -97,6 +97,7 @@ import {
 } from './Tutorial.js';
 import { getSanitizedPlainText } from './html-sanitizer.js';
 import { normalizeTonalBassMode } from './Constants.js';
+import { TONAL_TOGGLE_OPTIONS, getFirstTonalTableID, getTonalBassMenuValue, getTonalToggleMenuValue } from './TonalFunctions.js';
 import { closeTonalBassPopup } from './tonalBassWidget.js';
 import * as Calculators from './calculators.js';
 import {
@@ -1406,6 +1407,18 @@ export function performCmdAction(menuItem, args){
 			actionResult.preserveMenuStack = true;
 			break;
 		}
+		case "toggleTonalChartOption": {
+			const optionName = `${menuItem.value || ''}`;
+			if (!Object.hasOwn(TONAL_TOGGLE_OPTIONS, optionName)) {
+				actionResult.result = `unknown tonal option: ${optionName}`;
+				break;
+			}
+			const newValue = getSong()?.chartOptions?.[optionName] !== true;
+			linkToSongChartOption(optionName, newValue);
+			actionResult.result = `${TONAL_TOGGLE_OPTIONS[optionName]}: ${newValue}`;
+			actionResult.preserveMenuStack = true;
+			break;
+		}
 		case "setTutorialMode": {
 			const mode = setTutorialMode(menuItem.value || argByInputID || 'none');
 			actionResult.result = `tutorial mode: ${mode}`;
@@ -2191,6 +2204,17 @@ export function getValue(what){
 	}
 	if (what === 'tonalBassMode'){
 		return normalizeTonalBassMode(getSong()?.chartOptions?.tonalBassMode);
+	}
+	if (what === 'tonalBassModeInEffect'){
+		//the mode the current Section's first Instrument really uses, e.g. `lowest&gt;any`
+		const tonalSong = getSong();
+		return getTonalBassMenuValue(tonalSong, getCurrentSection(), getFirstTonalTableID(tonalSong));
+	}
+	if (what === 'tonalAssumePerfectFifth'){
+		return getTonalToggleMenuValue(getSong(), 'tonalAssumePerfectFifth');
+	}
+	if (what === 'tonalHide_mb6'){
+		return getTonalToggleMenuValue(getSong(), 'tonalHide_mb6');
 	}
 	if (what === 'tutorialModeState'){
 		return normalizeTutorialMode(getSong()?.tutorial?.level);
