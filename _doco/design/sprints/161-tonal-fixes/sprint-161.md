@@ -68,6 +68,11 @@ Purpose of this sprint is to:
     - Output report: [161-it9-implementation-report](161-it9-implementation-report.md) (includes browser QA recipes)
     - As built: `/ctb`, `/cta`, `/cth` in menu.js, and `/fpoab`, `/fpoa5`, `/fpoa6` in the Tonal plugin accept menu (`a` and `h` are taken there by auto write and help, so the toggles use `5` and `6`), placed after the `A` (apply to all sections) line. The in-effect value is computed for the plugin's target Instrument, and for the first Instrument in `/ctb`.
 
+  - "Iteration 10": the Note button's caption (`.lblNoteClickedCaption` in the Instrument caption row) also shows the note as scientific pitch notation, spelled as Tonal.js spells it, after the MIDI number: `midi: 69 scientific: A4` (61 gives `Db4`, flats as Tonal's default). Coded; a Jest test covers the conversion; browser check pending.
+    - Where: `setNoteClickedCaption` in [infinite-neck.js](../../../../infinite-neck.js); the conversion is `midinumToScientificPitch(midinum)` in [TonalFunctions.js](../../../../TonalFunctions.js) (wraps Tonal's `Midi.midiToNoteName`, the same call Lowest uses, so the caption shows exactly what is sent to `Chord.detect`; empty text when the number is not an integer 0..127).
+    - Test: `midinumToScientificPitch` in [tonal-bass-mode.test.js](../../../../_tests/jest/tonal-bass-mode.test.js). Only the new test file was run, not the full suite.
+    - Browser QA: click a note on an Instrument, the caption reads `... midi:69 scientific: A4 Single:noteRed1` (or the style and color clicked); click middle C: `C4`; a flat pitch such as MIDI 61: `Db4`.
+
 ## Later sprint / deferrals (Sprint 161)
 
 Decided out of scope for this sprint, in the Iteration 4 discussion:

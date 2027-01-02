@@ -2,7 +2,7 @@ import { Note } from '../../Note.js';
 import { Section } from '../../Section.js';
 import { SectionNotes } from '../../SectionNotes.js';
 import { Song } from '../../Song.js';
-import { getTonalForTable, getTonalDetectOptions, describeTonalBass, TonalSourceSet, formatTonalBassMenuValue, getTonalBassMenuValue, getFirstTonalTableID, getTonalToggleMenuValue } from '../../TonalFunctions.js';
+import { getTonalForTable, getTonalDetectOptions, describeTonalBass, TonalSourceSet, formatTonalBassMenuValue, getTonalBassMenuValue, getFirstTonalTableID, getTonalToggleMenuValue, midinumToScientificPitch } from '../../TonalFunctions.js';
 import * as Constants from '../../Constants.js';
 import { songFileV2Schema } from '../../bin/song-file-schema.js';
 import { printChartOptions } from '../../section-printer.js';
@@ -344,5 +344,21 @@ describe('Sprint 161 it9: command-menu values', () => {
         expect(getTonalToggleMenuValue({ chartOptions: {} }, 'tonalHide_mb6')).toBe('false');
         expect(getTonalToggleMenuValue({ chartOptions: { tonalHide_mb6: true } }, 'tonalHide_mb6')).toBe('true');
         expect(getTonalToggleMenuValue({ chartOptions: { tonalHide_mb6: 'true' } }, 'tonalHide_mb6')).toBe('false');
+    });
+});
+
+describe('Sprint 161 it10: midinumToScientificPitch (the note-clicked caption)', () => {
+    test('spells a MIDI number the way Tonal.js does', () => {
+        expect(midinumToScientificPitch(69)).toBe('A4');
+        expect(midinumToScientificPitch('69')).toBe('A4');
+        expect(midinumToScientificPitch(60)).toBe('C4');
+        expect(midinumToScientificPitch(61)).toBe('Db4');
+        expect(midinumToScientificPitch(21)).toBe('A0');
+        expect(midinumToScientificPitch(0)).toBe('C-1');
+        expect(midinumToScientificPitch(127)).toBe('G9');
+    });
+
+    test('gives an empty string for anything that is not 0..127', () => {
+        [undefined, null, '', 'abc', -1, 128, 60.5, '6x'].forEach((bad) => expect(midinumToScientificPitch(bad)).toBe(''));
     });
 });

@@ -66,6 +66,7 @@ import {
 import { createChartInputController } from './ChartInput.js';
 import { parseCustomChordsText, formatCustomChordErrors, formatCustomChordsText, applyCustomChords } from './CustomChords.js';
 import { closeTonalBassPopup, installTonalBassWidget } from './tonalBassWidget.js';
+import { midinumToScientificPitch } from './TonalFunctions.js';
 import {
 	beatsLooping,
 	restartLoopSections,
@@ -2224,6 +2225,7 @@ if (typeof window !== 'undefined' && typeof $ !== 'undefined') {
 	                 +(parseInt(cell.attr('cellrow'))+1)+','
 	                 +cell.attr('cellcol')+']&nbsp;<small>midi:</small>'
 	                 +cell.attr('midinum')
+					 +'&nbsp;<small>scientific:</small> '+midinumToScientificPitch(cell.attr('midinum'))
 					 +'&nbsp;<small>'+Note.styleNumToCaption(styleNum)+':'+theColorClass+'</small>' ;
 	    }
       $(".lblNoteClickedCaption").html(caption);

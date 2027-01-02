@@ -124,7 +124,7 @@ describe('buildTonalBassWidgetModel', () => {
         expect(model.effective).toBe('any');
         expect(model.overridden).toBe(true);
         expect(model.choices.find((choice) => choice.current).value).toBe('lowest');
-        expect(model.facts.slice(0, 2)).toEqual(['This table uses any instead.', 'Named notes have no pitch.']);
+        expect(model.facts.slice(0, 2)).toEqual(['Named notes have no pitch.', 'This table uses [any] instead.']);
     });
 
     test('Single or Tiny with no notes: the red circle has a fact saying so', () => {
@@ -134,7 +134,7 @@ describe('buildTonalBassWidgetModel', () => {
                 source
             );
             expect(model.overridden).toBe(true);
-            expect(model.facts).toEqual(['This table uses any instead.', `This table has no ${label} notes.`, 'No notes are sent to Tonal.js.']);
+            expect(model.facts).toEqual([`This table has no ${label} notes.`, 'This table uses [any] instead.', 'No notes are sent to Tonal.js.']);
         });
     });
 
@@ -142,7 +142,7 @@ describe('buildTonalBassWidgetModel', () => {
         const factsFor = (reason, extra = {}) => buildTonalBassWidgetModel(bass({ tonalBassModeReason: reason, ...extra }), TonalSourceSet.SINGLENOTE).facts;
         expect(factsFor('missing-midi')).toContain('Some Single notes have no MIDI number.');
         expect(factsFor('noteRoot-forces', { tonalBassModeRequested: 'any', tonalBassMode: 'root' })).toEqual(
-            expect.arrayContaining(['This table uses root instead.', 'A placed noteRoot forces the bass.'])
+            expect.arrayContaining(['This table uses [root] instead.', 'A placed noteRoot forces the bass.'])
         );
         expect(factsFor('noteRoot-below')).toContain('The placed noteRoot is put just below the lowest pitch, so it is the bass.');
     });

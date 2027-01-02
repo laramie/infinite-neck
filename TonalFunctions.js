@@ -325,6 +325,17 @@ export function describeTonalBass(tonalResult = {}) {
 
 /** Sprint 161 it9: a bass mode for a command-menu caption.  `lowest` when the table follows the Song's choice, `lowest&gt;any` (HTML-safe,
  *  captions are HTML) when the table uses another mode. */
+/** Sprint 161 it10: a MIDI number as scientific pitch notation, spelled as Tonal.js spells it (69 -> 'A4', 61 -> 'Db4'), the form
+ *  `Lowest` sends to Chord.detect.  '' for anything that is not an integer 0..127. */
+export function midinumToScientificPitch(midinum) {
+    const text = `${midinum ?? ''}`.trim();
+    if (!/^\d+$/.test(text)) {
+        return '';
+    }
+    const value = Number.parseInt(text, 10);
+    return value >= 0 && value <= 127 ? Midi.midiToNoteName(value) : '';
+}
+
 export function formatTonalBassMenuValue(requested, effective = requested) {
     const requestedMode = Constants.normalizeTonalBassMode(requested);
     const effectiveMode = Constants.normalizeTonalBassMode(effective);
