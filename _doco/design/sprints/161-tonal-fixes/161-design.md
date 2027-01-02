@@ -583,6 +583,10 @@ Alongside `/ctb` add `a)ssume perfect 5th` and `h)ide mb6 chords` as siblings of
 
 Replicate this menu (we believe it can live in `/fpo` without Enabling the plugin) inside `/fpo` so it is like `/fpob -> b)ass note [lowest]` and so on.  Recall that `.` and `,` and Next and refresh etc. at this level change Section, so these menus need to be refreshed accordingly.
 
+It goes after `s)ource note type [tiny]` for example, so consumes three menu lines: b)ass..., a)ssume..., h)ide...
+
+Figure out how to display the value *in effect* since we know the Instrument.  Something like Lowest>Any should do at the bass note level: `b)ase note [lowest>any]`.
+
 
 
 
